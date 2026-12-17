@@ -1,5 +1,6 @@
 """Create a self-contained project. Existing folders are never overwritten."""
 import argparse, json, shutil
+from datetime import datetime
 from pathlib import Path
 p=argparse.ArgumentParser()
 p.add_argument('folder',type=Path)
@@ -23,4 +24,12 @@ brief=dict(title=a.title,frames=frames,aspect=aspect,premise=a.premise,noSpeech=
 story=dict(title=a.title,frames=frames,aspect=aspect,plan=dict(hook='',cause='',payoff=''),locations={},dialogue=[],shots=shots)
 for name,obj in [('brief',brief),('story',story)]:
     (a.folder/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf8')
-print(n,'shots',frames,'frames',aspect,'Read AGENTS.md, guide/inspection.md and guide/style.jpg. Fill plan, locations and shots. Run studio.py doctor then studio.py check.')
+task_file=a.folder/'TASK.md'
+if task_file.exists():
+    sec=f'{frames/60:g}'
+    now=datetime.now().astimezone().strftime('%Y-%m-%d %H:%M %z')
+    text=task_file.read_text(encoding='utf8')
+    for k,v in [('{{TITLE}}',a.title),('{{FRAMES}}',str(frames)),('{{SECONDS}}',sec),('{{ASPECT}}',aspect),('{{PREMISE}}',a.premise or '-'),('{{LAST_SHOT}}',str(n-1)),('{{UPDATED_AT}}',now)]:
+        text=text.replace(k,v)
+    task_file.write_text(text,encoding='utf8')
+print(n,'shots',frames,'frames',aspect,'Read TASK.md, AGENTS.md, guide/inspection.md and guide/style.jpg. Fill plan, locations, dialogue and shots. Run studio.py doctor then studio.py check.')
