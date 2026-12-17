@@ -1,6 +1,23 @@
 {
   "title": "เงาน้ำ",
   "frames": 540,
+  "bpm": 80,
+  "dialogue": [
+    {
+      "speaker": "boy",
+      "voice": "male",
+      "phones": "siaŋ↗ ʔa↓.raj→ na↑",
+      "text": "เสียงอะไรนะ",
+      "start": 40
+    },
+    {
+      "speaker": "granny",
+      "voice": "female",
+      "phones": "jaːj→ ʔeːŋ→ luːk↘",
+      "text": "ยายเองลูก",
+      "start": 162
+    }
+  ],
   "shots": [
     {
       "beat": "เสียงดังใต้สะพาน ปั้นหันหาแสง",
@@ -15,8 +32,7 @@
             456,
             1.36
           ],
-          "shock": true,
-          "speak": true
+          "shock": true
         }
       ],
       "camera": [
@@ -27,9 +43,8 @@
         264,
         1.27
       ],
-      "voice": "male",
-      "phones": "siaŋ↗ ʔa↓.raj→ na↑",
-      "text": "เสียงอะไรนะ",
+      "voice": "none",
+      "text": "",
       "fx": [
         [
           "drop",
@@ -39,7 +54,7 @@
       ]
     },
     {
-      "beat": "ยายเห็นเงาคุ้นตาจากห้อง",
+      "beat": "ยายเห็นเงาคุ้นตาจากห้อง (เสียงยายนำมาก่อนคัตเป็น J-cut)",
       "frames": 180,
       "set": "room",
       "actors": [
@@ -49,8 +64,7 @@
             324,
             260,
             1.41
-          ],
-          "speak": true
+          ]
         }
       ],
       "camera": [
@@ -58,9 +72,8 @@
         246,
         1.63
       ],
-      "voice": "female",
-      "phones": "jaːj→ ʔeːŋ→ luːk↘",
-      "text": "ยายเองลูก",
+      "voice": "none",
+      "text": "",
       "fx": [
         [
           "knock",
@@ -80,7 +93,7 @@
         1
       ],
       "voice": "none",
-      "text": "เงาน้ำ",
+      "text": "",
       "title": [
         "เงาน้ำ",
         ""

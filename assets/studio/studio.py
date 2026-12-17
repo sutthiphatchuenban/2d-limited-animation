@@ -26,7 +26,28 @@ def dimensions(j):
     return (1080,1920) if j["aspect"]=="9:16" else (1920,1080)
 def meaningful(s):
     return isinstance(s,str) and s.strip().lower() not in ("","ok","pass","fine","done","todo","test","ผ่าน","ดี","-","n/a","checked")
+def mark_dialogue(j,levels):
+    cues=read('dialogue.json')
+    subs=[]
+    peaks={}
+    for number,cue in enumerate(cues,1):
+        left,right=cue['start'],cue['end']
+        subs.append(f"{number}\n{stamp(left)} --> {stamp(right)}\n{cue['text']}\n")
+        for i,s in enumerate(j['shots']):
+            start=s['start']
+            lo,hi=max(left,start),min(right,start+s['frames'])
+            if lo>=hi:continue
+            peak=lo+int(np.argmax(levels[lo:hi]))-start
+            peaks.setdefault(str(i),[]).append(peak)
+            times=s['previewFrames']
+            marks={peak,lo-start,hi-start-1}
+            s['previewFrames']=times[:3]+sorted((set(times[3:])|marks)-set(times[:3]))
+    P('Thai.srt').write_text('\n'.join(subs),encoding='utf-8-sig')
+    return peaks
+
 def mark_speech(j,levels,strict=True):
+    if j.get('dialogue') and P('dialogue.json').exists():
+        return mark_dialogue(j,levels)
     speech={}
     for i,s in enumerate(j['shots']):
         if any(a.get('speak') for a in s['actors']):
@@ -51,6 +72,29 @@ def prepare(use_levels=True):
     for who,d in cast.items():
         require(d.get('rig') in ('braids','bob','curl','elder','cat','bot'),who+' unknown rig in cast.json')
         require(meaningful(d.get('goal')) and meaningful(d.get('habit')),who+' needs goal and physical habit')
+    if 'bpm' in j:
+        require(math.isfinite(j['bpm']) and 20<=j['bpm']<=240,'Invalid bpm')
+    lines=j.get('dialogue',[])
+    require(isinstance(lines,list),'dialogue must be a list')
+    require(not lines or not brief.get('noSpeech'),'Brief requests silence')
+    for i,line in enumerate(lines):
+        label=f'Dialogue {i}: '
+        require(meaningful(line.get('speaker')) and meaningful(line.get('text')),label+'speaker and text required')
+        if 'wav' in line:
+            require(line.get('voice')=='none' and P(line['wav']).is_file(),label+'invalid WAV')
+        else:
+            require(line.get('voice') in ('male','female'),label+'voice required')
+        require(not ('gap' in line and 'start' in line),label+'choose start or gap')
+        require(type(line.get('start',0)) is int and 0<=line.get('start',0)<j['frames'],label+'invalid start')
+        require(type(line.get('gap',0)) is int and -30<=line.get('gap',0)<j['frames'],label+'invalid gap')
+        require(math.isfinite(line.get('speed',.96)) and line.get('speed',.96)>0,label+'speed')
+        if 'styleIndex' in line:
+            require(type(line['styleIndex']) is int and 0<=line['styleIndex']<512,label+'invalid styleIndex')
+        pages=line.get('pages',[line['text']])
+        breaks=line.get('breaks',[])
+        require(isinstance(pages,list) and all(meaningful(t) and len(t.splitlines())<=2 for t in pages),label+'use one or two rows per page')
+        require(''.join(''.join(pages).split())==''.join(line['text'].split()),label+'subtitle text mismatch')
+        require(len(pages)==len(breaks)+1 and all(type(n) is int and n>0 for n in breaks),label+'page timing')
     cursor=0
     subs=[]
     for i,s in enumerate(j['shots']):
@@ -65,10 +109,16 @@ def prepare(use_levels=True):
         if 'title' in s:require(isinstance(s['title'],list) and len(s['title'])==2 and s['title'][0],name+' title')
         cam=s['camera']
         require(len(cam) in [3,6] and all(math.isfinite(x) for x in cam) and all(1<=z<=4 for z in cam[2::3]),name+' camera')
+        if 'cameraEase' in s:
+            require(s['cameraEase'] in ('ease','linear','in','out'),name+' invalid cameraEase')
         active=[a for a in s['actors'] if a.get('speak')]
+        if lines:
+            require(not active and s['voice']=='none' and not s.get('wav') and not s['text'],name+' use dialogue only, match actors by kind or speaker')
         if active:require(s['voice']!='none' or s.get('wav'),name+' visible speaking actor needs audio')
         if 'wav' in s:require(s['voice']=='none' and P(s['wav']).is_file(),name+' use voice none and an existing WAV file')
-        require(math.isfinite(s.get('speed',.88)) and s.get('speed',.88)>0 and math.isfinite(s.get('delay',.32)) and s.get('delay',.32)>=0,name+' invalid speech speed/delay')
+        require(math.isfinite(s.get('speed',.96)) and s.get('speed',.96)>0 and math.isfinite(s.get('delay',.11)) and s.get('delay',.11)>=0,name+' invalid speech speed/delay')
+        if 'styleIndex' in s:
+            require(type(s['styleIndex']) is int and 0<=s['styleIndex']<512,name+' invalid styleIndex')
         require(len(active)<=1,name+' one visible speaking actor per dialogue track')
         for actor in s['actors']:
             if actor['kind'] in cast:
@@ -105,12 +155,15 @@ def prepare(use_levels=True):
         existing=read('levels.json')
         if len(existing)==cursor:mark_speech(j,existing,strict=False)
     save('story.json',j)
-    P('Thai.srt').write_text('\n'.join(subs),encoding='utf-8-sig')
+    if not lines:
+        if any(s['voice']!='none' or 'wav' in s for s in j['shots']):
+            print('Warning: using legacy per-shot voice. Prefer story.dialogue for continuous speech.',file=sys.stderr)
+        P('Thai.srt').write_text('\n'.join(subs),encoding='utf-8-sig')
     run('node','art.js','sets')
     return j
 def digest(j):
     h=hashlib.sha256()
-    for f in ['runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+[s['wav'] for s in j['shots'] if 'wav' in s]+j.get('assets',[]):
+    for f in ['runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
         h.update(P(f).read_bytes())
     return h.hexdigest()
 def ticks(s):
@@ -157,6 +210,7 @@ def proof(j):
         shutil.copyfile('review.json','review.previous.json')
     P('proof/report.json').unlink(missing_ok=True)
     run(sys.executable,'audio.py')
+    if j.get('dialogue'):run('node','captions.js')
     check_audio(j)
     speech=mark_speech(j,read('levels.json'))
     save('story.json',j)

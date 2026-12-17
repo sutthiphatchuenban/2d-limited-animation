@@ -600,7 +600,7 @@ function flower(x, y) {
 function letters() {
   c.save();
   c.textAlign = "center";
-  c.globalAlpha = Math.min(1, u * 10, (1 - u) * 11);
+  c.globalAlpha = shot.cue ? 1 : Math.min(1, u * 10, (1 - u) * 11);
   if (portrait && !shot.title) {
     let lines = shot.caption || [shot.text];
     let y = lines.length===2 ? 736 : 764;
@@ -615,7 +615,8 @@ function letters() {
     c.shadowBlur = 7 * res / 2;
     c.shadowOffsetY = 3 * res / 2;
     c.fillStyle = "#fff6e5";
-    safeText(shot.text, 480, 489);
+    const rows=shot.cue ? shot.caption : [shot.text];
+    rows.forEach((row,i)=>safeText(row,480,489-(rows.length-i-1)*37));
   } else {
     at(sw/2, sh/2 - 25 + 7 * (1 - u) ** 3, portrait ? .69 : 1);
     glow(0, -4, 255, "#120e21f4");
@@ -738,9 +739,34 @@ let shot,
   talking,
   voiceLevel,
   local,
-  env = [];
-if (fs.existsSync("levels.json"))
+  env = [],
+  smoothEnv = [],
+  mouthOpen = [];
+if (fs.existsSync("levels.json")) {
   env = JSON.parse(fs.readFileSync("levels.json"));
+  smoothEnv = env.map((_, i) => {
+    const a = env[Math.max(0, i - 1)] || 0;
+    const b = env[i] || 0;
+    const c_ = env[Math.min(env.length - 1, i + 1)] || 0;
+    return (a + b + c_) / 3;
+  });
+  let open = false;
+  for (let i = 0; i < smoothEnv.length; i++) {
+    if (i % 3 === 0) {
+      const v = smoothEnv[i];
+      if (!open && v > 0.16) open = true;
+      else if (open && v < 0.09) open = false;
+    }
+    mouthOpen[i] = open;
+  }
+}
+function camEase(x, mode) {
+  const v = clamp(x);
+  if (mode === "linear") return v;
+  if (mode === "in") return v * v;
+  if (mode === "out") return 1 - (1 - v) * (1 - v);
+  return ease(v);
+}
 const custom = require("./custom");
 if (process.argv[2]==='sets') {
   for (const s of job.shots) {
@@ -750,9 +776,17 @@ if (process.argv[2]==='sets') {
   }
   process.exit(0);
 }
+const speechAt = [];
+if (job.dialogue?.length && fs.existsSync('dialogue.json')) {
+  for (const cue of JSON.parse(fs.readFileSync('dialogue.json','utf8'))) {
+    for (let n=cue.start;n<cue.end;n++) speechAt[n]=cue;
+  }
+}
 function frame(index, n) {
   const W=sw,H=sh;
   shot = job.shots[index];
+  const cue = speechAt[shot.start+n];
+  if (cue) shot = {...shot, cue, text:cue.text, caption:cue.text.split('\n')};
   k = index;
   local = n / 60;
   u = n / (shot.frames - 1);
@@ -765,9 +799,10 @@ function frame(index, n) {
   c.lineCap = "round";
   let [x, y, z, destX = x, destY = y, destZ = z + 0.06] = shot.camera;
   let p = ease(u);
-  x += (destX - x) * p;
-  y += (destY - y) * p;
-  z += (destZ - z) * p;
+  let cp = camEase(u, shot.cameraEase);
+  x += (destX - x) * cp;
+  y += (destY - y) * cp;
+  z += (destZ - z) * cp;
   c.save();
   c.scale(z, z);
   c.translate(
@@ -794,7 +829,8 @@ function frame(index, n) {
     );
     if (shot.bed) quilt();
   } else if (builtin && shot.rain) rain(0, 0, W, H);
-  const kit = {W,H,rain,level:env[shot.start+n]||0,
+  const idx = shot.start + n;
+  const kit = {W,H,rain,speaker:cue?.speaker,level:smoothEnv[idx]||0,
     c,
     shot,
     t,
@@ -822,7 +858,8 @@ function frame(index, n) {
     at(a + (ax - a) * move, b + (ay - b) * move, size + (az - size) * move);
     if (actor.flip) c.scale(-1, 1);
     voiceLevel = kit.level;
-    talking = actor.speak && voiceLevel > 0.14;
+    const speaking = cue ? cue.speaker !== 'narrator' && cue.speaker === (actor.speaker || actor.kind) : actor.speak;
+    talking = speaking && (mouthOpen[idx] ?? voiceLevel > 0.14);
     switch (actor.kind) {
       case "boy":
         boy(0, 0, 1, actor.walk, actor.shock, actor.back);
@@ -858,6 +895,10 @@ function frame(index, n) {
   c.drawImage(grain, 0, 0,W,H);
   end();
   if (shot.title || shot.text) letters();
+  if (shot.title && cue) {
+    shot = {...shot,title:null};
+    letters();
+  }
   c.restore();
 }
 if (process.argv[2]==='still') {

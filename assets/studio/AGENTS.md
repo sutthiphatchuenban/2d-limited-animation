@@ -1,5 +1,8 @@
 # 2D Limited Animation · 5
 
+**วางเสียงก่อนตัดภาพ** อ่าน [บทสนทนาและเสียงบรรยายข้ามคัต](guide/dialogue.md) ใช้ story.dialogue ในงานใหม่ทั้งเรื่อง บันทึกประโยคต่อเนื่องเป็นเทคเดียว กำหนดจังหวะตอบจากท้ายเสียงจริง ตัดภาพไปผู้ฟังได้ระหว่างพูด ฟังข้ามรอยตัดทั้งสองฝั่งก่อนอนุมัติ ใช้คิวเสียงใน dialogue.json ร่วมกับ Thai.srt และเก็บ captions.js ในชุดงาน
+
+
 เรียงงานทีละขั้นในโฟลเดอร์นี้ ถ้าขั้นไหนไม่ผ่านให้แก้สาเหตุและตรวจซ้ำ ห้ามแก้ brief หรือเครื่องมือตรวจเพื่อให้ผ่าน ห้ามรันงานเขียนไฟล์พร้อมกัน
 
 1. เปิด brief.json และ [สเปก](guide/project.md) [แนวเรื่อง](guide/genres.md) [ภาพ](guide/direction.md) [ตัวละคร](guide/characters.md) [ยาย](guide/vent.md) [ตรวจภาพ](guide/inspection.md) [QA](guide/qa.md) ดู guide/style.jpg, guide/vent/shot-6.jpg, guide/vent/move-7.jpg, guide/vent/shot-21.jpg และภาพผู้ใช้จริง เทียบ guide/station/draft.jpg กับ revised.jpg เพื่อเข้าใจการแก้ภาพ

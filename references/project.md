@@ -1,5 +1,8 @@
 # Editable project
 
+**วางเสียงก่อนตัดภาพ** อ่าน [บทสนทนาและเสียงบรรยายข้ามคัต](./dialogue.md) ใช้ story.dialogue ในงานใหม่ทั้งเรื่อง บันทึกประโยคต่อเนื่องเป็นเทคเดียว กำหนดจังหวะตอบจากท้ายเสียงจริง ตัดภาพไปผู้ฟังได้ระหว่างพูด ฟังข้ามรอยตัดทั้งสองฝั่งก่อนอนุมัติ ใช้คิวเสียงใน dialogue.json ร่วมกับ Thai.srt และเก็บ captions.js ในชุดงาน
+
+
 Run commands in a terminal. Replace SKILL with the absolute skill directory. On Windows use py in place of python if needed. Use Node 22+, npm, FFmpeg and ffprobe on PATH, Python 3.11+ with numpy, pillow and onnxruntime. Install packages into a project virtual environment when missing.
 
     python "SKILL/scripts/new.py" film "ชื่อเรื่อง" 3
@@ -45,7 +48,7 @@ For automatic Thai pronunciation install FastThaiG2P in the project environment 
 
     python -m pip install https://github.com/awslabs/FastThaiG2P/archive/refs/heads/main.zip
 
-Optional say overrides the spoken text. For offline use supply phones manually with the existing model, as in example.json. Use actual IPA with tone symbols → mid, ↓ low, ↘ falling, ↑ high, ↗ rising, ʨ and ʨʰ, ː for length. Audit names and tonal pairs. speed defaults to 0.88 and delay to 0.32 seconds. For another authorized provider supply each shot's wav as relative path to mono 24 kHz signed PCM16 with voice set to none. Never upload user audio automatically. Cache is per phrase. Invalidate cache after replacing model files at the same path.
+Optional say overrides the spoken text. For offline use supply phones manually with the existing model, as in example.json. Use actual IPA with tone symbols → mid, ↓ low, ↘ falling, ↑ high, ↗ rising, ʨ and ʨʰ, ː for length. Audit names and tonal pairs. speed defaults to 0.96 and delay to 0.11 seconds. For another authorized provider supply each shot's wav as relative path to mono 24 kHz signed PCM16 with voice set to none. Never upload user audio automatically. Cache is per phrase. Invalidate cache after replacing model files at the same path.
 
 ## Commands
 
@@ -78,7 +81,7 @@ In PowerShell run one setup command at a time. Verify that the new folder exists
 
 - วิธีทดลองเร็วหลังติดตั้ง เลือก [ตัวอย่างไม่มีบทพูด](genres.md) หรือสร้างโปรเจกต์ เงาน้ำ 9s แล้วคัดลอก guide/example.json เป็น story.json ในโปรเจกต์ทดลองเท่านั้น รัน doctor หลังตั้งค่าบทจริง แบบหลังใช้ MakHamTTS และ phones ที่ให้ไว้ จึงไม่ต้องติดตั้งตัวแปลงข้อความสำหรับสองประโยคตัวอย่าง
 - ถ้าใช้ข้อความเองและไม่มี phones ให้ติดตั้ง FastThaiG2P ตามหัวข้อ Voices ด้วย Python ตัวเดียวกับที่รัน studio.py ตรวจ import ด้วย doctor อีกครั้ง MAKHAM_DIR กำหนดเองได้ รองรับ HF_HUB_CACHE และ HF_HOME เมื่อไม่มี MAKHAM_DIR หากใช้ wav ให้กำหนด voice เป็น none และอ้างไฟล์ในโปรเจกต์
-- voice ระบุแทร็กเสียง ส่วน speak คือคนที่เห็นปากขยับในช็อต ใช้ speak เป็น true กับคนเดียวที่พูดในภาพ ปล่อยว่างสำหรับผู้บรรยายหรือเสียงนอกจอ ห้ามตั้ง speak เมื่อไม่มีเสียง ความดังควบคุมการเปิดปากโดยประมาณ ไม่แยกรูปปากตามหน่วยเสียง
+- เฉพาะโหมดรายช็อตเดิม voice ระบุแทร็กเสียง ส่วน speak คือคนที่เห็นปากขยับในช็อต ใช้ speak เป็น true กับคนเดียวที่พูดในภาพ ปล่อยว่างสำหรับผู้บรรยายหรือเสียงนอกจอ ห้ามตั้ง speak เมื่อไม่มีเสียง ความดังควบคุมการเปิดปากโดยประมาณ ไม่แยกรูปปากตามหน่วยเสียง
 - preview เขียน proof/report.json พร้อม speechPeakFrames ตามเลขช็อตและเฟรมภายในช็อต โปรเจกต์ที่เคย preview สำเร็จเก็บบันทึกครั้งก่อนใน review.previous.json ใช้ดูประวัติเท่านั้น
 - อ่าน [วิธีตรวจ](inspection.md) ก่อนกรอกผลและก่อน render งานที่รอตรวจ flags.json ต้องผ่าน publish จึงมี delivery.json ของรอบนี้ สำหรับรอบสำเร็จปกติ render ทำขั้นตอนนั้นให้เอง
 - ใช้คำสั่งในโฟลเดอร์โปรเจกต์เดียวกัน มีล็อกระดับระบบปฏิบัติการสำหรับคำสั่งที่เขียนงาน ไม่ต้องลบ .studio.lock หลังโปรแกรมปิด ห้ามนำไฟล์แม่แบบไปทับ custom.js ของงานเก่า หากย้ายรุ่นให้คัดลอกงานแยกแล้วรวมการแก้ไขโดยตรวจความต่าง เก็บฟอนต์ ใบอนุญาต runtime.py สคริปต์และไฟล์ภาพอ้างอิงใน guide ไว้ครบ
