@@ -13,7 +13,7 @@ description: สร้างหรือแก้การ์ตูนเล่�
 
 1. `python studio.py doctor` ตรวจเครื่องมือตามบทจริง → `python studio.py check` ตรวจเวลาและข้อมูล
 2. `python studio.py preview` → เปิด proof/report.json ภาพทั้งหมดและ mix.wav → บันทึกผลใน review.json
-3. `python studio.py preflight` → `python studio.py render` → ตรวจ delivery.json และเปิด final.mp4
+3. `python studio.py preflight` → `python studio.py render` → ตรวจ delivery.json และเปิด final.mp4 *(เรนเดอร์ขนานอัตโนมัติ `WORKERS=min(6, cpu-1)` หาก RAM แน่นเช่น 16 GB และเปิดหลายโปรแกรม ให้ลดด้วย `$env:WORKERS=3; py studio.py render` หรือตั้ง `WORKERS=2..3`, ปรับ `CHUNK_FRAMES` / `PIX_FMT` ได้ตาม [คู่มือโปรเจกต์](references/project.md))*
 4. ใช้ `python studio.py publish` เฉพาะเมื่อผลเรนเดอร์รอตรวจ flags.json ตรวจภาพจริงก่อนยืนยัน ห้ามรัน render ซ้ำเพื่อปลดสถานะ
 
 **อ่าน [กฎตรวจภาพและเรนเดอร์](references/inspection.md) ก่อนวาด และเปิดคู่มือซ้ำก่อนส่งออก** ดูภาพจริงทุกช็อต เปิดทุก sheet และ event ใน proof/report.json กับ PNG ทุกไฟล์ใน review.json ทีละชุดที่ขนาดจริง กรอก samples[].observation ตามสิ่งที่เห็นทุกเฟรมตัวอย่าง รวม anatomy, continuity, sound และ typography นอกเหนือจาก visual, motion, comparison ตรวจเสียงจากไฟล์จริง ห้ามกรอกผ่านจากบทหรือชื่อไฟล์
