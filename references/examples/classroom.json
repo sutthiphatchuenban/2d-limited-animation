@@ -1,0 +1,117 @@
+{
+  "title": "จดหมายถึงครู",
+  "aspect": "16:9",
+  "frames": 450,
+  "plan": {
+    "hook": "เด็กซ่อนอะไรไว้",
+    "cause": "อายเกินกว่าจะบอกลา",
+    "payoff": "ยื่นจดหมายแทนคำพูด"
+  },
+  "locations": {
+    "classroom": "กระดานเขียวและโต๊ะริมหน้าต่าง"
+  },
+  "shots": [
+    {
+      "frames": 150,
+      "beat": "ครูเห็นเด็กกุมอกหน้าห้อง",
+      "text": "",
+      "voice": "none",
+      "set": "classroom",
+      "actors": [
+        {
+          "kind": "mai",
+          "at": [
+            339,
+            434,
+            1.15
+          ],
+          "mood": "sad",
+          "gesture": "chest",
+          "held": true
+        },
+        {
+          "kind": "rin",
+          "at": [
+            635,
+            434,
+            1.19
+          ],
+          "mood": "calm",
+          "gesture": "rest",
+          "flip": true,
+          "lookY": 1
+        }
+      ],
+      "camera": [
+        480,
+        270,
+        1
+      ],
+      "fx": []
+    },
+    {
+      "frames": 150,
+      "beat": "เด็กค่อย ๆ ยื่นซองออกไป",
+      "text": "",
+      "voice": "none",
+      "set": "classroom",
+      "actors": [],
+      "camera": [
+        480,
+        270,
+        1,
+        480,
+        270,
+        1
+      ],
+      "fx": [],
+      "prop": "give",
+      "giver": "mai",
+      "vent": 7,
+      "inspect": [
+        1.65
+      ]
+    },
+    {
+      "frames": 150,
+      "beat": "เด็กยื่นจดหมาย ครูยิ้มตอบ",
+      "text": "",
+      "voice": "none",
+      "set": "classroom",
+      "actors": [
+        {
+          "kind": "mai",
+          "at": [
+            339,
+            434,
+            1.15
+          ],
+          "mood": "calm",
+          "gesture": "offer",
+          "item": "letter",
+          "held": true
+        },
+        {
+          "kind": "rin",
+          "at": [
+            635,
+            434,
+            1.19
+          ],
+          "mood": "joy",
+          "gesture": "chest",
+          "flip": true
+        }
+      ],
+      "camera": [
+        490,
+        277,
+        1.35
+      ],
+      "fx": [],
+      "inspect": [
+        0.52
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+cache/
+proof/
+*.mp4
+*.wav
+*.onnx
+*.npy
+*.zip
+.studio.lock

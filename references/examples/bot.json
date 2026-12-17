@@ -1,0 +1,121 @@
+{
+  "title": "เพื่อนใหม่หลังเลิกเรียน",
+  "aspect": "9:16",
+  "frames": 450,
+  "plan": {
+    "hook": "ใครอยู่เหนือศีรษะ",
+    "cause": "เด็กเห็นหุ่นลอยลงมาจากด้านบน",
+    "payoff": "หุ่นโบกมือทักทาย"
+  },
+  "locations": {
+    "classroom": "หน้าต่างซ้ายและกระดาน"
+  },
+  "shots": [
+    {
+      "frames": 150,
+      "beat": "เด็กมองขึ้นไปอย่างสงสัย",
+      "text": "",
+      "voice": "none",
+      "set": "classroom",
+      "actors": [
+        {
+          "kind": "mai",
+          "at": [
+            208,
+            736,
+            1.58
+          ],
+          "mood": "shock",
+          "gesture": "rest",
+          "tilt": -0.12,
+          "lookY": -1
+        }
+      ],
+      "camera": [
+        235,
+        538,
+        1.25
+      ],
+      "fx": []
+    },
+    {
+      "frames": 150,
+      "beat": "หุ่นลดระดับลงมาช้า ๆ",
+      "text": "",
+      "voice": "none",
+      "set": "classroom",
+      "actors": [
+        {
+          "kind": "mai",
+          "at": [
+            208,
+            736,
+            1.58
+          ],
+          "mood": "shock",
+          "gesture": "rest",
+          "lookY": -1
+        },
+        {
+          "kind": "pip",
+          "at": [
+            365,
+            96,
+            1.07
+          ],
+          "mood": "calm",
+          "gesture": "rest",
+          "lookY": 1,
+          "to": [
+            365,
+            378,
+            1.07
+          ],
+          "flip": true
+        }
+      ],
+      "camera": [
+        270,
+        480,
+        1
+      ],
+      "fx": []
+    },
+    {
+      "frames": 150,
+      "beat": "เด็กและหุ่นโบกมือให้กัน",
+      "text": "",
+      "voice": "none",
+      "set": "classroom",
+      "actors": [
+        {
+          "kind": "mai",
+          "at": [
+            208,
+            736,
+            1.58
+          ],
+          "mood": "joy",
+          "gesture": "wave"
+        },
+        {
+          "kind": "pip",
+          "at": [
+            365,
+            378,
+            1.07
+          ],
+          "mood": "joy",
+          "gesture": "wave",
+          "flip": true
+        }
+      ],
+      "camera": [
+        270,
+        480,
+        1
+      ],
+      "fx": []
+    }
+  ]
+}

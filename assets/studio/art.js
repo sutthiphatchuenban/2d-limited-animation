@@ -1,0 +1,908 @@
+const res = ['preview','sets'].includes(process.argv[2]) ? .5 : 2;
+if (process.argv[2]==='stream') console.log=console.error;
+const { createCanvas, Path2D } = require("@napi-rs/canvas"),
+  fs = require("fs");
+const fonts = require("@napi-rs/canvas").GlobalFonts;
+fonts.registerFromPath("Srisakdi-Bold.ttf", "Story");
+fonts.registerFromPath("Mitr-Medium.ttf", "Dialog");
+function tuft(x, y, h, f, edge, n = 24, wind = 0) {
+  at(x, y);
+  for (let i = 0; i < n; i++) {
+    let a = (R() - 0.5) * h * 0.54,
+      b = h * (0.32 + 0.68 * R()),
+      d = (R() - 0.5) * b * 1.18 + wind * b,
+      w = b * (0.01 + R() * 0.045);
+    let q = "M" + a + " 0 q" + d * 0.18 + " " + -b * 0.83 + " " + d + " " + -b;
+    path(
+      q + " q" + (w - d * 0.8) + " " + b * 0.34 + " " + (w - d) + " " + b,
+      f,
+    );
+    if (i % 3 === 0) path(q, null, edge, 0.52);
+    if (i % 9 === 0) {
+      at(a + d, -b, b / 93, Math.atan2(d, b) * 1.55);
+      path("M0 3 Q-6 -12 1 -29 Q5 -17 0 3", edge);
+      for (let j = 0; j < 15; j++)
+        path(
+          "M0 " + -j * 1.4 + " l" + (j % 2 ? 1 : -1) * (2 + R() * 5) + " -7",
+          null,
+          edge,
+          0.8,
+        );
+      end();
+    }
+  }
+  end();
+}
+function grove() {
+  for (let j = 0; j < 3; j++) {
+    let col = ["#454967", "#2d3b55", "#1a293e"][j];
+    for (let i = 0; i < 58; i++) {
+      let x = R() * W,
+        y = 150 + j * 45 + R() * 50 + 27 * sin(x * 0.016);
+      box(x, y, 4, 330 - y, col);
+      for (let m = 0; m < 15; m++) {
+        let a = x + R() * 73 - 36,
+          b = y - R() * 49;
+        oval(a, b, 12 + R() * 17, 9 + R() * 14, col);
+        for (let h = 0; h < 18; h++)
+          oval(
+            a + R() * 40 - 20,
+            b + R() * 23 - 18,
+            R() * 5,
+            R() * 4,
+            h % 4 ? col : "#929cbc18",
+          );
+      }
+    }
+    for (let i = 0; i < 10; i++) glow(R() * W, 210 + j * 37, 155, "#b8cdee15");
+  }
+  for (let x of [22, 80, 798, 916]) {
+    at(x, 325, 1, R() * 0.25 - 0.125);
+    path(
+      "M-23 0 Q-7 -177 -17 -350 L3 -351 Q-1 -85 20 0",
+      "#111e33",
+      "#50607b",
+      1,
+    );
+    for (let j = 0; j < 12; j++) {
+      let d = (R() - 0.5) * 383,
+        y = -155 - R() * 175;
+      path(
+        "M0 " + y + " q" + d * 0.55 + " -15 " + d + " -135",
+        null,
+        "#121e32",
+        4,
+      );
+      for (let i = 0; i < 80; i++) {
+        let a = d + R() * 116 - 58,
+          b = y - 120 + R() * 98 - 49;
+        at(a, b, 1, R() * 3);
+        oval(0, 0, 2 + R() * 4, 6 + R() * 11, i % 5 ? "#142139" : "#263653");
+        end();
+      }
+    }
+    end();
+  }
+  oval(622, 78, 29, 29, "#fff4ce");
+  glow(622, 78, 235, "#fff7cf50");
+}
+function house() {
+  for (let i = 0; i < 600; i++)
+    box(73 + R() * 197, 187 + R() * 80, R() * 2, 4 + R() * 10, "#ffd1860e");
+  for (let i = 0; i < 4; i++) box(119, 203 + i * 15, 73, 2, "#603e39");
+  for (let i = 0; i < 2; i++) {
+    box(94 + i * 101, 200, 21, 56, "#301f2b");
+    for (let j = 0; j < 10; j++)
+      box(95 + i * 101, 202 + j * 5, 19, 2, "#75453a");
+  }
+  box(66, 255, 216, 6, "#211d29");
+  box(65, 257, 218, 1, "#ffbc75");
+  box(51, 291, 246, 13, "#221d29");
+  for (let i = 0; i < 20; i++) box(53 + i * 12, 265, 4, 31, "#29202c");
+  box(48, 264, 251, 5, "#382a36");
+  box(48, 264, 251, 1, "#ffa456");
+  path("M37 182H308 M91 109H251L310 182", null, "#9391a2", 1.2);
+  for (let j = 0; j < 8; j++)
+    path(
+      "M" + (92 - j * 7) + " " + (112 + j * 9) + "h" + (161 + j * 14),
+      null,
+      "#c1978533",
+      1,
+    );
+  for (let x of [69, 269]) {
+    box(x, 184, 5, 113, "#281e2b");
+    box(x + 4, 189, 1, 105, "#c5804e");
+  }
+  glow(160, 220, 145, "#ff964654");
+  for (let j = 0; j < 2; j++)
+    for (let i = 0; i < 30; i++)
+      tuft(
+        i * 34,
+        328,
+        27 + R() * 46,
+        j ? "#172738" : "#354556",
+        j ? "#536579" : "#9c9391",
+      );
+}
+function water() {
+  box(0, 326, W, 120, sky(326, 420, "#172439", "#526589", "#233149"));
+  for (let i = 0; i < 1600; i++) {
+    let x = R() * W,
+      y = R() * 83;
+    box(
+      x,
+      327 + y,
+      3 + R() * 39,
+      0.3 + R() * 1.4,
+      i % 2 ? "#0f1e3544" : "#95afc833",
+    );
+  }
+  for (let x of [153, 622])
+    for (let i = 0; i < 215; i++) {
+      let y = R() * 78;
+      box(
+        x + (R() - 0.58) * (54 + y * 0.99),
+        328 + y,
+        3 + R() * 24,
+        0.3 + R(),
+        x === 153 ? "#ffac5660" : "#fff9d85a",
+      );
+    }
+  for (let i = 0; i < 110; i++) {
+    let x = R() * 960,
+      y = 330 + R() * 45;
+    if (Math.abs(x - 560) < 116) continue;
+    oval(x, y, 11, 2.8, "#142335");
+    oval(x, y - 1, 10, 2, "#3e595f");
+    box(x - 6, y - 3, 10, 0.55, "#bac6a2");
+  }
+  for (let i = 0; i < 25; i++)
+    tuft(i * 41, 429, 18 + R() * 23, "#172635", "#516075");
+}
+function bank() {
+  for (let i = 0; i < 7; i++) {
+    for (let x of [R() * 98 - 29, 870 + R() * 119])
+      tuft(x, 563, 70 + R() * 182, "#0b1425", "#35405a", 34);
+  }
+  for (let i = 0; i < 31; i++)
+    tuft(i * 32, 561, 25 + R() * 36, "#0b1527", "#283651");
+}
+const W = 960,
+  H = 540,
+  canvas = createCanvas(W * res, H * res),
+  bg = createCanvas(W * res, H * res),
+  front = createCanvas(W * res, H * res);
+let c,
+  seed = 92,
+  t,
+  u,
+  k;
+const { sin, cos, PI } = Math,
+  R = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
+  ink = "#201728";
+function draw(f, s, w) {
+  if (f) {
+    c.fillStyle = f;
+    c.fill();
+  }
+  if (s) {
+    c.strokeStyle = s;
+    c.lineWidth = w || 2;
+    c.stroke();
+  }
+}
+function oval(x, y, a, b, f, s, w) {
+  c.beginPath();
+  c.ellipse(x, y, a, b, 0, 0, 7);
+  draw(f, s, w);
+}
+function box(x, y, a, b, f) {
+  c.fillStyle = f;
+  c.fillRect(x, y, a, b);
+}
+function path(d, f, s, w) {
+  let p = new Path2D(d);
+  if (f) {
+    c.fillStyle = f;
+    c.fill(p);
+  }
+  if (s) {
+    c.strokeStyle = s;
+    c.lineWidth = w || 2;
+    c.stroke(p);
+  }
+}
+function at(x, y, z = 1, r = 0) {
+  c.save();
+  c.translate(x, y);
+  c.scale(z, z);
+  c.rotate(r);
+}
+function end() {
+  c.restore();
+}
+function grad(g, ...a) {
+  a.forEach((v, i) => g.addColorStop(i / (a.length - 1), v));
+  return g;
+}
+function sky(y, h, ...a) {
+  return grad(c.createLinearGradient(0, y, 0, h), ...a);
+}
+function glow(x, y, r, col) {
+  box(
+    x - r,
+    y - r,
+    r * 2,
+    r * 2,
+    grad(c.createRadialGradient(x, y, 0, x, y, r), col, col.slice(0, 7) + "00"),
+  );
+}
+function background() {
+  c = bg.getContext("2d");
+  box(0, 0, W, H, sky(0, 360, "#191a3b", "#495780", "#ad8292"));
+  for (let i = 0; i < 170; i++) oval(R() * W, R() * 220, R(), 1, "#ffedd883");
+  glow(622, 78, 170, "#ffffdf60");
+  oval(622, 78, 31, 31, "#fff2d4");
+  grove();
+
+  for (let x of [90, 243]) box(x, 200, 12, 145, "#211e30");
+  box(70, 164, 208, 111, "#493541");
+  for (let x = 70; x < 278; x += 17) box(x, 166, 2, 107, "#2d2536");
+  path("M34 182 L92 110 H250 L310 182Z", "#232137", "#171729", 5);
+  for (let x = 94; x < 250; x += 12)
+    path("M" + x + " 111l" + (x - 170) * 0.65 + " 68", null, "#353048", 3);
+  box(119, 204, 73, 49, "#ffbf77");
+  glow(154, 226, 113, "#ff983688");
+  box(151, 203, 5, 52, ink);
+  house();
+  water();
+
+  for (let y = 417; y < 541; y += 24) {
+    box(0, y, W, 23, sky(y, y + 24, "#635464", "#373344"));
+    for (let i = 0; i < 90; i++)
+      box(R() * W, y + R() * 21, R() * 90, 1, "#15152949");
+  }
+  c = front.getContext("2d");
+  bank();
+}
+const job = JSON.parse(
+  fs.readFileSync("story.json", "utf8").replace(/^\uFEFF/, ""),
+);
+const portrait = job.aspect === '9:16';
+const sw = portrait ? 540 : 960, sh = portrait ? 960 : 540;
+
+const out = createCanvas(sw*res,sh*res),
+  room = createCanvas(960*res,540*res),
+  grain = createCanvas(1000, 560);
+out.getContext("2d").scale(res,res);
+for (let a of [room, bg, front, canvas]) a.getContext("2d").scale(res, res);
+function wood(x, y, w, h, f = "#553846") {
+  box(x, y, w, h, f);
+  box(x, y, w, 1.4, "#f3b48852");
+  box(x, y + h - 3, w, 3, "#180f2377");
+  for (let i = 0; i < Math.min(60, w / 3); i++)
+    box(
+      x + R() * w * 0.78,
+      y + R() * h,
+      R() * w * 0.21,
+      R() * 2,
+      i % 2 ? "#130c1a36" : "#efbe8a18",
+    );
+}
+function build() {
+  background();
+  c = room.getContext("2d");
+  box(0, 0, W, H, sky(0, 460, "#211b2d", "#573747", "#231c2d"));
+  for (let j = 0; j < 24; j++) {
+    let x = j * 42;
+    box(x, 0, 2, 440, "#170f21");
+    box(x + 2, 0, 1, 430, "#ffab6a41");
+    for (let i = 0; i < 78; i++)
+      box(
+        x + R() * 42,
+        R() * 420,
+        1 + R(),
+        R() * 65,
+        i % 2 ? "#ffc9820a" : "#17091620",
+      );
+  }
+  for (let y = 402; y < 550; y += 26) wood(0, y, 960, 26, "#493344");
+  for (let x of [22, 470, 896]) {
+    box(x, 0, 26, 425, "#221729");
+    box(x + 4, 0, 2, 425, "#885958");
+  }
+  wood(0, 0, W, 24, "#291e30");
+  wood(0, 385, W, 25, "#2d1c2c");
+  for (let [x, y, w, h] of [
+    [104, 34, 200, 114],
+    [556, 68, 302, 244],
+  ]) {
+    box(x - 9, y - 9, w + 18, h + 18, "#1a1324");
+    wood(x - 14, y - 12, w + 28, 13);
+    wood(x - 18, y + h, w + 36, 18);
+    box(x, y, w, h, "#192441");
+  }
+  // bedside altar and clock
+  wood(355, 235, 113, 10);
+  box(367, 147, 64, 86, "#b4804a");
+  box(372, 152, 54, 76, "#392834");
+  oval(400, 179, 17, 20, "#c29775");
+  oval(400, 169, 17, 10, "#382935");
+  oval(400, 214, 22, 12, "#735761");
+  for (let x of [340, 454]) {
+    box(x, 199, 6, 35, "#c89b6a");
+    oval(x + 3, 195, 3, 7, "#ffe3a0");
+    glow(x, 194, 48, "#ff9e3977");
+  }
+  oval(516, 148, 33, 33, "#241827", "#c99660", 3);
+  oval(516, 148, 29, 29, "#e2c49b");
+  for (let j = 0; j < 12; j++)
+    oval(
+      516 + 24 * cos((j * PI) / 6),
+      148 + 24 * sin((j * PI) / 6),
+      1.6,
+      1.6,
+      ink,
+    );
+  // bed posts and quilt base
+  for (let x of [44, 443]) {
+    box(x, 311, 19, 143, "#251827");
+    oval(x + 9, 306, 15, 14, "#704334", ink);
+  }
+  wood(40, 368, 432, 38, "#573342");
+  box(57, 326, 390, 42, "#ab8473");
+  oval(150, 313, 91, 35, "#d3b59a", ink, 3);
+  oval(152, 317, 70, 22, "#b99988");
+  for (let i = 0; i < 12; i++) oval(88 + i * 11, 330, 2, 2, "#f5d9b4");
+  // storage chest
+  wood(605, 359, 207, 82, "#463042");
+  wood(598, 347, 220, 24, "#71473f");
+  for (let x of [628, 777]) box(x, 347, 11, 94, "#261f2a");
+  box(695, 360, 26, 31, "#ae7a42");
+  oval(708, 375, 4, 6, ink);
+  glow(330, 234, 300, "#ffa33c42");
+  c = grain.getContext("2d");
+  let m = c.createImageData(1000, 560);
+  for (let i = 0; i < m.data.length; i += 4) {
+    m.data[i] = m.data[i + 1] = m.data[i + 2] = R() * 255;
+    m.data[i + 3] = 255;
+  }
+  c.putImageData(m, 0, 0);
+}
+function quilt() {
+  at(0, 2.2 * sin(3 * t));
+  path(
+    "M183 319 Q212 265 267 294 Q304 270 371 305 Q438 294 449 366H175Z",
+    sky(282, 368, "#61918c", "#265066"),
+    ink,
+    2,
+  );
+  for (let i = 0; i < 10; i++) {
+    let x = 193 + 24 * i;
+    path("M" + x + " 319l-7 44", null, "#d7b48855", 2);
+  }
+  for (let i = 0; i < 3; i++) box(191, 332 + i * 10, 245, 2, "#d7b4887a");
+  path("M188 364Q190 306 228 292", null, "#bbbe9b", 9);
+  end();
+}
+function hand(x, y, z, a) {
+  at(x, y, z, a);
+  path("M-220 -27H-40V26H-220Z", "#c97b43", ink, 3);
+  box(-58, -26, 12, 52, "#e8a060");
+  path(
+    "M-39 -14 Q-8 -42 10 -26L18 -18Q51 -19 35 2Q30 33 -40 15Z",
+    "#ecad81",
+    ink,
+    2.4,
+  );
+  path("M-9 -16 Q17 -4 19 -17", null, "#a85d53", 2);
+  end();
+}
+const clamp = (x) => Math.min(1, Math.max(0, x)),
+  ease = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
+function rain(x, y, w, h) {
+  c.save();
+  c.beginPath();
+  c.rect(x, y, w, h);
+  c.clip();
+  for (let i = 0; i < 86; i++) {
+    let a =
+        x + ((((i * 173.351 + Math.sin(i * 53) * 260 - t * 115) % w) + w) % w),
+      b = y + ((i * 71.987 + 125 + Math.cos(i * 29) * 120 + t * 370) % h);
+    path("M" + a + " " + b + "l-6 19", null, "#d1e6ff88", 1);
+  }
+  end();
+}
+function boy(x, y, z, walk, shock, back = false) {
+  let a = walk ? sin(t * 10) : 0;
+  at(x, y, z);
+  oval(0, 2, 83, 9, "#100f20aa");
+  for (let i of [-1, 1]) {
+    at(20 * i, -34, 1, a * i * 0.56);
+    box(-7, 0, 14, 33, "#262039");
+    oval(3, 30, 14, 6, "#171425");
+    end();
+  }
+  at(0, -Math.abs(a) * 5 + sin(t * 3) * 1.6);
+  box(-43, -54, 86, 30, "#292539");
+  path(
+    "M-49 -45Q-47 -145 0 -145Q49 -141 49 -46 Q7 -36 -49 -45",
+    sky(-132, -40, "#d88b48", "#935034"),
+    ink,
+    3,
+  );
+  path("M-47 -53Q-45 -98 -36 -111", null, "#ffda91", 3);
+  path("M-31 -124L39 -43", null, "#42283a", 9);
+  oval(29, -62, 23, 17, "#704039", ink);
+  path("M-35 -104 Q-63 -85 -46 -55 M37 -106 Q55 -72 81 -77", null, ink, 5);
+  oval(81, -77, 6, 6, "#d69166", ink);
+  at(0, -174, 1, shock ? -0.09 : 0.035 * sin(t * 3));
+  let hair =
+    "M-73 6Q-86 -74 -14 -77Q71 -87 74 -16L70 22Q60 67 -10 59Q-72 54 -73 6";
+  path(hair, sky(-80, 45, "#403049", "#21192d"), ink, 3);
+  if (back) locks(0, 20, 1, false, true);
+  if (!back) {
+    path(
+      "M-53 2 Q-51 -52 16 -54Q67 -53 73 10Q88 64 9 63Q-41 63 -52 31 C-80 31 -78 -5 -53 2",
+      sky(-45, 63, "#b67060", "#f6b78a"),
+      ink,
+      2.6,
+    );
+    path(
+      "M-59 8 Q-17 -2 -4 -34L-7 -13Q25 -15 41 -44L-4 -65L-62 -35Z",
+      "#342438",
+    );
+    path("M-55 9 Q-67 2 -62 20 Q-54 15 -53 26", null, "#9b514a", 1.5);
+    path(
+      "M-49 14 Q-25 9 -7 -26L-11 -7Q21 -12 39 -37L38 -48L-52 -21Z",
+      "#54273835",
+    );
+    locks(-4, 7, 0.87, false, true);
+    glow(-3, 26, 20, "#ec644767");
+    glow(53, 23, 18, "#ed72515a");
+    path("M57 -26 Q72 -10 73 18", null, "#ffe0ab", 1.5);
+    for (let i of [3, 47]) {
+      if (actor.sleep) {
+        path("M" + (i - 6) + " 8q6 6 12 0", null, ink, 2);
+        continue;
+      }
+      if (shock) oval(i, 8, 14, 18, "#ffeddf", ink);
+      oval(i + 3, 8, 3.4, t % 3 < 0.12 ? 1 : 5, ink);
+      if (t % 3 >= 0.12) oval(i + 4, 6, 1, 1, "#fff7eb");
+      path("M" + (i - 9) + " -16q7 -7 15 -3", null, ink, 2);
+      for (let j = 0; j < 3; j++)
+        oval(i - 10 + j * 6, 26 + (j % 2) * 3, 1.4, 1.4, "#9f5347");
+    }
+    if (talking || (shock && !actor.speak))
+      oval(26, 37, 5, talking ? 4 + 7 * voiceLevel : 7, ink);
+    else path("M17 36q7 3 15 -1", null, ink);
+  }
+  if (actor.hat !== false) {
+    path(
+      "M-76 -19Q-78 -88 -7 -86Q56 -86 72 -38Q11 -56 -76 -19",
+      sky(-86, -23, "#609397", "#255060"),
+      ink,
+      3,
+    );
+    path(
+      "M-75 -18Q-2 -55 89 -29Q104 -38 69 -46Q-5 -69 -75 -30Z",
+      "#457983",
+      ink,
+    );
+    path("M-76 -24Q-72 -83 -12 -85", null, "#ffdeb0", 4);
+    path(
+      "M-70 -25 Q-6 -57 71 -39 M-21 -50 Q-16 -79 6 -85",
+      null,
+      "#223448",
+      0.9,
+    );
+    path("M-64 -22 Q0 -50 78 -34", null, "#a8cabc", 0.7);
+    path("M-33 -44 Q-32 -72 1 -85", null, "#a2cfcb", 0.8);
+    oval(-50, -49, 10, 10, "#ffc96b", ink);
+    path("M-55 -46 Q-50 -56 -44 -50 Q-48 -42 -55 -46", "#955431");
+    path("M-56 -45l10 -5", null, "#ffe4a2", 1);
+  }
+  end();
+  end();
+  end();
+}
+function ghost(x, y, z) {
+  at(x, y + 11 * sin(3 * t), z);
+  glow(0, 27, 211, "#ff384baf");
+  for (let i = -2; i <= 2; i++) {
+    let d =
+      "M0 27 q" +
+      i * 33 +
+      " 48 " +
+      (i * 15 + sin(t * 5 + i) * 14) +
+      " 86 t" +
+      i * 12 +
+      " " +
+      (32 + 15 * cos(i + t * 4));
+    path(d, null, "#4e102b", 9);
+    path(d, null, "#fa5055", 4);
+  }
+  oval(0, 62, 22, 33, "#9e203e", ink);
+  glow(0, 68, 73, "#ff733df1");
+  path(
+    "M-52 61Q-78 -71 0 -72Q70 -72 55 22Q58 51 93 74Q42 71 28 43L-27 42Q-51 77 -76 62Z",
+    "#26162c",
+    "#ff9172",
+    3,
+  );
+  oval(-3, 0, 50, 51, sky(-47, 51, "#734054", "#ffb197"), ink);
+  path(
+    "M-55 13Q-65 -67 0 -66Q53 -67 52 -1Q20 -5 1 -40Q-7 -6 -55 13",
+    "#70505b",
+  );
+  locks(-2, -4, 0.94, false);
+  for (let i of [-24, 14]) {
+    oval(i, 8, 8, 5, "#fffbd5");
+    glow(i, 8, 23, "#ff481758");
+    oval(i, 8, 1.4, 4, ink);
+  }
+  oval(-5, 30, 6, talking ? 3 + 6 * voiceLevel : 3, ink);
+  for (let i = 0; i < 5; i++)
+    oval(39 + 8 * cos(i * 1.257), -32 + 8 * sin(i * 1.257), 6, 6, "#fff2da");
+  oval(39, -32, 5, 5, "#ffae42");
+  end();
+}
+function granny(x, y, z, sleep = false) {
+  at(x, y, z, sleep ? -0.31 : sin(t * 2) * 0.04);
+  if (!sleep && !actor.headOnly) {
+    path("M-41 171L-33 106H33L43 171Z", "#583043", ink);
+    for (let j = 0; j < 4; j++) box(-36, 131 + j * 9, 73, 2, "#d59573");
+    path(
+      "M-46 119Q-48 31 0 29Q44 30 47 119Z",
+      sky(44, 120, "#b26074", "#813f59"),
+      ink,
+      3,
+    );
+    for (let i = 0; i < 5; i++)
+      for (let j = 0; j < 3; j++) {
+        oval(i * 16 - 32, j * 16 + 73, 3, 4, "#ffc99480");
+      }
+    path("M-34 62Q-69 97 -30 108M32 61Q64 96 16 108", null, ink, 5);
+  }
+  oval(-39, -48, 29, 27, sky(-76, -23, "#aa8d86", "#4f3946", "#271d30"), ink);
+  for (let j = 0; j < 6; j++)
+    path(
+      "M-65 -44 Q-62 " + (-81 + j * 3) + " -27 " + (-70 + j * 2),
+      null,
+      j % 2 ? "#3a223555" : "#ffdbab4a",
+      1.4,
+    );
+  oval(0, -6, 65, 64, sky(-65, 35, "#a9908f", "#463243"), ink, 3);
+  oval(0, 9, 56, 50, sky(-45, 55, "#b17363", "#f5c49e"), ink, 2);
+  path(
+    "M-59 11Q-61 -71 7 -60Q63 -57 58 2Q20 -5 8 -36Q-10 -4 -59 11",
+    sky(-60, 0, "#b89e91", "#583f50"),
+  );
+  locks(0, -2, 1, true);
+  for (let x of [-19, 18]) {
+    oval(x, 11, 18, 16, "#ffe3ce2a", "#623b39", 1.5);
+    if (sleep) path("M" + (x - 6) + " 10q6 5 12 0", null, ink, 2);
+    else oval(x, 11, 3.3, 4.6, ink);
+    path("M" + (x - 8) + " -5q6 -5 14 -2", null, ink, 1.7);
+    oval(x, 30, 10, 4, "#cf665341");
+  }
+  box(-6, 9, 7, 1.7, "#5f3837");
+  if (talking) oval(-2, 36, 6, 2 + 5 * voiceLevel, "#752c3a");
+  else path("M-9 35Q-2 42 6 34", null, ink, 2);
+  flower(43, -32);
+  end();
+}
+function flower(x, y) {
+  for (let i = 0; i < 5; i++)
+    oval(x + 8 * cos(i * 1.257), y + 8 * sin(i * 1.257), 6, 6, "#fff5df");
+  oval(x, y, 5, 5, "#f8ae4a");
+}
+function letters() {
+  c.save();
+  c.textAlign = "center";
+  c.globalAlpha = Math.min(1, u * 10, (1 - u) * 11);
+  if (portrait && !shot.title) {
+    let lines = shot.caption || [shot.text];
+    let y = lines.length===2 ? 736 : 764;
+    box(0,626,sw,334,sky(626,960,"#07122500","#071225ca"));
+    c.font="27px Dialog";
+    c.fillStyle="#fff9e8"; c.shadowColor="#000"; c.shadowBlur=3*res;
+    lines.forEach((line,i)=>safeText(line,270,y+i*39));
+  } else if (!shot.title) {
+    box(0, 389, W, 151, sky(389, 540, "#06081700", "#060819ae"));
+    c.font = "27px Dialog";
+    c.shadowColor = "#040414";
+    c.shadowBlur = 7 * res / 2;
+    c.shadowOffsetY = 3 * res / 2;
+    c.fillStyle = "#fff6e5";
+    safeText(shot.text, 480, 489);
+  } else {
+    at(sw/2, sh/2 - 25 + 7 * (1 - u) ** 3, portrait ? .69 : 1);
+    glow(0, -4, 255, "#120e21f4");
+    c.font = "bold 111px Story";
+    c.shadowColor = "#0a0514";
+    c.shadowBlur = 16 * res / 2;
+    c.shadowOffsetY = 5 * res / 2;
+    c.fillStyle = sky(-98, 29, "#fff4c9", "#ffdea5", "#bf6347");
+    safeText(shot.title[0], 0, 0);
+    c.shadowBlur = 6 * res / 2;
+    c.font = "bold 53px Story";
+    c.fillStyle = "#ffe3b4";
+    safeText(shot.title[1] || "", 0, 66);
+    if (shot.title[1] && c.measureText(shot.title[1]).width < 170)
+      for (let s of [-1, 1]) {
+        c.save();
+        c.scale(s, 1);
+        path(
+          "M88 50 Q137 48 213 50 Q151 51 88 50 M112 50l7 -4 7 4 -7 4Z",
+          "#e2aa76",
+        );
+        end();
+      }
+    end();
+  }
+  end();
+}
+// Soft secondary motion only at tips. Roots, parting and silhouette stay attached.
+function locks(x, y, z, silver, short = false) {
+  at(x, y, z);
+  const drift = 1.3 * sin(t * 1.85 + 0.42);
+  const mask = new Path2D(
+    "M-58 10 Q-60 -69 6 -58 Q58 -56 57 0 Q20 -5 8 -36 Q-10 -4 -58 10",
+  );
+  c.save();
+  c.clip(mask);
+  let sheen = grad(
+    c.createLinearGradient(0, -62, 10, -5),
+    "#130f2512",
+    "#ffdaa53d",
+    "#ffd7ae04",
+    "#18122a4f",
+  );
+  c.fillStyle = sheen;
+  c.fill(mask);
+  for (let side of [-1, 1]) {
+    c.save();
+    c.translate(8, -43);
+    c.scale(side, side === 1 ? 0.84 : 1);
+    for (let j = 0; j < 17; j++) {
+      let b = j * 1.65 + sin(j * 6.7),
+        h = 53 - 2.22 * b + 3 * sin(j * 5),
+        a = 60 + 5 * cos(j * 3.82) + drift;
+      let curve =
+        "M" +
+        (-5 + b * 0.28) +
+        " " +
+        -b * 0.84 +
+        " Q" +
+        (20 + b * 0.63) +
+        " " +
+        (45 - 2 * b) +
+        " " +
+        a +
+        " " +
+        h;
+      let tint = j % 4 === 0 ? "#25152e48" : silver ? "#ffefd23a" : "#e7af9630";
+      let g = grad(
+        c.createLinearGradient(0, 0, 59, 0),
+        "#00000000",
+        tint,
+        tint,
+        "#00000000",
+      );
+      path(
+        curve +
+          " Q" +
+          (21 + b * 0.65) +
+          " " +
+          (43 - 2 * b - (j % 4 === 0 ? 4 : 0)) +
+          " " +
+          (-5 + b * 0.28) +
+          " " +
+          -b * 0.84,
+        g,
+      );
+    }
+    end();
+  }
+  end();
+  if (!short) {
+    for (let j = 0; j < 2; j++) {
+      path(
+        "M" +
+          (6 - j) +
+          " -44 Q" +
+          (-12 - j * 3) +
+          " " +
+          (-6 - j * 5) +
+          " " +
+          (-54 + j * 3 + drift) +
+          " " +
+          (10 - j * 4),
+        null,
+        silver ? "#533e43a6" : "#372137af",
+        0.65,
+      );
+    }
+    path("M-47 -39Q-66 -16 -53 14", null, "#553d45a8", 0.82);
+  }
+  end();
+}
+function safeText(text, x, y) {
+  if (c.measureText(text).width > (portrait ? (shot.title ? 650 : 454) : 830))
+    throw Error("Shorten text or split shot " + k + ": " + text);
+  c.fillText(text, x, y);
+}
+let shot,
+  actor,
+  talking,
+  voiceLevel,
+  local,
+  env = [];
+if (fs.existsSync("levels.json"))
+  env = JSON.parse(fs.readFileSync("levels.json"));
+const custom = require("./custom");
+if (process.argv[2]==='sets') {
+  for (const s of job.shots) {
+    if (['room','pond'].includes(s.set) && !portrait) continue;
+    if (!Object.hasOwn(custom.sets || {},s.set) || typeof custom.sets[s.set] !== 'function')
+      throw Error('Draw exports.sets.'+s.set+' in custom.js for '+job.aspect);
+  }
+  process.exit(0);
+}
+function frame(index, n) {
+  const W=sw,H=sh;
+  shot = job.shots[index];
+  k = index;
+  local = n / 60;
+  u = n / (shot.frames - 1);
+  t = (shot.start + n) / 60;
+  seed = 231;
+  c = out.getContext("2d");
+  c.setTransform(res,0,0,res,0,0);
+  c.clearRect(0,0,W,H);
+  c.save();
+  c.lineCap = "round";
+  let [x, y, z, destX = x, destY = y, destZ = z + 0.06] = shot.camera;
+  let p = ease(u);
+  x += (destX - x) * p;
+  y += (destY - y) * p;
+  z += (destZ - z) * p;
+  c.save();
+  c.scale(z, z);
+  c.translate(
+    -Math.min(W - W / z, Math.max(0, x - W / 2 / z)),
+    -Math.min(H - H / z, Math.max(0, y - H / 2 / z)),
+  );
+  let indoor = shot.set === "room";
+  const builtin = !portrait && (indoor || shot.set==="pond");
+  if (builtin) c.drawImage(indoor ? room : bg, 0, 0, W, H);
+  if (indoor && builtin) {
+    for (let [a, b, w, h] of [
+      [104, 34, 200, 114],
+      [556, 68, 302, 244],
+    ]) {
+      c.drawImage(bg, 365*res, 20*res, 325*res, 248*res, a, b, w, h);
+      if (shot.rain) rain(a, b, w, h);
+    }
+    let angle = ((shot.hour ?? 6) * PI) / 6;
+    path(
+      "M516 125V148l" + sin(angle) * 15 + " " + -cos(angle) * 15,
+      null,
+      ink,
+      2,
+    );
+    if (shot.bed) quilt();
+  } else if (builtin && shot.rain) rain(0, 0, W, H);
+  const kit = {W,H,rain,level:env[shot.start+n]||0,
+    c,
+    shot,
+    t,
+    u,
+    local,
+    ease,
+    oval,
+    path,
+    box,
+    glow,
+    wood,
+    at,
+    end,
+    sky,
+    hand,
+    flower,
+    tuft,
+  };
+  if (!builtin) custom.sets[shot.set](kit);
+  custom.background(kit);
+  for (actor of shot.actors) {
+    let [a, b, size] = actor.at,
+      [ax, ay, az] = actor.to || actor.at;
+    let move = actor.walk ? u : p;
+    at(a + (ax - a) * move, b + (ay - b) * move, size + (az - size) * move);
+    if (actor.flip) c.scale(-1, 1);
+    voiceLevel = kit.level;
+    talking = actor.speak && voiceLevel > 0.14;
+    switch (actor.kind) {
+      case "boy":
+        boy(0, 0, 1, actor.walk, actor.shock, actor.back);
+        break;
+      case "granny":
+        granny(0, 0, 1, actor.sleep);
+        break;
+      case "ghost":
+        ghost(0, 0, 1);
+        break;
+      default:
+        custom.character(kit, actor, talking);
+    }
+    end();
+  }
+  custom.foreground(kit);
+  if (builtin && !indoor) c.drawImage(front, 0, 0, W, H);
+  if (shot.light) glow(...shot.light);
+  end();
+  box(
+    0,
+    0,
+    W,
+    H,
+    grad(
+      c.createRadialGradient(W/2,H/2,116,W/2,H/2,550),
+      "#100f2806",
+      "#080619ab",
+    ),
+  );
+  c.save();
+  c.globalAlpha = 0.026;
+  c.drawImage(grain, 0, 0,W,H);
+  end();
+  if (shot.title || shot.text) letters();
+  c.restore();
+}
+if (process.argv[2]==='still') {
+ const s=job.shots[Number(process.argv[3])], n=Number(process.argv[4]);
+ if (!s || !Number.isInteger(n) || n<0 || n>=s.frames) throw Error("Invalid still shot/frame");
+}
+build();
+async function main() {
+  const mode = process.argv[2];
+  for (const [i, s] of job.shots.entries()) {
+    let samples = mode === "preview" ? s.previewFrames : null;
+    if (samples) {
+      for (const [j, q] of samples.entries()) {
+        let n = q;
+        frame(i, n);
+        const bytes = Buffer.from(out.data());
+        frame(i, n);
+        if (!bytes.equals(out.data()))
+          throw Error("Non-repeatable drawing in shot " + i);
+        fs.writeFileSync(
+          "proof/" + i + "-" + j + ".png",
+          out.toBuffer("image/png"),
+        );
+      }
+    } else if (mode === "probe") {
+      const n=s.previewFrames[1];
+      frame(i,n);
+      if(out.data().length!==sw*sh*16) throw Error("RGBA size in shot "+i);
+      fs.writeFileSync("proof/probe-"+i+".png",out.toBuffer("image/png"));
+    } else if (mode === "still") {
+      if (i === Number(process.argv[3])) {
+        frame(i, Number(process.argv[4]));
+        fs.writeFileSync("detail.png", out.toBuffer("image/png"));
+      }
+    } else if (mode === "stream") {
+      const first=Number(process.argv[3]||0), last=Number(process.argv[4]||job.frames);
+      for (let n=Math.max(0,first-s.start);n<Math.min(s.frames,last-s.start);n++) {
+        frame(i, n);
+        if (!process.stdout.write(Buffer.from(out.data())))
+          await new Promise((r) => process.stdout.once("drain", r));
+      }
+    } else throw Error("Use preview, still or stream");
+  }
+}
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

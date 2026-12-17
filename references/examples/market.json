@@ -1,0 +1,144 @@
+{
+  "title": "ลูกค้าสี่ขา",
+  "aspect": "16:9",
+  "frames": 450,
+  "plan": {
+    "hook": "ใครมารอหน้าร้าน",
+    "cause": "พ่อค้าเข้าใจว่าชายหนุ่มเป็นลูกค้า",
+    "payoff": "แมวอยู่ใกล้เท้า"
+  },
+  "locations": {
+    "market": "โคมแดง ร้านผลไม้สองข้างทาง"
+  },
+  "shots": [
+    {
+      "frames": 150,
+      "beat": "พ่อค้าโบกมือให้ชายหนุ่ม",
+      "text": "",
+      "voice": "none",
+      "set": "market",
+      "actors": [
+        {
+          "kind": "chai",
+          "at": [
+            310,
+            439,
+            1.1
+          ],
+          "mood": "joy",
+          "gesture": "wave"
+        },
+        {
+          "kind": "krit",
+          "at": [
+            657,
+            439,
+            1.17
+          ],
+          "mood": "shock",
+          "gesture": "rest",
+          "flip": true
+        }
+      ],
+      "camera": [
+        480,
+        270,
+        1
+      ],
+      "fx": []
+    },
+    {
+      "frames": 150,
+      "beat": "อีกฝ่ายชี้ไปข้างล่าง",
+      "text": "",
+      "voice": "none",
+      "set": "market",
+      "actors": [
+        {
+          "kind": "chai",
+          "at": [
+            310,
+            439,
+            1.1
+          ],
+          "mood": "calm",
+          "gesture": "rest",
+          "lookY": 1
+        },
+        {
+          "kind": "krit",
+          "at": [
+            657,
+            439,
+            1.17
+          ],
+          "mood": "shock",
+          "gesture": "point",
+          "flip": true,
+          "tilt": 0.11,
+          "down": true,
+          "lookY": 1
+        }
+      ],
+      "camera": [
+        596,
+        280,
+        1.35
+      ],
+      "fx": []
+    },
+    {
+      "frames": 150,
+      "beat": "แมววิ่งเข้ามา คนขายชะงัก",
+      "text": "",
+      "voice": "none",
+      "set": "market",
+      "actors": [
+        {
+          "kind": "chai",
+          "at": [
+            310,
+            439,
+            1.1
+          ],
+          "mood": "shock",
+          "gesture": "rest",
+          "lookY": 1
+        },
+        {
+          "kind": "krit",
+          "at": [
+            657,
+            439,
+            1.17
+          ],
+          "mood": "joy",
+          "gesture": "rest",
+          "flip": true
+        },
+        {
+          "kind": "som",
+          "at": [
+            -85,
+            455,
+            0.92
+          ],
+          "mood": "joy",
+          "gesture": "rest",
+          "to": [
+            487,
+            455,
+            0.92
+          ],
+          "walk": true
+        }
+      ],
+      "camera": [
+        480,
+        305,
+        1.18
+      ],
+      "fx": []
+    }
+  ]
+}
