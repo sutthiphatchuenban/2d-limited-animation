@@ -1,8 +1,13 @@
-import subprocess as sp,sys,json
-total=json.load(open('story.json',encoding='utf8'))['frames']
-def send(pipe,start=0):
-    for first in range(start,total,240):
-        last=min(total,first+240)
-        sp.run(['node','art.js','stream',str(first),str(last)],stdout=pipe,check=True)
-        print(last,file=sys.stderr,flush=True)
-if __name__=='__main__':send(sys.stdout.buffer)
+import subprocess as sp, sys, json, os
+total = json.load(open('story.json', encoding='utf8'))['frames']
+def send(pipe, start=0):
+    chunk = max(240, int(os.getenv('CHUNK_FRAMES', '2400')))
+    env = os.environ.copy()
+    if 'WORKERS' not in env:
+        env['WORKERS'] = str(max(1, min(6, (os.cpu_count() or 2) - 1)))
+    for first in range(start, total, chunk):
+        last = min(total, first + chunk)
+        sp.run(['node', 'art.js', 'stream', str(first), str(last)], stdout=pipe, env=env, check=True)
+        print(last, file=sys.stderr, flush=True)
+if __name__ == '__main__':
+    send(sys.stdout.buffer)

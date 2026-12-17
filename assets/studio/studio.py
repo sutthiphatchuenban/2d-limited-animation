@@ -343,9 +343,11 @@ def render(j):
     estimate=j['frames']/60*(int(enc[enc.index('-b:v')+1][:-1])*1.5+128)*125
     require(shutil.disk_usage('.').free>estimate+32*1024*1024,'Low disk space for MP4')
     print('Single pass',enc,flush=True)
-    with sp.Popen([sys.executable,'chunks.py'],stdout=sp.PIPE) as src:
+    env=os.environ.copy()
+    in_fmt=env.setdefault('PIX_FMT','yuv420p')
+    with sp.Popen([sys.executable,'chunks.py'],stdout=sp.PIPE,bufsize=32*1024*1024,env=env) as src:
         try:
-            sp.run(['ffmpeg','-v','error','-stats','-n','-f','rawvideo','-pix_fmt','rgba','-s',size,'-r','60','-i','-','-i','mix.wav',*enc,'-af',audio_filter(j),'-ar','48000','-c:a','aac','-b:a','128k','-movflags','+faststart','pending.mp4'],stdin=src.stdout,check=True)
+            sp.run(['ffmpeg','-v','error','-stats','-n','-thread_queue_size','64','-f','rawvideo','-pix_fmt',in_fmt,'-s',size,'-r','60','-i','-','-i','mix.wav',*enc,'-af',audio_filter(j),'-ar','48000','-c:a','aac','-b:a','128k','-movflags','+faststart','pending.mp4'],stdin=src.stdout,check=True)
         finally:src.stdout.close()
         require(src.wait()==0,'Renderer failed')
     result=verify(j,'pending.mp4')
@@ -382,7 +384,7 @@ def verify(j,file):
     cuts={s['start'] for s in j['shots']}
     flags=[]
     held=0
-    with sp.Popen(cmd,stdout=sp.PIPE) as dec:
+    with sp.Popen(cmd,stdout=sp.PIPE,bufsize=16*1024*1024) as dec:
         prev=None
         for n in range(j['frames']):
             data=dec.stdout.read(rw*rh*3)

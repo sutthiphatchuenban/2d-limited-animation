@@ -1,5 +1,8 @@
-const res = ['preview','sets'].includes(process.argv[2]) ? .5 : 2;
-if (process.argv[2]==='stream') console.log=console.error;
+const { Worker, isMainThread, workerData, parentPort } = require("worker_threads");
+const os = require("os");
+const mode = process.argv[2];
+const res = ['preview','sets'].includes(mode) ? .5 : 2;
+if (mode==='stream' || !isMainThread) console.log=console.error;
 const { createCanvas, Path2D } = require("@napi-rs/canvas"),
   fs = require("fs");
 const fonts = require("@napi-rs/canvas").GlobalFonts;
@@ -168,10 +171,8 @@ function bank() {
     tuft(i * 32, 561, 25 + R() * 36, "#0b1527", "#283651");
 }
 const W = 960,
-  H = 540,
-  canvas = createCanvas(W * res, H * res),
-  bg = createCanvas(W * res, H * res),
-  front = createCanvas(W * res, H * res);
+  H = 540;
+let bg, front, room, overlay, out, capCanvas, capKey = null;
 let c,
   seed = 92,
   t,
@@ -200,8 +201,13 @@ function box(x, y, a, b, f) {
   c.fillStyle = f;
   c.fillRect(x, y, a, b);
 }
+const pathCache = new Map();
 function path(d, f, s, w) {
-  let p = new Path2D(d);
+  let p = pathCache.get(d);
+  if (!p) {
+    p = new Path2D(d);
+    if (pathCache.size < 4096) pathCache.set(d, p);
+  }
   if (f) {
     c.fillStyle = f;
     c.fill(p);
@@ -271,11 +277,18 @@ const job = JSON.parse(
 const portrait = job.aspect === '9:16';
 const sw = portrait ? 540 : 960, sh = portrait ? 960 : 540;
 
-const out = createCanvas(sw*res,sh*res),
-  room = createCanvas(960*res,540*res),
-  grain = createCanvas(1000, 560);
-out.getContext("2d").scale(res,res);
-for (let a of [room, bg, front, canvas]) a.getContext("2d").scale(res, res);
+function initCanvases(needBuiltin) {
+  if (!out) {
+    out = createCanvas(sw * res, sh * res);
+    out.getContext("2d").scale(res, res);
+  }
+  if (needBuiltin && !bg) {
+    bg = createCanvas(W * res, H * res);
+    front = createCanvas(W * res, H * res);
+    room = createCanvas(960 * res, 540 * res);
+    for (let a of [room, bg, front]) a.getContext("2d").scale(res, res);
+  }
+}
 function wood(x, y, w, h, f = "#553846") {
   box(x, y, w, h, f);
   box(x, y, w, 1.4, "#f3b48852");
@@ -289,9 +302,12 @@ function wood(x, y, w, h, f = "#553846") {
       i % 2 ? "#130c1a36" : "#efbe8a18",
     );
 }
-function build() {
-  background();
-  c = room.getContext("2d");
+function build(needBuiltin = true) {
+  initCanvases(needBuiltin);
+  if (needBuiltin) {
+    seed = 92;
+    background();
+    c = room.getContext("2d");
   box(0, 0, W, H, sky(0, 460, "#211b2d", "#573747", "#231c2d"));
   for (let j = 0; j < 24; j++) {
     let x = j * 42;
@@ -360,7 +376,11 @@ function build() {
   for (let x of [628, 777]) box(x, 347, 11, 94, "#261f2a");
   box(695, 360, 26, 31, "#ae7a42");
   oval(708, 375, 4, 6, ink);
-  glow(330, 234, 300, "#ffa33c42");
+    glow(330, 234, 300, "#ffa33c42");
+  }
+  // Pre-bake vignette + grain onto a single static overlay canvas (source-over is associative).
+  seed = 4201337;
+  const grain = createCanvas(1000, 560);
   c = grain.getContext("2d");
   let m = c.createImageData(1000, 560);
   for (let i = 0; i < m.data.length; i += 4) {
@@ -368,6 +388,23 @@ function build() {
     m.data[i + 3] = 255;
   }
   c.putImageData(m, 0, 0);
+  overlay = createCanvas(sw * res, sh * res);
+  c = overlay.getContext("2d");
+  c.setTransform(res, 0, 0, res, 0, 0);
+  box(
+    0,
+    0,
+    sw,
+    sh,
+    grad(
+      c.createRadialGradient(sw / 2, sh / 2, 116, sw / 2, sh / 2, 550),
+      "#100f2806",
+      "#080619ab",
+    ),
+  );
+  c.globalAlpha = 0.026;
+  c.drawImage(grain, 0, 0, sw, sh);
+  c.globalAlpha = 1;
 }
 function quilt() {
   at(0, 2.2 * sin(3 * t));
@@ -597,19 +634,16 @@ function flower(x, y) {
     oval(x + 8 * cos(i * 1.257), y + 8 * sin(i * 1.257), 6, 6, "#fff5df");
   oval(x, y, 5, 5, "#f8ae4a");
 }
-function letters() {
-  c.save();
-  c.textAlign = "center";
-  c.globalAlpha = shot.cue ? 1 : Math.min(1, u * 10, (1 - u) * 11);
-  if (portrait && !shot.title) {
+function drawCaptionBody() {
+  if (portrait) {
     let lines = shot.caption || [shot.text];
     let y = lines.length===2 ? 736 : 764;
     box(0,626,sw,334,sky(626,960,"#07122500","#071225ca"));
     c.font="27px Dialog";
     c.fillStyle="#fff9e8"; c.shadowColor="#000"; c.shadowBlur=3*res;
     lines.forEach((line,i)=>safeText(line,270,y+i*39));
-  } else if (!shot.title) {
-    box(0, 389, W, 151, sky(389, 540, "#06081700", "#060819ae"));
+  } else {
+    box(0, 389, sw, 151, sky(389, 540, "#06081700", "#060819ae"));
     c.font = "27px Dialog";
     c.shadowColor = "#040414";
     c.shadowBlur = 7 * res / 2;
@@ -617,6 +651,38 @@ function letters() {
     c.fillStyle = "#fff6e5";
     const rows=shot.cue ? shot.caption : [shot.text];
     rows.forEach((row,i)=>safeText(row,480,489-(rows.length-i-1)*37));
+  }
+}
+function letters() {
+  const alpha = shot.cue ? 1 : Math.min(1, u * 10, (1 - u) * 11);
+  if (alpha <= 0) return;
+  if (!shot.title && alpha >= 1) {
+    const rows = portrait ? (shot.caption || [shot.text]) : (shot.cue ? shot.caption : [shot.text]);
+    const key = (portrait ? "P|" : "L|") + rows.join("\n");
+    const capY = portrait ? 626 : 389;
+    const capH = portrait ? 334 : 151;
+    if (capKey !== key) {
+      if (!capCanvas) capCanvas = createCanvas(sw * res, capH * res);
+      const prevC = c;
+      c = capCanvas.getContext("2d");
+      c.setTransform(res, 0, 0, res, 0, 0);
+      c.clearRect(0, 0, sw, capH);
+      c.save();
+      c.translate(0, -capY);
+      c.textAlign = "center";
+      drawCaptionBody();
+      c.restore();
+      c = prevC;
+      capKey = key;
+    }
+    c.drawImage(capCanvas, 0, capY, sw, capH);
+    return;
+  }
+  c.save();
+  c.textAlign = "center";
+  c.globalAlpha = alpha;
+  if (!shot.title) {
+    drawCaptionBody();
   } else {
     at(sw/2, sh/2 - 25 + 7 * (1 - u) ** 3, portrait ? .69 : 1);
     glow(0, -4, 255, "#120e21f4");
@@ -879,21 +945,7 @@ function frame(index, n) {
   if (builtin && !indoor) c.drawImage(front, 0, 0, W, H);
   if (shot.light) glow(...shot.light);
   end();
-  box(
-    0,
-    0,
-    W,
-    H,
-    grad(
-      c.createRadialGradient(W/2,H/2,116,W/2,H/2,550),
-      "#100f2806",
-      "#080619ab",
-    ),
-  );
-  c.save();
-  c.globalAlpha = 0.026;
-  c.drawImage(grain, 0, 0,W,H);
-  end();
+  c.drawImage(overlay, 0, 0, W, H);
   if (shot.title || shot.text) letters();
   if (shot.title && cue) {
     shot = {...shot,title:null};
@@ -901,49 +953,242 @@ function frame(index, n) {
   }
   c.restore();
 }
-if (process.argv[2]==='still') {
- const s=job.shots[Number(process.argv[3])], n=Number(process.argv[4]);
- if (!s || !Number.isInteger(n) || n<0 || n>=s.frames) throw Error("Invalid still shot/frame");
+function needsBuiltin(first, last) {
+  if (portrait) return false;
+  for (const s of job.shots) {
+    if (s.start + s.frames <= first || s.start >= last) continue;
+    if (s.set === 'room' || s.set === 'pond') return true;
+  }
+  return false;
 }
-build();
-async function main() {
-  const mode = process.argv[2];
-  for (const [i, s] of job.shots.entries()) {
-    let samples = mode === "preview" ? s.previewFrames : null;
-    if (samples) {
-      for (const [j, q] of samples.entries()) {
-        let n = q;
-        frame(i, n);
-        const bytes = Buffer.from(out.data());
-        frame(i, n);
-        if (!bytes.equals(out.data()))
-          throw Error("Non-repeatable drawing in shot " + i);
-        fs.writeFileSync(
-          "proof/" + i + "-" + j + ".png",
-          out.toBuffer("image/png"),
-        );
-      }
-    } else if (mode === "probe") {
-      const n=s.previewFrames[1];
-      frame(i,n);
-      if(out.data().length!==sw*sh*16) throw Error("RGBA size in shot "+i);
-      fs.writeFileSync("proof/probe-"+i+".png",out.toBuffer("image/png"));
-    } else if (mode === "still") {
-      if (i === Number(process.argv[3])) {
-        frame(i, Number(process.argv[4]));
-        fs.writeFileSync("detail.png", out.toBuffer("image/png"));
-      }
-    } else if (mode === "stream") {
-      const first=Number(process.argv[3]||0), last=Number(process.argv[4]||job.frames);
-      for (let n=Math.max(0,first-s.start);n<Math.min(s.frames,last-s.start);n++) {
-        frame(i, n);
-        if (!process.stdout.write(Buffer.from(out.data())))
-          await new Promise((r) => process.stdout.once("drain", r));
-      }
-    } else throw Error("Use preview, still or stream");
+function findShot(f) {
+  let lo = 0, hi = job.shots.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const s = job.shots[mid];
+    if (f < s.start) hi = mid - 1;
+    else if (f >= s.start + s.frames) lo = mid + 1;
+    else return mid;
+  }
+  throw Error("Frame out of range: " + f);
+}
+const PIX_FMT = process.env.PIX_FMT === "yuv420p" ? "yuv420p" : "rgba";
+function rgbaToYuv420(rgba, dst, w, h) {
+  const ySize = w * h;
+  const uOff = ySize;
+  const vOff = ySize + (ySize >> 2);
+  let uvIdx = 0;
+  for (let y = 0; y < h; y += 2) {
+    const row0 = y * w;
+    const row1 = row0 + w;
+    for (let x = 0; x < w; x += 2) {
+      const i0 = (row0 + x) << 2;
+      const i1 = i0 + 4;
+      const i2 = (row1 + x) << 2;
+      const i3 = i2 + 4;
+      const r0 = rgba[i0], g0 = rgba[i0 + 1], b0 = rgba[i0 + 2];
+      const r1 = rgba[i1], g1 = rgba[i1 + 1], b1 = rgba[i1 + 2];
+      const r2 = rgba[i2], g2 = rgba[i2 + 1], b2 = rgba[i2 + 2];
+      const r3 = rgba[i3], g3 = rgba[i3 + 1], b3 = rgba[i3 + 2];
+      dst[row0 + x] = ((66 * r0 + 129 * g0 + 25 * b0 + 128) >> 8) + 16;
+      dst[row0 + x + 1] = ((66 * r1 + 129 * g1 + 25 * b1 + 128) >> 8) + 16;
+      dst[row1 + x] = ((66 * r2 + 129 * g2 + 25 * b2 + 128) >> 8) + 16;
+      dst[row1 + x + 1] = ((66 * r3 + 129 * g3 + 25 * b3 + 128) >> 8) + 16;
+      const r = (r0 + r1 + r2 + r3 + 2) >> 2;
+      const g = (g0 + g1 + g2 + g3 + 2) >> 2;
+      const b = (b0 + b1 + b2 + b3 + 2) >> 2;
+      dst[uOff + uvIdx] = ((-38 * r - 74 * g + 112 * b + 128) >> 8) + 128;
+      dst[vOff + uvIdx] = ((112 * r - 94 * g - 18 * b + 128) >> 8) + 128;
+      uvIdx++;
+    }
   }
 }
-main().catch((e) => {
-  console.error(e);
-  process.exitCode = 1;
-});
+const WRITE_CHUNK = 512 * 1024;
+function writeFrame(buf) {
+  return new Promise((resolve, reject) => {
+    let off = 0;
+    const step = () => {
+      while (off < buf.byteLength) {
+        const end = Math.min(buf.byteLength, off + WRITE_CHUNK);
+        const slice = buf.subarray(off, end);
+        const isLast = end === buf.byteLength;
+        off = end;
+        const ok = process.stdout.write(slice, (err) => {
+          if (err) reject(err);
+          else if (isLast) resolve();
+        });
+        if (!ok && !isLast) {
+          process.stdout.once("drain", step);
+          return;
+        }
+      }
+    };
+    step();
+  });
+}
+async function streamParallel(first, last, workerCount) {
+  const pw = sw * res, ph = sh * res;
+  const useYuv = PIX_FMT === "yuv420p" && (pw % 2 === 0) && (ph % 2 === 0);
+  const frameBytes = useYuv ? (pw * ph * 3) / 2 : pw * ph * 4;
+  const slotCount = workerCount * 4;
+  const sab = new SharedArrayBuffer(slotCount * frameBytes);
+  const slotViews = Array.from({ length: slotCount }, (_, i) =>
+    new Uint8Array(sab, i * frameBytes, frameBytes)
+  );
+  const freeSlots = Array.from({ length: slotCount }, (_, i) => i);
+  const idle = [];
+  const ready = new Map();
+  let nextDispatch = first;
+  let nextWrite = first;
+  let writing = false;
+  let finished = false;
+
+  await new Promise((resolve, reject) => {
+    const workers = [];
+    const fail = (err) => {
+      if (finished) return;
+      finished = true;
+      for (const w of workers) w.terminate().catch(() => {});
+      reject(err);
+    };
+    process.stdout.on("error", fail);
+
+    const flush = async () => {
+      if (writing || finished) return;
+      writing = true;
+      try {
+        while (!finished && ready.has(nextWrite)) {
+          const slot = ready.get(nextWrite);
+          ready.delete(nextWrite);
+          nextWrite++;
+          await writeFrame(slotViews[slot]);
+          freeSlots.push(slot);
+          pump();
+        }
+        if (!finished && nextWrite === last) {
+          finished = true;
+          await Promise.all(workers.map((w) => w.terminate()));
+          resolve();
+        }
+      } catch (err) {
+        fail(err);
+      } finally {
+        writing = false;
+      }
+    };
+
+    const pump = () => {
+      if (finished) return;
+      while (idle.length > 0 && freeSlots.length > 0 && nextDispatch < last) {
+        const w = idle.pop();
+        const slot = freeSlots.pop();
+        const f = nextDispatch++;
+        w.postMessage({ f, slot });
+      }
+    };
+
+    for (let i = 0; i < workerCount; i++) {
+      const w = new Worker(__filename, {
+        workerData: { sab, frameBytes, first, last },
+        argv: ["worker"],
+      });
+      w.on("message", ({ f, slot }) => {
+        if (finished) return;
+        ready.set(f, slot);
+        idle.push(w);
+        flush();
+        pump();
+      });
+      w.on("error", fail);
+      w.on("exit", (code) => {
+        if (!finished && code !== 0) fail(new Error("Worker exited with code " + code));
+      });
+      workers.push(w);
+      idle.push(w);
+    }
+    pump();
+  });
+}
+if (!isMainThread) {
+  const { sab, frameBytes, first, last } = workerData;
+  const pw = sw * res, ph = sh * res;
+  const useYuv = PIX_FMT === "yuv420p" && (pw % 2 === 0) && (ph % 2 === 0);
+  build(needsBuiltin(first, last));
+  const sabView = new Uint8Array(sab);
+  parentPort.on("message", ({ f, slot }) => {
+    const i = findShot(f);
+    frame(i, f - job.shots[i].start);
+    const rgba = out.data();
+    if (useYuv) rgbaToYuv420(rgba, sabView.subarray(slot * frameBytes, (slot + 1) * frameBytes), pw, ph);
+    else sabView.set(rgba, slot * frameBytes);
+    parentPort.postMessage({ f, slot });
+  });
+} else {
+  if (mode === 'still') {
+    const s = job.shots[Number(process.argv[3])], n = Number(process.argv[4]);
+    if (!s || !Number.isInteger(n) || n < 0 || n >= s.frames) throw Error("Invalid still shot/frame");
+  }
+  async function main() {
+    if (mode === "stream") {
+      const first = Number(process.argv[3] || 0), last = Number(process.argv[4] || job.frames);
+      const envW = process.env.WORKERS !== undefined ? Number(process.env.WORKERS) : 1;
+      const workerCount = Number.isFinite(envW) ? Math.max(1, Math.min(os.cpus().length, Math.floor(envW))) : 1;
+      if (workerCount > 1 && last - first >= 16) {
+        await streamParallel(first, last, workerCount);
+        return;
+      }
+      build(needsBuiltin(first, last));
+      const pw = sw * res, ph = sh * res;
+      const useYuv = PIX_FMT === "yuv420p" && (pw % 2 === 0) && (ph % 2 === 0);
+      const yuvBuf = useYuv ? new Uint8Array((pw * ph * 3) / 2) : null;
+      for (const [i, s] of job.shots.entries()) {
+        for (let n = Math.max(0, first - s.start); n < Math.min(s.frames, last - s.start); n++) {
+          frame(i, n);
+          const rgba = out.data();
+          if (useYuv) {
+            rgbaToYuv420(rgba, yuvBuf, pw, ph);
+            await writeFrame(yuvBuf);
+          } else {
+            await writeFrame(rgba);
+          }
+        }
+      }
+      return;
+    }
+    if (mode === "still") {
+      const i = Number(process.argv[3]), n = Number(process.argv[4]);
+      const s = job.shots[i];
+      build(needsBuiltin(s.start, s.start + s.frames));
+      frame(i, n);
+      fs.writeFileSync("detail.png", out.toBuffer("image/png"));
+      return;
+    }
+    build(needsBuiltin(0, job.frames));
+    for (const [i, s] of job.shots.entries()) {
+      let samples = mode === "preview" ? s.previewFrames : null;
+      if (samples) {
+        for (const [j, q] of samples.entries()) {
+          let n = q;
+          frame(i, n);
+          const bytes = Buffer.from(out.data());
+          frame(i, n);
+          if (!bytes.equals(out.data()))
+            throw Error("Non-repeatable drawing in shot " + i);
+          fs.writeFileSync(
+            "proof/" + i + "-" + j + ".png",
+            out.toBuffer("image/png"),
+          );
+        }
+      } else if (mode === "probe") {
+        const n = s.previewFrames[1];
+        frame(i, n);
+        if (out.data().length !== sw * sh * 16) throw Error("RGBA size in shot " + i);
+        fs.writeFileSync("proof/probe-" + i + ".png", out.toBuffer("image/png"));
+      } else throw Error("Use preview, still or stream");
+    }
+  }
+  main().catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
+}
