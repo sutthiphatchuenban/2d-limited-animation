@@ -902,9 +902,14 @@ function camEase(x, mode) {
   return ease(v);
 }
 const custom = require("./custom");
+// New projects opt into a Vent backdrop explicitly. Legacy stories keep their original sets.
+function usesVentSet(name){
+  return !portrait && (name==='room'||name==='pond') &&
+    (!job.plan?.opening || Object.hasOwn(job.plan.ventSets||{},name));
+}
 if (process.argv[2]==='sets') {
   for (const s of job.shots) {
-    if (['room','pond'].includes(s.set) && !portrait) continue;
+    if (usesVentSet(s.set)) continue;
     if (!Object.hasOwn(custom.sets || {},s.set) || typeof custom.sets[s.set] !== 'function')
       throw Error('Draw exports.sets.'+s.set+' in custom.js for '+job.aspect);
   }
@@ -961,7 +966,7 @@ function renderScene(index, n, targetCanvas) {
     dy: (camY - H / 2) * (1 - depth),
   });
   let indoor = shot.set === "room";
-  const builtin = !portrait && (indoor || shot.set==="pond");
+  const builtin = usesVentSet(shot.set);
   if (builtin) c.drawImage(indoor ? room : bg, 0, 0, W, H);
   if (indoor && builtin) {
     for (let [a, b, w, h] of [
@@ -1107,10 +1112,10 @@ function needsBuiltin(first, last) {
   for (let i = 0; i < job.shots.length; i++) {
     const s = job.shots[i];
     if (s.start + s.frames <= first || s.start >= last) continue;
-    if (s.set === 'room' || s.set === 'pond') return true;
+    if (usesVentSet(s.set)) return true;
     if (i > 0 && s.dissolve > 0) {
       const prev = job.shots[i - 1];
-      if (prev.set === 'room' || prev.set === 'pond') return true;
+      if (usesVentSet(prev.set)) return true;
     }
   }
   return false;

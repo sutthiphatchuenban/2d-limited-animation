@@ -61,8 +61,12 @@ exports.draw=(kit,a,speaking)=>{
  const ht=child?174:elder?201:curl?195:196,wide=child?46:elder?52:curl?49:45
  for(let d of [-1,1]){
   at(20*d,-34,1,step*d*.56)
-  box(-7,0,14,33,child?'#f0c093':'#292639')
-  o(3,30,14,6,ink);end()
+  box(-7,0,14,31,child?'#eab285':'#292639',ink,1.8)
+  if(child){
+   box(-7,18,14,11,'#ffedcf',ink,1.5)
+   box(-6,20,12,2,trim)
+  }
+  o(3,30,14,6,ink);p('M3 27q4 -2 8 1',null,'#eab99980',1.3);end()
  }
  at(0,bob)
  let shoulder=-ht+72

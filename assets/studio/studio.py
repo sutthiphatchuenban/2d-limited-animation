@@ -334,6 +334,27 @@ def mark_speech(j,levels,strict=True):
             times=s['previewFrames']
             s['previewFrames']=times[:3]+sorted((set(times[3:])|{peak})-set(times[:3]))
     return speech
+def validate_opening(j,brief):
+    plan=j.get('plan',{})
+    if not brief.get('scenePlan') and 'opening' not in plan:return
+    opening=plan.get('opening')
+    require(isinstance(opening,dict),'Write plan.opening from the first event in the brief. See guide/scene-design.md')
+    location=opening.get('set')
+    require(meaningful(location) and location in j['locations'],'Declare plan.opening.set in locations')
+    if brief.get('openingSet'):
+        require(location==brief['openingSet'],'Opening differs from brief.openingSet')
+    require(j.get('shots') and j['shots'][0].get('set')==location,'Shot 0 must match plan.opening.set: '+location)
+    for key in ('action','reason'):
+        require(meaningful(opening.get(key)),'Describe plan.opening.'+key)
+    marks=opening.get('landmarks')
+    require(isinstance(marks,list) and all(meaningful(m) for m in marks)
+            and len({m.strip().casefold() for m in marks})>=2,'Give two distinct visible opening clues in plan.opening.landmarks')
+    reuse=plan.get('ventSets',{})
+    require(isinstance(reuse,dict),'plan.ventSets must map set IDs to story reasons')
+    for key,reason in reuse.items():
+        require(key in ('room','pond') and key in j['locations'] and meaningful(reason)
+                and j['aspect']=='16:9','Explain each reused Vent location in plan.ventSets (landscape only)')
+
 def prepare(use_levels=True,check_sets=True):
     j=read('story.json')
     brief=read('brief.json')
@@ -360,6 +381,7 @@ def prepare(use_levels=True,check_sets=True):
                     print('Warning: story.dialogue changed since last studio.py audio. Run studio.py audio or preview to refresh xsheet and anchors.',file=sys.stderr)
             except (OSError,ValueError):pass
     cursor=resolve_timeline(j,cues)
+    validate_opening(j,brief)
     require(cursor==j['frames'] and cursor>=60,f'Timeline total ({cursor}) does not match requested duration ({j["frames"]})')
     subs=[]
     for i,s in enumerate(j['shots']):
@@ -505,7 +527,7 @@ def lint_editing(j,cues=None):
             if not t1 and vis>9:
                 tips.append(f"{i} single-line title '{t0}' is wide; split into 2 lines ['top','sub'] to match VENT 03 with golden flourishes")
         # 4. Built-in room wall-clock clearance (clock sits at x=516, y=148)
-        if j.get('aspect')=='16:9' and s.get('set')=='room':
+        if j.get('aspect')=='16:9' and s.get('set')=='room' and ('opening' not in j.get('plan',{}) or 'room' in j['plan'].get('ventSets',{})):
             for a in s.get('actors',[]):
                 if a.get('kind')=='boy':
                     for pt in (a['at'],a.get('to',a['at'])):
@@ -622,8 +644,8 @@ def proof(j,audio_ready=False):
                 if actor['kind']=='boy':y-=174*z
                 if not (0<=x<=w/2 and 0<=y<=h/2):notes.append(f'{i} actor outside stage at endpoint. Confirm intentional entrance/exit.')
         prev=None
-        if s['set'] not in ('pond','room') and not s.get('title'):
-            notes.append(f'{i} custom scene: compare silhouette, light and depth with guide/style.jpg')
+        if i==0 and 'opening' in j['plan']:
+            notes.append('0 verify opening action and landmarks without captions: '+', '.join(j['plan']['opening']['landmarks']))
         fl=s.get('flash')
         flen=fl[0] if isinstance(fl,list) else (fl or 0)
         for b,n in enumerate(ticks(s)):
@@ -668,7 +690,7 @@ def proof(j,audio_ready=False):
             page.save(file,quality=94)
             files.append(file)
     save('proof/report.json',dict(hash=digest(j),speechPeakFrames=speech,preview=[pw,ph],sheets=files,images={f:filehash(f) for f in files+sorted({f"guide/vent/shot-{reference(s)}.jpg" for s in j["shots"]})},warnings=notes,shots=len(j['shots']),dialogueMap={str(i):shot_links[i] for i in range(len(j['shots']))}))
-    save('review.json',[dict(shot=i,start=s['start'],frames=s['frames'],cut=s.get('cut','normal'),beat=s['beat'],dialogue=shot_links[i],proof=proof_id(i,s),warnings=[n for n in notes if n.startswith(str(i)+' ') or n.startswith(str(i)+'/')],vent=reference(s),samples=evidence(i,s,cues),anatomy='',contact='',materials='',continuity='',sound='',typography='',comparison='',visual='',motion='',resolution='',checked=False) for i,s in enumerate(j['shots'])])
+    save('review.json',[dict(shot=i,location=s['set'],landmarks=j['locations'][s['set']],start=s['start'],frames=s['frames'],cut=s.get('cut','normal'),beat=s['beat'],dialogue=shot_links[i],proof=proof_id(i,s),warnings=[n for n in notes if n.startswith(str(i)+' ') or n.startswith(str(i)+'/')],vent=reference(s),samples=evidence(i,s,cues),scene='',anatomy='',contact='',materials='',continuity='',sound='',typography='',comparison='',visual='',motion='',resolution='',checked=False) for i,s in enumerate(j['shots'])])
     print('Open every sheet and event strip listed in proof/report.json, then record observations in review.json',notes)
 def encoder(size):
     codecs=['hevc_nvenc','hevc_amf','hevc_qsv','hevc_videotoolbox','libx265']
@@ -695,6 +717,7 @@ def preflight(j):
         label=f'Shot {i}: '
         require(row.get('shot')==i and row.get('beat')==shot['beat'] and row.get('proof')==proof_id(i,shot),label+'wrong shot or changed proof')
         require(row.get('checked') is True,label+'inspect actual images')
+        require(row.get('location')==shot['set'] and row.get('landmarks')==j['locations'][shot['set']],label+'location changed, rebuild preview')
         require(row.get('vent')==reference(shot),label+'wrong Vent reference')
         samples=row.get('samples',[])
         expected=evidence(i,shot)
@@ -704,7 +727,7 @@ def preflight(j):
             note=sample.get('observation')
             require(meaningful(note) and len(note.strip())>=8,label+'inspect '+e['file'])
         require(len({x['observation'].strip() for x in samples})>=3,label+'describe separate moments')
-        for field in ('visual','motion','comparison','anatomy','contact','materials','continuity','sound','typography'):
+        for field in ('scene','visual','motion','comparison','anatomy','contact','materials','continuity','sound','typography'):
             value=row.get(field)
             require(meaningful(value) and len(value.strip())>=8,label+'describe '+field+' from actual proof')
         entry=''.join((row['visual']+row['motion']).casefold().split())
@@ -901,13 +924,17 @@ def cmd_animatic(cards_only=False):
         for i,s in enumerate(j['shots']):
             if s['start']<=f<s['start']+s['frames']:return i,s
         return len(j['shots'])-1,j['shots'][-1]
+    fresh=False
+    if not cards_only and P('proof/report.json').is_file():
+        try:fresh=read('proof/report.json').get('hash')==digest(j)
+        except (OSError,ValueError):pass
     list_lines=[]
     for idx,(a,b) in enumerate(zip(pts,pts[1:])):
         if b<=a:continue
         si,s=shot_of(a)
         ac=cue_at_frame(cues,a)
         thumb=P(f'proof/{si}-1.png')
-        has_thumb=(not cards_only) and thumb.is_file()
+        has_thumb=fresh and thumb.is_file()
         if has_thumb:
             img=Image.open(thumb).convert('RGBA').resize((aw,ah),Image.Resampling.LANCZOS)
             ov=Image.new('RGBA',(aw,ah),(0,0,0,0))

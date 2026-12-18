@@ -23,7 +23,7 @@ See [example.json](example.json) for complete data. UTF-8 JSON, frame indices st
 
 ## Custom set contract
 
-In landscape use pond or room only when the story really takes place there. For both orientations use classroom and market when appropriate. Register other sets in custom.js. Keep the existing hooks. The renderer starts with a clear canvas, so fill the entire stage. For example, given locations containing office and a shot with set office:
+For new projects follow [scene design](scene-design.md) and set plan.opening before check. Use --opening-set ID when the brief specifies the opening. Landscape Vent backdrops require explicit plan.ventSets reasons. Otherwise room and pond are ordinary custom IDs. For both orientations use classroom and market when appropriate. Register other sets in custom.js. Keep the existing hooks. The renderer starts with a clear canvas, so fill the entire stage. For example, given locations containing office and a shot with set office:
 
 ~~~js
 exports.sets.office = ({W,H,box,sky,oval}) => {

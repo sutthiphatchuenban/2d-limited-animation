@@ -9,6 +9,7 @@ p.add_argument('duration',help='minutes, e.g. 1.5, or seconds, e.g. 90s')
 p.add_argument('--no-speech',action='store_true')
 p.add_argument('--portrait',action='store_true')
 p.add_argument('--premise',default='')
+p.add_argument('--opening-set',default='',help='First location ID if specified by the brief')
 a=p.parse_args()
 frames=round(float(a.duration[:-1])*60 if a.duration.endswith('s') else float(a.duration)*3600)
 if frames<60 or not a.title.strip(): p.error('Provide a title and at least one second')
@@ -20,8 +21,8 @@ shots=[dict(frames=round((i+1)*frames/n)-round(i*frames/n),beat='',text='',voice
 root=Path(__file__).resolve().parents[1]
 shutil.copytree(root/'assets'/'studio',a.folder)
 shutil.copytree(root/'references',a.folder/'guide')
-brief=dict(title=a.title,frames=frames,aspect=aspect,premise=a.premise,noSpeech=silent)
-story=dict(title=a.title,frames=frames,aspect=aspect,plan=dict(hook='',cause='',payoff=''),locations={},dialogue=[],shots=shots)
+brief=dict(title=a.title,frames=frames,aspect=aspect,premise=a.premise,noSpeech=silent,scenePlan=True,openingSet=a.opening_set.strip())
+story=dict(title=a.title,frames=frames,aspect=aspect,plan=dict(hook='',cause='',payoff='',opening=dict(set=brief['openingSet'],action='',reason='',landmarks=[]),ventSets={}),locations={},dialogue=[],shots=shots)
 for name,obj in [('brief',brief),('story',story)]:
     (a.folder/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf8')
 task_file=a.folder/'TASK.md'
@@ -33,6 +34,6 @@ if task_file.exists():
         text=text.replace(k,v)
     task_file.write_text(text,encoding='utf8')
 if silent:
-    print(n,'shots',frames,'frames',aspect,'Read TASK.md, AGENTS.md, guide/inspection.md and guide/style.jpg. Fill plan, locations and shots. Run studio.py doctor then studio.py check.')
+    print(n,'shots',frames,'frames',aspect,'Read TASK.md, AGENTS.md, guide/inspection.md and guide/scene-design.md. Plan the opening from the premise before choosing visual references. Fill plan, locations and shots. Run studio.py doctor then studio.py check.')
 else:
-    print(frames,'frames',aspect,'Read TASK.md, AGENTS.md, guide/dialogue.md and guide/style.jpg. Phase 1: write story.dialogue -> run studio.py audio -> inspect xsheet.md -> Phase 2: write anchored shots -> studio.py animatic.')
+    print(frames,'frames',aspect,'Read TASK.md, AGENTS.md, guide/dialogue.md and guide/scene-design.md. Plan the opening from the premise before choosing visual references. Phase 1: write story.dialogue -> run studio.py audio -> inspect xsheet.md -> Phase 2: write anchored shots -> studio.py animatic.')

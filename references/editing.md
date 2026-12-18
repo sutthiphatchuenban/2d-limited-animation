@@ -42,14 +42,14 @@
     "id": "d01",
     "speaker": "narrator",
     "voice": "male",
-    "text": "ทุกคืนที่ฝนซา [bell] กระดิ่งหน้าบ้าน [window] จะดังขึ้นเบาๆ",
+    "text": "ก่อนรถออกสิบวินาที [ticket] ตั๋วใบสุดท้าย [gate] กลับหายไป",
     "start": 40
   }
 ],
 "shots": [
-  { "beat": "บ่อน้ำใต้แสงจันทร์ฝนซา", "shotSize": "WS", "cut": "normal", "to": "d01@bell", "set": "pond" },
-  { "beat": "เจาะใกล้กระดิ่งทองเหลืองแกว่ง", "shotSize": "ECU", "cut": "insert", "from": "d01@bell", "to": "d01@window", "set": "porch" },
-  { "beat": "หน้าต่างห้องไม้มีเงาหันมอง", "shotSize": "MS", "cut": "cutaway", "from": "d01@window", "to": "d02.start-12", "set": "room" }
+  { "beat": "ผู้โดยสารวิ่งเข้าชานชาลาขณะรถเริ่มเคลื่อน", "shotSize": "WS", "cut": "normal", "to": "d01@ticket", "set": "platform" },
+  { "beat": "มือเปิดซองตั๋วที่ว่างเปล่า", "shotSize": "ECU", "cut": "insert", "from": "d01@ticket", "to": "d01@gate", "set": "platform" },
+  { "beat": "พนักงานกั้นทางชี้ให้กลับไปช่องขายตั๋ว", "shotSize": "MS", "cut": "cutaway", "from": "d01@gate", "to": "d02.start-12", "set": "platform" }
 ]
 ```
 
