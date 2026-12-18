@@ -1,4 +1,4 @@
 interface:
   display_name: "2D Limited Animation"
   short_description: "เขียนบท วาดให้ตรงเรื่อง ตรวจภาพก่อนเรนเดอร์ทุกช็อต"
-  default_prompt: "Use $2d-limited-animation. อ่าน SKILL.md และคู่มือที่ลิงก์ก่อนเริ่ม เปิดภาพ Vent เทียบมือและตัวละคร อ่าน references/inspection.md รัน doctor ตามบทจริง เปิดทุกภาพตัวอย่างและบันทึกผลรายเฟรมและผ่าน preflight ก่อนเรนเดอร์"
+  default_prompt: "Use $2d-limited-animation. อ่าน SKILL.md วางฉากเปิดตามเรื่อง ใช้ Vent เทียบฝีมือ วางเสียงก่อนตัด ตรวจ preview และ draft จากไฟล์จริง ทำตาม references/quality.md ใช้ scripts/audit.py ตรวจ preflight และ verify ก่อนส่งงาน"

@@ -2,126 +2,140 @@
 
 # 2D Limited Animation
 
-**ห้ามลัดขั้นตรวจคุณภาพ** อ่าน [ข้อห้ามและการตรวจหลักฐาน](references/quality.md) ก่อนเริ่มและก่อนส่งทุกครั้ง ห้ามแก้ตัวตรวจ ลบคำเตือน คัดลอกรีวิว สร้างคำตอบอัตโนมัติ หรือเปลี่ยนชื่อไฟล์ร่างเป็นงานส่ง หลัง preview ต้องรัน draft แล้วเปิดดูและฟังจริง ใช้ `py scripts/audit.py PROJECT preflight` จากโฟลเดอร์สกิลต้นฉบับก่อน render และ `py scripts/audit.py PROJECT verify` หลังได้ไฟล์ส่งมอบ หากหลักฐานขาด ให้แก้ต้นเหตุและตรวจใหม่ รายงานตรงตามสิ่งที่ตรวจได้เท่านั้น
+**จากพล็อตสั้น ๆ สู่การ์ตูนเล่าเรื่องด้วยโค้ด พร้อมเสียงไทยและภาพตรวจรายช็อต**
 
-**เริ่มจากเหตุการณ์ในเรื่อง** อ่าน [ออกแบบภาพตามบท](references/scene-design.md) ก่อนเลือกฉาก ตัวละคร หรือเปิดภาพอ้างอิง เขียน plan.opening ตามโจทย์และให้ shots[0].set ตรงกัน สถานที่ ตัวละคร เวลา และของประกอบต้องมาจากเรื่อง ห้ามเปิดด้วยบ้านยาย บ่อ ปั้น หรือฉากจากตัวอย่างเพียงเพราะมีตัววาดพร้อม ใช้ Vent เทียบวิธีลงเส้น แสง วัสดุ และความละเอียดเท่านั้น ถ้าไม่มีฉากตรงบทให้วาดใหม่ ตรวจทุกช็อตโดยปิดเสียงและซับแล้วบันทึก scene ใน review.json
-
-**มาตรฐานภาพและเสียง V7.2** เปิด [วิธีเทียบปั้นและบ้านยาย](references/craft.md) ก่อนวาดทุกเรื่อง ตรวจภาพคู่ ใบหน้า มือ และสถานที่ใหม่ทุกแห่งเทียบ Vent ที่ขนาดเดียวกัน บันทึก `contact` และ `materials` ทุกช็อตใน review.json หลัง `py studio.py preview` ใช้ `py studio.py draft` ตรวจการเคลื่อนไหวกับเสียงที่ `proof/review-cut.mp4` ส่งเฉพาะงานที่ผ่านตรวจใน `delivery/` ดู [ตัวอย่างและโค้ด](references/siam-magic/README.md)
-
-**จากเรื่องสั้นหนึ่งประโยค สู่การ์ตูนเล่าเรื่องด้วยโค้ด**
-
-สร้างโดย **ช่อง Title Sutthiphat** และ **Page NISIO**
-
-![Version](https://img.shields.io/badge/Version-5-805b9e?style=flat-square)
+![Version](https://img.shields.io/badge/Version-7.2-805b9e?style=flat-square)
 ![Video](https://img.shields.io/badge/1080p-60_fps-235d65?style=flat-square)
 ![Format](https://img.shields.io/badge/16%3A9-9%3A16-b87443?style=flat-square)
 ![Voice](https://img.shields.io/badge/Thai_voice-MakHamTTS-423959?style=flat-square)
 
-<img src="references/vent/shot-3.jpg" alt="ชื่อเรื่องช่องลมของยาย เหนือบ้านไม้ริมบ่อยามค่ำ" width="960">
+สร้างโดย **ช่อง Title Sutthiphat** และ **Page NISIO**
 
-*ช่องลมของยาย · ตัวอย่างงานภาพที่ใช้สอนการกำกับฉากในสกิลนี้*
-
-[เริ่มใช้งาน](#quickstart) · [ดูตัวอย่าง](#gallery) · [คู่มือผลิต](references/project.md) · [ตรวจภาพ](references/inspection.md)
+[เริ่มใช้งาน](#quickstart) · [ตัวอย่าง](#gallery) · [ทดลองผ่าน CLI](#cli) · [ตรวจและส่งงาน](#delivery) · [พัฒนาสกิล](#maintain)
 
 </div>
 
-สกิลสำหรับ Codex และเอเจนต์ที่อ่านคำสั่งในไฟล์ Markdown และรัน Python กับ Node.js ได้ เริ่มจากชื่อเรื่องหรือพล็อตสั้น ๆ กับความยาว แล้วให้เอเจนต์วางเหตุการณ์ ออกแบบตัวละคร วาดฉากด้วยโค้ด จัดเสียงไทย และตรวจภาพก่อนส่งออก MP4
+[![สิบสองภาพจากโรงเรียนเวทสยาม ตั้งแต่ซองใบตองถึงหอคอย](references/siam-magic/contact.jpg)](references/siam-magic/README.md)
 
-<a id="gallery"></a>
+[โรงเรียนเวทสยาม](references/siam-magic/README.md) · ตัวอย่าง 5 นาที 93 ช็อต มีบท ลำดับภาพ ตัววาด และวิธีสร้างหนังใหม่จากต้นฉบับขนาดเล็ก
 
-## ภาพหนึ่งเรื่องเปลี่ยนตามระยะกล้องอย่างไร
+สกิลนี้ใช้กับ Codex หรือเอเจนต์ที่อ่าน Markdown และรัน Python กับ Node.js ได้ ระบุเรื่อง ความยาว และข้อกำหนดที่ต้องรักษา เอเจนต์จะวางบท จัดเสียง ตัดภาพ วาดด้วย Canvas และตรวจงานก่อนส่ง MP4
 
-| ภาพคู่ | ภาพแทรก | ปฏิกิริยา |
-|:---:|:---:|:---:|
-| ![ยายกับปั้น](references/vent/shot-6.jpg) | ![กำมือเคาะ](references/vent/shot-7.jpg) | ![ปั้นตกใจ](references/vent/shot-21.jpg) |
-| เห็นว่าใครอยู่กับใคร | เห็นมือและจังหวะเคาะ | เห็นว่าตัวละครรู้สึกอย่างไร |
+## สิ่งที่เปลี่ยนใน V7.2
 
-ภาพกว้างใช้แขนเส้นบางและมือเล็ก เมื่อเสียงเคาะกลายเป็นเบาะแส กล้องตัดไปที่มือซึ่งวาดใหม่ให้เห็นนิ้วโป้งและปลายแขนเสื้อ ลองไล่ดูหกเฟรมด้านล่างจากซ้ายไปขวา จะเห็นจังหวะเคาะสองครั้ง เว้น แล้วเคาะอีกครั้ง
-
-![หกจังหวะมือเคาะประตู](references/vent/move-7.jpg)
-
-[ดูครบ 36 ช็อต](references/vent.md) · [วิธีวาดคนและมือ](references/characters.md) · [แนวทางเขียนเรื่อง 12 แนว](references/genres.md)
-
-## ลองเปลี่ยนฉากและสัดส่วนภาพ
-
-| จดหมายถึงครู · แนวนอน | ลูกค้าสี่ขา · แนวนอน |
-|:---:|:---:|
-| [![เด็กยื่นจดหมาย](references/examples/classroom.jpg)](references/examples/classroom.json) | [![ตลาดและแมว](references/examples/market.jpg)](references/examples/market.json) |
-
-<details>
-<summary><strong>ดูตัวอย่างแนวตั้ง 9:16 · เพื่อนใหม่หลังเลิกเรียน</strong></summary>
-
-![เด็กกับหุ่นยนต์ในห้องเรียน](references/examples/bot.jpg)
-
-[เปิดไฟล์บทและตำแหน่งกล้อง](references/examples/bot.json)
-
-</details>
-
-สามช่องซ้ายของแผ่นตรวจเป็นภาพจากช็อตใหม่ ส่วนช่องขวาคือภาพจากเรื่องยายสำหรับเทียบสัดส่วนและอารมณ์ ช่องอ้างอิงนี้ไม่ปรากฏในวิดีโอที่ส่งออก
+| ด้าน | สิ่งที่ผู้ใช้จะเห็น |
+|---|---|
+| เปิดเรื่องตามบท | กำหนดเหตุการณ์ สถานที่ และจุดสังเกตใน `plan.opening` หากเลือกใช้บ้านหรือบ่อจาก Vent ต้องอธิบายใน `plan.ventSets` |
+| งานวาด | เทียบสัดส่วนคน แสงบนใบหน้า ผิววัสดุ ระยะกล้อง และจุดสัมผัสของมือกับวัตถุ ตรวจภาพจริงทุกช็อต |
+| ภาพและเสียง | วางคำพูดก่อนตัดภาพ เลือกเสียงตามเหตุการณ์ ลดเสียงประกอบขณะพูด และดูคลิปตรวจทั้งเรื่องก่อนเรนเดอร์ |
+| หลักฐาน | ตรวจไฟล์ที่เปลี่ยน คำรีวิวซ้ำและหลักฐานที่ขาด ใช้ตัวตรวจจากสกิลต้นฉบับก่อนเรนเดอร์และหลังส่งออก |
+| ส่งงาน | เก็บภาพและวิดีโอตรวจใน `proof/` แยกไฟล์พร้อมส่งออกมาใน `delivery/` |
 
 <a id="quickstart"></a>
 
 ## เริ่มใช้งานใน Codex
 
-ติดตั้งด้วย PowerShell ในเครื่องที่ยังไม่มีสกิลนี้ ถ้ามีอยู่แล้วให้ตรวจรุ่นและสำรองการแก้ไขเดิมก่อน
+ติดตั้งครั้งแรกด้วย PowerShell เมื่อโฟลเดอร์ปลายทางยังไม่มีสกิลนี้
 
 ```powershell
 git clone https://github.com/sutthiphatchuenban/2d-limited-animation.git "$HOME/.codex/skills/2d-limited-animation"
 ```
 
+ถ้าติดตั้งผ่าน Git แล้ว ให้ตรวจ `git status -sb` ในโฟลเดอร์สกิลก่อนอัปเดตด้วย `git pull --ff-only` บนสาขา `main` หากเป็นสำเนาไฟล์ ให้ตรวจความต่างและเก็บการแก้ไขเฉพาะเครื่องไว้ก่อนซิงก์จาก Repo ถ้า Global ลิงก์ไป Codex ให้อัปเดตปลายทางครั้งเดียว
+
 เปิดแชตใหม่แล้วลองสั่ง
 
-> $2d-limited-animation ทำเรื่อง “จดหมายถึงครู” ความยาว 60 วินาที แนวตั้ง เด็กคนหนึ่งอยากบอกลาครูแต่ไม่กล้าพูด ขอจบแบบอบอุ่น พากย์ไทยและมีเสียงบรรยากาศห้องเรียน
+> $2d-limited-animation ทำการ์ตูนแนวตั้ง 60 วินาที เรื่องเด็กที่อยากบอกลาครูแต่ไม่กล้าพูด เปิดที่มือเด็กกำซองจดหมายข้างโต๊ะครูที่กำลังเก็บของ จบแบบอบอุ่น ใช้เสียงไทยและบรรยากาศห้องเรียน
 
-อ่าน [SKILL.md](SKILL.md) เพื่อดูขั้นตอนที่เอเจนต์ต้องทำ การติดตั้งสกิลเพิ่มคู่มือและแม่แบบ ส่วนเครื่องมือเรนเดอร์และโมเดลเสียงติดตั้งแยกตาม [คู่มือเตรียมเครื่อง](references/project.md)
+เตรียม Python 3.11 ขึ้นไป, Node.js 22 ขึ้นไป, npm, FFmpeg และ ffprobe ตาม [คู่มือเตรียมเครื่อง](references/project.md) งานพากย์ไทยต้องติดตั้งโมเดล MakHamTTS และเครื่องมือเสียงเพิ่ม ดู [เสียงและ X-Sheet](references/dialogue.md)
+
+<a id="gallery"></a>
+
+## ตัวอย่างภาพตามเนื้อเรื่อง
+
+| จดหมายถึงครู · 16:9 | ลูกค้าสี่ขา · 16:9 |
+|---|---|
+| [![เด็กยื่นจดหมายให้ครู](references/examples/classroom.jpg)](references/examples/classroom.json) | [![พ่อค้า ลูกค้า และแมวในตลาด](references/examples/market.jpg)](references/examples/market.json) |
+
+<details>
+<summary>เพื่อนใหม่หลังเลิกเรียน · 9:16</summary>
+
+[![เด็กกับหุ่นยนต์ในห้องเรียน](references/examples/bot.jpg)](references/examples/bot.json)
+
+</details>
+
+### เทียบฝีมือจากเรื่องช่องลมของยาย
+
+| ภาพคู่ | จังหวะสัมผัส | ปฏิกิริยา |
+|---|---|---|
+| ![ปั้นกับยาย](references/vent/shot-6.jpg) | ![มือเคาะประตู](references/vent/shot-7.jpg) | ![ปั้นตกใจ](references/vent/shot-21.jpg) |
+
+ภาพคู่ใช้มือเล็กเพื่อให้เห็นอารมณ์บนใบหน้า เมื่อเสียงเคาะกลายเป็นเบาะแส ให้ตัดเข้าใกล้แล้ววาดนิ้วโป้ง ข้อมือ และขอบแขนเสื้อให้เห็นจังหวะกระทบ ดู [หกจังหวะมือเคาะ](references/vent/move-7.jpg) และ [กรณีศึกษา 36 ช็อต](references/vent.md)
+
+<a id="cli"></a>
 
 ## ทดลองผ่าน CLI
 
-ใช้ Python 3.11+, Node.js 22+, npm, FFmpeg และ ffprobe จากรากรีโป ลองสร้างแบบฝึก 7.5 วินาทีแบบไม่มีบทพูดในโฟลเดอร์ใหม่ รันทีละบรรทัดและหยุดหากคำสั่งใดล้มเหลว
+ตัวอย่างนี้สร้างหนังสั้น 7.5 วินาทีแบบไม่มีบทพูด เริ่มในโฟลเดอร์สกิล รันทีละคำสั่งและหยุดแก้เมื่อเกิดข้อผิดพลาด ใช้โฟลเดอร์งานใหม่และเก็บตัวแปร PowerShell ไว้จนจบ
 
 ```powershell
-py scripts/new.py ../demo-letter "จดหมายถึงครู" 7.5s --no-speech
-Set-Location ../demo-letter
+$skill = (Get-Location).Path
+$project = Join-Path (Split-Path $skill -Parent) 'demo-letter'
+py scripts/new.py $project "จดหมายถึงครู" 7.5s --no-speech --opening-set classroom
+Set-Location -LiteralPath $project
 Copy-Item guide/examples/classroom.json story.json
 npm.cmd ci
 py -m pip install numpy pillow
 py studio.py doctor
 py studio.py check
-py studio.py preview
+py studio.py animatic
 ```
 
-เปิด `proof/report.json` ดูภาพทุกแผ่นและเฟรมที่ระบุ ฟัง `mix.wav` แล้วบันทึกสิ่งที่ตรวจจริงใน `review.json` ตาม [ขั้นตอนตรวจภาพ](references/inspection.md) เมื่อครบจึงส่งออก
+เปิด `animatic.mp4` ตรวจจังหวะก่อนทำภาพ ตัวอย่างนี้มีตัววาดพร้อมแล้ว สำหรับเรื่องใหม่ให้อ่าน `TASK.md` และ `AGENTS.md` ในงาน เขียนบทเองใน `story.json` และวาดใน `custom.js` งานมีบทพูดให้รัน `py studio.py audio` หลังเขียนบทและก่อนตัดช็อต ตรวจ `voice.wav` กับ `xsheet.md` ก่อนทำขั้นถัดไป
 
 ```powershell
-py studio.py preflight
+py studio.py preview
+py studio.py draft
+```
+
+เปิด `proof/review-cut.mp4` ดูและฟังทั้งเรื่อง เปิดทุกแผ่นใน `proof/report.json` และทุกเฟรมที่ระบุใน `review.json` บันทึกสิ่งที่เห็นจริงตาม [วิธีตรวจภาพ](references/inspection.md) และ [กฎตรวจหลักฐาน](references/quality.md) หากแก้ต้นฉบับให้สร้าง preview และ draft ใหม่
+
+<a id="delivery"></a>
+
+## ตรวจและส่งงาน
+
+ยังอยู่ในโฟลเดอร์หนัง ใช้สคริปต์จากสกิลต้นฉบับรุ่นเดียวกับที่สร้างโปรเจกต์ รันคำสั่งถัดไปเมื่อขั้นก่อนหน้าผ่านเท่านั้น
+
+```powershell
+py "$skill/scripts/audit.py" $project preflight
 py studio.py render
 ```
 
-| ขั้นตอน | แนวนอน | แนวตั้ง |
+หากพบเฟรมต้องตรวจ ให้เปิด `pending.mp4` เทียบกับ `flags.json` ทีละเฟรม ถ้าภาพผิดให้แก้ที่ต้นทาง ถ้าเป็นจังหวะที่ตั้งใจให้บันทึกเหตุผลและยืนยันด้วย `py studio.py publish` เมื่อมีไฟล์ส่งมอบแล้วให้เปิดดูและฟังไฟล์จริง จากนั้นรัน
+
+```powershell
+py "$skill/scripts/audit.py" $project verify
+```
+
+| ไฟล์ | แนวนอน | แนวตั้ง |
 |---|---|---|
-| ภาพพรีวิว | 480 × 270 | 270 × 480 |
-| วิดีโอจริง | 1920 × 1080 | 1080 × 1920 |
+| `proof/review-cut.mp4` สำหรับตรวจจังหวะ | 480 × 270 ที่ 12 fps | 270 × 480 ที่ 12 fps |
+| `delivery/final.mp4` สำหรับส่งงาน | 1920 × 1080 ที่ 60 fps | 1080 × 1920 ที่ 60 fps |
 
-- วาดด้วย Canvas บน CPU และเลือก GPU สำหรับเข้ารหัสเมื่อมีตัวเข้ารหัสที่ใช้งานได้ ส่งออก 60 fps ในรอบเดียว
-- หากพบเฟรมต้องสงสัย ให้ตรวจ `pending.mp4` กับ `flags.json` ก่อนใช้ `py studio.py publish` เมื่อยืนยันแล้ว
-- ผลลัพธ์ประกอบด้วย `delivery/final.mp4`, `delivery/Thai.srt` และ `delivery/delivery.json` เก็บไฟล์บทและโค้ดไว้แก้ไขต่อได้
-- สำหรับเสียงไทย ใช้ MakHamTTS ร่วมกับ FastThaiG2P หรือกำหนดเสียงอ่านด้วย `phones` ดู [วิธีเตรียมเสียง](references/project.md#voices)
+ส่งวิดีโอพร้อม `delivery/delivery.json` และ `delivery/Thai.srt` เมื่อมีบทสนทนา แยกชุดต้นฉบับออกจากไฟล์พร้อมส่ง ตัวตรวจตรวจความครบถ้วนและความตรงกันของไฟล์ได้ ความสวยและความสมเหตุสมผลต้องตัดสินจากภาพและเสียงจริง
 
-## แผนที่ไฟล์
+<a id="maintain"></a>
 
-| ตำแหน่ง | ใช้ทำอะไร |
+## คู่มือและการพัฒนาสกิล
+
+| งาน | เอกสาร |
 |---|---|
-| [SKILL.md](SKILL.md) | จุดเริ่มต้นของเอเจนต์ |
-| [scripts/new.py](scripts/new.py) | สร้างโฟลเดอร์งานใหม่ |
-| [assets/studio](assets/studio) | แม่แบบตัวละคร ฉาก เสียง และระบบเรนเดอร์ |
-| [references](references) | คู่มือภาพ บทตัวอย่าง และภาพตรวจ |
+| ใช้สกิล | [SKILL.md](SKILL.md) · [คำสั่งในโปรเจกต์หนัง](assets/studio/AGENTS.md) · [รายการงาน](assets/studio/TASK.md) |
+| บทและการตัดต่อ | [เขียนบท](references/storytelling.md) · [ตัวอย่างตามแนวเรื่อง](references/genres.md) · [ตัดต่อ](references/editing.md) |
+| ภาพ | [ออกแบบฉาก](references/scene-design.md) · [กำกับภาพ](references/direction.md) · [คนและมือ](references/characters.md) · [รายละเอียดงานวาด](references/craft.md) |
+| ตรวจงาน | [เกณฑ์ QA](references/qa.md) · [ตรวจภาพ](references/inspection.md) · [ตรวจหลักฐาน](references/quality.md) |
+| แก้ Repo | [AGENTS.md สำหรับผู้ดูแล](AGENTS.md) · [ตรวจเอกสาร](scripts/check_docs.py) |
 
-ฟอนต์ที่รวมในโปรเจกต์มีเงื่อนไขตาม [Mitr OFL](assets/studio/mitr-OFL.txt) และ [Srisakdi OFL](assets/studio/srisakdi-OFL.txt)
+เมื่อแก้สกิล ให้อัปเดตเอกสารและตัวอย่างที่เกี่ยวข้องในชุดเดียวกับโค้ด แล้วรัน `py scripts/check_docs.py` จากราก Repo
 
----
-
-<div align="center">
-
-สร้างโดย <strong>ช่อง Title Sutthiphat</strong> และ <strong>Page NISIO</strong>
-
-</div>
+ฟอนต์ที่รวมในโปรเจกต์ใช้เงื่อนไขตาม [Mitr OFL](assets/studio/mitr-OFL.txt) และ [Srisakdi OFL](assets/studio/srisakdi-OFL.txt)

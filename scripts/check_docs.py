@@ -1,0 +1,68 @@
+"""Check local documentation links, workflow commands and installed-template paths."""
+import ast
+from pathlib import Path
+import re
+import sys
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+STUDIO = ROOT / "assets/studio"
+REF = ROOT / "references"
+DOCS = [ROOT / n for n in ("README.md", "AGENTS.md", "SKILL.md")]
+DOCS += [STUDIO / n for n in ("AGENTS.md", "TASK.md")]
+DOCS += sorted(REF.rglob("*.md"))
+errors = []
+
+
+def check_links(doc, body):
+    # The generated project's guide/ is a copy of references/.
+    anchors = set(re.findall(r'<a id="([^"]+)"', body))
+    for target in re.findall(r'\]\(([^)\s]+)\)|<img[^>]+src="([^"]+)"', body):
+        url = urlsplit(target[0] or target[1])
+        if url.scheme or url.netloc:
+            continue
+        if not url.path:
+            if doc == ROOT/"README.md" and url.fragment not in anchors:
+                errors.append(f"README.md missing anchor #{url.fragment}")
+            continue
+        path = Path(unquote(url.path))
+        if doc.parent == STUDIO and path.parts[:1] == ("guide",):
+            dest = REF.joinpath(*path.parts[1:])
+        else:
+            dest = doc.parent/path
+        if not dest.exists():
+            errors.append(f"{doc.relative_to(ROOT)} missing link {url.path}")
+
+
+for doc in DOCS:
+    if not doc.is_file():
+        errors.append(f"Missing {doc.relative_to(ROOT)}")
+        continue
+    body = doc.read_text(encoding="utf-8-sig")
+    check_links(doc, body)
+    if doc in (ROOT/"README.md", ROOT/"SKILL.md", STUDIO/"AGENTS.md", STUDIO/"TASK.md"):
+        for term in ("studio.py preview", "studio.py draft", "audit.py", "preflight", "verify", "delivery/final.mp4"):
+            if term not in body:
+                errors.append(f"{doc.relative_to(ROOT)} missing {term}")
+
+readme = (ROOT/"README.md").read_text(encoding="utf-8-sig")
+version = re.search(r"badge/Version-([0-9.]+)-", readme)
+if not version:
+    errors.append("Missing README version badge")
+else:
+    for doc in [ROOT/"README.md",ROOT/"SKILL.md",STUDIO/"AGENTS.md",REF/"project.md",REF/"inspection.md",REF/"qa.md"]:
+        if not re.search(r'V'+re.escape(version[1])+r'(?![.\d])',doc.read_text(encoding="utf-8-sig")):
+            errors.append(f"{doc.relative_to(ROOT)} differs from README badge V{version[1]}")
+for script in set(re.findall(r'scripts/([\w-]+\.py)', readme)):
+    if not (ROOT/"scripts"/script).is_file():
+        errors.append(f"Missing scripts/{script}")
+studio = ast.parse((STUDIO/"studio.py").read_text(encoding="utf-8-sig"))
+effects = next(ast.literal_eval(node.value) for node in studio.body
+               if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "VALID_SFX")
+for doc, marker in [(REF/"project.md", "built-in SFX"), (REF/"dialogue.md", "SFX ที่รองรับ")]:
+    line = next((v for v in doc.read_text(encoding="utf-8-sig").splitlines() if marker in v), "")
+    if not re.search(r"\b"+str(len(effects))+r"\b", line) or any(f"`{fx}`" not in line for fx in effects):
+        errors.append(f"{doc.name} needs all {len(effects)} VALID_SFX entries")
+if errors:
+    sys.exit("\n".join(errors))
+print(f"Docs OK: {len(DOCS)} documents, local links, workflow markers and V{version[1]} badge")
