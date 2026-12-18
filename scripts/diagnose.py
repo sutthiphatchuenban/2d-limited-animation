@@ -7,6 +7,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'assets/studio'))
 from direction import analyze
+import production
+import quality
 
 
 def diagnose(project):
@@ -17,7 +19,20 @@ def diagnose(project):
         raise ValueError('Use a resolved project after studio.py check or preview')
     levels=read('levels.json') if (project/'levels.json').is_file() else None
     cues=read('dialogue.json') if job.get('dialogue') else []
-    return analyze(job,read('cast.json'),cues,levels)
+    cast=read('cast.json')
+    report=analyze(job,cast,cues,levels)
+    checks=[
+        ('registry',lambda:production.validate_registry(job,read('brief.json'),cast)),
+        ('score-contract',lambda:production.validate_score(job))]
+    checks += [('acting-'+str(d.get('id')),lambda d=d:production.validate_acting(d)) for d in job.get('dialogue',[])]
+    if (project/'review.json').is_file():
+        checks.append(('review-template',lambda:quality.validate_notes(read('review.json'),job['shots'])))
+    for code,check in checks:
+        try:check()
+        except (ValueError,KeyError) as e:
+            report['issues'].append(dict(level='BLOCK',shot=0,code=code,frame=0,end=None,message=str(e)))
+            report['blocks']+=1
+    return report
 
 
 if __name__=='__main__':

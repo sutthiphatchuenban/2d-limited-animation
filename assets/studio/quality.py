@@ -2,6 +2,7 @@
 import json
 import re
 import unicodedata
+from difflib import SequenceMatcher
 from pathlib import Path
 from hashlib import sha256
 
@@ -44,6 +45,7 @@ FIELDS = ('scene', 'visual', 'motion', 'comparison', 'anatomy', 'contact',
 
 def validate_notes(rows, shots):
     prior = {}
+    prose_history = []
     frames = {}
     for i, (row, shot) in enumerate(zip(rows, shots)):
         label = f'Shot {i}: '
@@ -69,6 +71,15 @@ def validate_notes(rows, shots):
                 matches[previous] = matches.get(previous, 0) + 1
                 require(matches[previous] < 4, label+f'four or more fields copied from shot {previous}')
             prior.setdefault((field, key), []).append(i)
+        # Detect the actual failure mode: template prose plus changed shot code.
+        comparisons = []
+        for field in FIELDS:
+            value = re.sub(r'รหัส[^\s,.]*|(?:shot|frame|code)\s*[\w-]+', '', row[field], flags=re.I)
+            comparisons.append(norm(value))
+        for previous, old in prose_history:
+            similar = sum(len(x)>=24 and SequenceMatcher(None,x,y,autojunk=False).ratio()>.84 for x,y in zip(comparisons,old))
+            require(similar<4,label+f'near-duplicate report from shot {previous}; describe the actual frames')
+        prose_history.append((i,comparisons))
         if row['warnings']:
             reason = observation(row.get('resolution'), label+'resolution', sources)
             require(reason not in seen, label+'explain how warnings were resolved')

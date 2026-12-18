@@ -24,6 +24,8 @@
 
 ## ก่อนส่งงานทุกครั้ง
 
+เมื่อแก้ V9 ให้ตรวจ references/style-performance-music.md และต้นแบบ performance พร้อมรัน `py scripts/test_production.py` เพื่อทดสอบรีวิวแม่แบบ ทะเบียนคน การนำเข้าเสียง และเพลงหลายชั้น
+
 - รัน `py scripts/check_docs.py` จากราก Repo และ `git -c core.whitespace=cr-at-eol diff --check` ตรวจทั้งไฟล์ที่แก้และที่เพิ่ม ตรวจเนื้อหา ลิงก์ คำสั่ง และภาพด้วยตนเองอีกครั้ง
 - หากแก้จังหวะ กล้อง หรือตัวตรวจ ให้รัน `py scripts/test_direction.py` และปรับ references/pacing-camera.md ให้ตรงเกณฑ์ หากแก้การสร้างงาน ฉาก ตัววาด หรือขั้นตรวจ ให้รัน `py scripts/test_openings.py` เมื่อมี Node canvas และเครื่องมือสตูดิโอพร้อม หากแก้การตรวจหลักฐานหรือเผยแพร่ ให้รัน `py scripts/test_quality.py PROJECT` กับงานที่ตรวจและเรนเดอร์จริงด้วยแม่แบบรุ่นเดียวกัน
 - เปรียบเทียบ diff ก่อน commit ห้ามรวม cache, โมเดล, คีย์, ไฟล์ส่วนตัว หรือไฟล์วิดีโอระหว่างทำงานเข้า Repo

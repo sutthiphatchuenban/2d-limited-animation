@@ -9,8 +9,11 @@ p.add_argument('duration',help='minutes, e.g. 1.5, or seconds, e.g. 90s')
 p.add_argument('--no-speech',action='store_true')
 p.add_argument('--portrait',action='store_true')
 p.add_argument('--premise',default='')
+p.add_argument('--visual-style',choices=('vent','custom'),default='vent')
+p.add_argument('--style-request',default='',help='Record the user request authorizing a custom visual style')
 p.add_argument('--opening-set',default='',help='First location ID if specified by the brief')
 a=p.parse_args()
+if a.visual_style=='custom' and not a.style_request.strip():p.error('Custom visual style requires --style-request')
 frames=round(float(a.duration[:-1])*60 if a.duration.endswith('s') else float(a.duration)*3600)
 if frames<60 or not a.title.strip(): p.error('Provide a title and at least one second')
 n=max(1,round(frames/300))
@@ -21,8 +24,8 @@ shots=[dict(frames=round((i+1)*frames/n)-round(i*frames/n),beat='',text='',voice
 root=Path(__file__).resolve().parents[1]
 shutil.copytree(root/'assets'/'studio',a.folder)
 shutil.copytree(root/'references',a.folder/'guide')
-brief=dict(title=a.title,frames=frames,aspect=aspect,premise=a.premise,noSpeech=silent,scenePlan=True,openingSet=a.opening_set.strip())
-story=dict(title=a.title,frames=frames,aspect=aspect,plan=dict(hook='',cause='',payoff='',opening=dict(set=brief['openingSet'],action='',reason='',landmarks=[]),ventSets={}),locations={},dialogue=[],shots=shots)
+brief=dict(title=a.title,frames=frames,aspect=aspect,premise=a.premise,noSpeech=silent,scenePlan=True,visualStyle=a.visual_style,styleRequest=a.style_request,openingSet=a.opening_set.strip())
+story=dict(title=a.title,frames=frames,aspect=aspect,plan=dict(hook='',cause='',payoff='',opening=dict(set=brief['openingSet'],action='',reason='',landmarks=[]),ventSets={},musicIntent='none' if silent else 'score'),score=[],locations={},dialogue=[],shots=shots)
 for name,obj in [('brief',brief),('story',story)]:
     (a.folder/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf8')
 task_file=a.folder/'TASK.md'

@@ -4,7 +4,7 @@
 
 **จากพล็อตสั้น ๆ สู่การ์ตูนเล่าเรื่องด้วยโค้ด พร้อมเสียงไทยและภาพตรวจรายช็อต**
 
-![Version](https://img.shields.io/badge/Version-8.0-805b9e?style=flat-square)
+![Version](https://img.shields.io/badge/Version-9.0-805b9e?style=flat-square)
 ![Video](https://img.shields.io/badge/1080p-60_fps-235d65?style=flat-square)
 ![Format](https://img.shields.io/badge/16%3A9-9%3A16-b87443?style=flat-square)
 ![Voice](https://img.shields.io/badge/Thai_voice-MakHamTTS-423959?style=flat-square)
@@ -21,7 +21,9 @@
 
 สกิลนี้ใช้กับ Codex หรือเอเจนต์ที่อ่าน Markdown และรัน Python กับ Node.js ได้ ระบุเรื่อง ความยาว และข้อกำหนดที่ต้องรักษา เอเจนต์จะวางบท จัดเสียง ตัดภาพ วาดด้วย Canvas และตรวจงานก่อนส่ง MP4
 
-## สิ่งที่เปลี่ยนใน V8.0
+**V9.0 ล็อกคน การแสดง และดนตรี** อ่าน [ข้อกำหนดตัวละครและเสียง](references/style-performance-music.md) ลงทะเบียนคนจริงใน cast.json ค่าเริ่มต้นใช้ตัววาด Vent โดยตรง ทำ `py studio.py design` และตรวจ design-review.json ก่อนวาดครบเรื่อง เขียน acting แยกรายคิวและ score ตามช่วงเรื่อง ตรวจแทร็กแยกและ performance-review.json หลัง preview ห้ามยืนยันอารมณ์เสียงจาก metadata หรือติ๊กผ่านจากแม่แบบ ดู [ต้นแบบคำสั่งสุดท้าย](references/performance/README.md)
+
+## สิ่งที่เปลี่ยนใน V9.0
 
 **ตรวจจังหวะก่อนวาดครบเรื่อง** อ่าน [จังหวะบทและกล้อง](references/pacing-camera.md) แล้วเปิด `proof/direction.json` หลัง check รุ่นนี้ตรวจเสียงพูดแยกจากดนตรี ความสัมพันธ์ระหว่างช่วงรอกับคัต กรอบศีรษะหลังซูมทุกเฟรม ภาพซ้ำและความต่อเนื่อง หากพบ BLOCK ให้แก้ที่ต้นทาง ส่วน REVIEW ต้องบันทึกผลรายข้อใน `direction[].finding`
 
@@ -30,6 +32,8 @@
 | ด้าน | สิ่งที่ผู้ใช้จะเห็น |
 |---|---|
 | เปิดเรื่องตามบท | กำหนดเหตุการณ์ สถานที่ และจุดสังเกตใน `plan.opening` หากเลือกใช้บ้านหรือบ่อจาก Vent ต้องอธิบายใน `plan.ventSets` |
+| นักแสดงและการอนุมัติ | ใช้ทะเบียนคนจริงและภาพ design สี่อารมณ์ เทียบ Vent ก่อนผลิต ห้ามเปลี่ยนสไตล์เอง |
+| เสียงและเพลง V9 | คำกำกับแยกรายคิว นำเข้าเทคเสียงพร้อมใบรับ แยก voice/music/ambience/SFX และตรวจเพลงตามช่วงเรื่อง |
 | งานวาด | เทียบสัดส่วนคน แสงบนใบหน้า ผิววัสดุ ระยะกล้อง และจุดสัมผัสของมือกับวัตถุ ตรวจภาพจริงทุกช็อต |
 | ภาพและเสียง | วางคำพูดก่อนตัดภาพ เลือกเสียงตามเหตุการณ์ ลดเสียงประกอบขณะพูด และดูคลิปตรวจทั้งเรื่องก่อนเรนเดอร์ |
 | หลักฐาน | ตรวจไฟล์ที่เปลี่ยน คำรีวิวซ้ำและหลักฐานที่ขาด ใช้ตัวตรวจจากสกิลต้นฉบับก่อนเรนเดอร์และหลังส่งออก |
@@ -92,10 +96,11 @@ npm.cmd ci
 py -m pip install numpy pillow
 py studio.py doctor
 py studio.py check
+py studio.py design
 py studio.py animatic
 ```
 
-เปิด `animatic.mp4` ตรวจจังหวะก่อนทำภาพ ตัวอย่างนี้มีตัววาดพร้อมแล้ว สำหรับเรื่องใหม่ให้อ่าน `TASK.md` และ `AGENTS.md` ในงาน เขียนบทเองใน `story.json` และวาดใน `custom.js` งานมีบทพูดให้รัน `py studio.py audio` หลังเขียนบทและก่อนตัดช็อต ตรวจ `voice.wav` กับ `xsheet.md` ก่อนทำขั้นถัดไป
+เปิด proof/design และกรอก design-review.json ตามภาพจริง เปิด `animatic.mp4` ตรวจจังหวะก่อนทำภาพ ตัวอย่างนี้มีตัววาดพร้อมแล้ว สำหรับเรื่องใหม่ให้อ่าน `TASK.md` และ `AGENTS.md` ในงาน เขียนบทเองใน `story.json` และวาดใน `custom.js` งานมีบทพูดให้รัน `py studio.py audio` หลังเขียนบทและก่อนตัดช็อต ตรวจ `voice.wav` กับ `xsheet.md` ก่อนทำขั้นถัดไป
 
 ```powershell
 py studio.py preview
@@ -126,7 +131,7 @@ py "$skill/scripts/audit.py" $project verify
 | `proof/review-cut.mp4` สำหรับตรวจจังหวะ | 480 × 270 ที่ 12 fps | 270 × 480 ที่ 12 fps |
 | `delivery/final.mp4` สำหรับส่งงาน | 1920 × 1080 ที่ 60 fps | 1080 × 1920 ที่ 60 fps |
 
-ส่งวิดีโอพร้อม `delivery/delivery.json` และ `delivery/Thai.srt` เมื่อมีบทสนทนา แยกชุดต้นฉบับออกจากไฟล์พร้อมส่ง ตัวตรวจตรวจความครบถ้วนและความตรงกันของไฟล์ได้ ความสวยและความสมเหตุสมผลต้องตัดสินจากภาพและเสียงจริง
+ส่งวิดีโอพร้อม `delivery/delivery.json` และ `delivery/Thai.srt` เมื่อมีบทสนทนา ตรวจ design-review.json และ performance-review.json ด้วย แยกชุดต้นฉบับออกจากไฟล์พร้อมส่ง ตัวตรวจตรวจความครบถ้วนและความตรงกันของไฟล์ได้ ความสวยและความสมเหตุสมผลต้องตัดสินจากภาพและเสียงจริง
 
 <a id="maintain"></a>
 

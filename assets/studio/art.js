@@ -902,6 +902,13 @@ function camEase(x, mode) {
   return ease(v);
 }
 const custom = require("./custom");
+const brief=JSON.parse(fs.readFileSync('brief.json','utf8').replace(/^\uFEFF/,''));
+const registered=require('./players');
+const ventStyle=(brief.visualStyle||'vent')==='vent';
+for(const item of job.shots)for(const a of item.actors){
+  if(!['boy','granny','ghost'].includes(a.kind)&&!Object.hasOwn(registered.cast,a.kind))
+    throw Error('Unregistered actor '+a.kind);
+}
 // New projects opt into a Vent backdrop explicitly. Legacy stories keep their original sets.
 function usesVentSet(name){
   return !portrait && (name==='room'||name==='pond') &&
@@ -1046,7 +1053,8 @@ function renderScene(index, n, targetCanvas) {
         ghost(0, 0, 1);
         break;
       default:
-        custom.character(kit, actor, talking);
+        if(ventStyle)registered.draw(kit,actor,talking);
+        else custom.character(kit, actor, talking);
     }
     end();
   }
@@ -1288,6 +1296,38 @@ if (!isMainThread) {
     if (!s || !Number.isInteger(n) || n < 0 || n >= s.frames) throw Error("Invalid still shot/frame");
   }
   async function main() {
+    if(mode==="design"){
+      build(false);
+      speechAt.length=0;
+      custom.sets.__design=({box,W,H})=>box(0,0,W,H,'#d9c7ad');
+      custom.background=()=>{};
+      custom.foreground=()=>{};
+      const ids=[...new Set(job.shots.flatMap(s=>s.actors.map(a=>a.kind)))];
+      fs.mkdirSync('proof/design',{recursive:true});
+      const saved=job.shots[0];
+      for(const id of ids){
+        const board=createCanvas(960,700),dc=board.getContext('2d');
+        for(let col=0;col<4;col++){
+          const mood=['calm','happy','sad','shock'][col];
+          const isGranny=id==='granny';
+          job.shots[0]={start:0,frames:120,set:'__design',camera:[sw/2,sh/2,1,sw/2,sh/2,1],actors:[
+            {kind:id,at:[sw/2,isGranny?sh*.43:sh*.82,sh/540*1.1],mood}],fx:[],text:''};
+          renderScene(0,60,out);
+          dc.fillStyle='#d9c7ad';dc.fillRect(col*240,0,240,430);
+          const sourceW=Math.min(sw,sh*240/390),width=390*sourceW/sh;
+          dc.drawImage(out,(sw-sourceW)/2*res,0,sourceW*res,sh*res,col*240+(240-width)/2,0,width,390);
+          dc.fillStyle='#1d2231';dc.font='16px sans-serif';dc.fillText(id+' '+mood,col*240+8,413);
+        }
+        for(const [col,ref] of ['guide/vent/shot-6.jpg','guide/vent/shot-21.jpg'].entries()){
+          const b=fs.readFileSync(ref);
+          const im=await require('@napi-rs/canvas').loadImage(b);
+          dc.drawImage(im,col*480,430,480,270);
+        }
+        fs.writeFileSync('proof/design/'+id+'.png',board.toBuffer('image/png'));
+      }
+      job.shots[0]=saved;
+      return;
+    }
     if(mode==="draft"){
       build(needsBuiltin(0,job.frames));
       for(let f=0;f<job.frames;f+=5){

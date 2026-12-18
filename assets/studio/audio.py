@@ -1,8 +1,10 @@
 import numpy as np,wave,pathlib,json,os,hashlib,sys,re,subprocess as sp
 from runtime import model_path
+import production,score
 P=pathlib.Path
 dialogue_only='--dialogue-only' in sys.argv[1:]
 job=json.loads(P('story.json').read_text(encoding="utf-8-sig"))
+production.validate_score(job)
 frames=int(job.get("frames") or 0)
 sr=24000
 rng=np.random.default_rng(84)
@@ -137,6 +139,7 @@ def pitch_shift(a,semitones):
 session=None
 def voice(s):
     global session,model,vocab,g2p
+    if s in job.get('dialogue',[]):production.validate_voice(s)
     pitch=float(s.get('pitch',0) or 0)
     if 'wav' in s:
         with wave.open(s['wav']) as w:
@@ -167,7 +170,7 @@ def voice(s):
     style=np.load(model/('newvoice_'+s['voice']+'.npy'))
     style_idx=max(0,min(len(style)-1,s.get('styleIndex',len(ids)-2)))
     version=[(f.stat().st_size,f.stat().st_mtime_ns) for f in (model/'kokoro_thai.onnx',model/('newvoice_'+s['voice']+'.npy'))]
-    key=hashlib.sha256(str(('v3_trim',ids,s['voice'],speed,style_idx,round(pitch,2),str(model),version)).encode()).hexdigest()
+    key=hashlib.sha256(str(('v9_acting',production.request_hash(s),ids,s['voice'],speed,style_idx,round(pitch,2),str(model),version)).encode()).hexdigest()
     dest=P('cache')/(key+'.npy')
     if dest.exists():return np.load(dest),ph,g2p_notes
     a=session.run(None,dict(input_ids=np.array([ids],np.int64),ref_s=style[style_idx].reshape(1,256),speed=np.array([speed],np.float32)))[0].flatten()
@@ -267,6 +270,8 @@ for i,line,pos,end,a,ph,g2p_notes in placed:
         cues.append(entry)
 P('dialogue.json').write_text(json.dumps(cues,ensure_ascii=False,indent=2),encoding='utf8')
 
+# Preserve the isolated voice before adding score, ambience and effects.
+score.write_wav('stems/voice.wav',mix)
 if not dialogue_only:
     def spans(shots,key_fn):
         out=[]
@@ -279,23 +284,18 @@ if not dialogue_only:
                 out.append([s['start'],s['start']+s['frames'],k])
         return out
 
-    music_buf=np.zeros_like(mix)
-    beat=60.0/job.get('bpm',80)
-    for f0,f1,notes in spans(job['shots'],lambda s:tuple(s.get('notes',[110,164.81,220,293.66])) if s.get('music',True) else None):
-        if not notes:continue
-        t0,d=f0/60,(f1-f0)/60
-        count=max(1,int(d/beat))
-        for j in range(count):
-            f=notes[j%len(notes)]
-            note(t0+j*beat,f,.014 if j%len(notes)==0 else .008,min(beat*3.5,d-j*beat+.4),(-1)**j*.34,buf=music_buf)
-
+    music_buf=score.render(job.get('score',[]),frames)
+    ambience_buf=np.zeros_like(mix)
     for f0,f1,(_,rain) in spans(job['shots'],lambda s:(s['set'],bool(s.get('rain'))) if s.get('ambience',True) else None):
         t0,d=f0/60,(f1-f0)/60
         amp=.023 if rain else .008
         edge=round(min(.2,d/4)*sr)
         for pan in [-.64,.64]:
-            add(t0,fade_edges(noise(d,34)*amp,edge),pan)
+            add(t0,fade_edges(noise(d,34)*amp,edge),pan,buf=ambience_buf)
 
+    score.write_wav('stems/ambience.wav',ambience_buf)
+    mix+=ambience_buf
+    del ambience_buf
     fx_bus=np.zeros_like(mix)
     for i,s in enumerate(job['shots']):
         start=s['start']/60
@@ -340,19 +340,23 @@ if not dialogue_only:
     # Attenuate the effects stem independently of voice and ambience.
     env=np.convolve((levels>.08).astype(float),np.ones(13)/13,'same')[:frames]
     fx_bus*=np.repeat(.62-.31*env,400)[:,None]
+    score.write_wav('stems/sfx.wav',fx_bus)
     mix+=fx_bus
     del fx_bus
 
-    # Auto-ducking: lower music smoothly (~-7.5 dB) during speech
+    # Auto-ducking: lower music smoothly (~-4.4 dB) during speech
     if job.get('ducking',True) and np.any(levels>.08):
         speech_f=(levels>.08).astype(float)
         # Smooth ~180ms (11 frames) for natural attack/release
         ker=np.ones(11)/11
         env_f=np.convolve(speech_f,ker,mode='same')
-        gain_s=np.repeat(1.0-0.58*np.clip(env_f,0,1),400)
-        mix+=music_buf*gain_s[:len(mix),None]
+        gain_s=np.repeat(1.0-0.40*np.clip(env_f,0,1),400)
+        music_buf*=gain_s[:len(mix),None]
+        mix+=music_buf
     else:
         mix+=music_buf
+    score.write_wav('stems/music.wav',music_buf)
+    P('stems/mix-report.json').write_text(json.dumps(dict(music=score.metrics(music_buf),cues=score.inspect_mix(job),notes='Pre-master stems. Listen to mix and encoded video before approval.'),indent=2))
 fade=min(sr,max(0,(frames-cursor)*400))
 if fade:
     mix[-fade:]*=np.linspace(1,0,fade)[:,None]

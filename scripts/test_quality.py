@@ -40,6 +40,8 @@ def test(source, project):
         change(name,lambda b:b+b' ',expected)
     change('brief.json',lambda b:json.dumps(dict(json.loads(b),scenePlan=False)).encode(),'Missing opening checks')
     change('proof/report.json',lambda b:json.dumps(dict(json.loads(b),direction={})).encode(),'Changed direction checks')
+    change('design-review.json',lambda b:json.dumps([dict(v,checked=False) for v in json.loads(b)]).encode(),'Inspect character board')
+    change('performance-review.json',lambda b:json.dumps(dict(json.loads(b),checked=False)).encode(),'Listen to stems')
     change('proof/draft.json',lambda b:None,'Run studio.py draft')
     change('delivery/final.mp4',lambda b:b+b' ', 'Final does not match', 'verify')
     change('proof/report.json',lambda b:b.replace(b'"warnings"',b'"removed"'),'Changed report or draft')

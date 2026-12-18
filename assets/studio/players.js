@@ -85,9 +85,23 @@ exports.draw=(kit,a,speaking)=>{
    o(0,3,3,4,coat);end()
   }
  }
- if(elder)for(let y of [-94,-80,-66])for(let x=-30;x<=30;x+=15)o(x,y,2.3,3.6,'#e6cc9666')
- if(curl){p('M-32 -132L32 -44',null,'#45273c',8);o(26,-59,21,15,'#75423c',ink,2)}
+ if(elder&&!id.costume)for(let y of [-94,-80,-66])for(let x=-30;x<=30;x+=15)o(x,y,2.3,3.6,'#e6cc9666')
+ if(curl&&!id.costume){p('M-32 -132L32 -44',null,'#45273c',8);o(26,-59,21,15,'#75423c',ink,2)}
  else {p('M-23 '+(shoulder-10)+'l22 23 24 -23',trim,ink,2);for(let i=0;i<2;i++)o(0,shoulder+21+i*12,2,2,trim)}
+ if(id.costume){
+  // Keep the Vent head/body proportions while changing the character's profession.
+  for(const d of [-1,1]){
+   p('M'+(d*27)+' '+(shoulder-4)+'l'+(-d*13)+' 30L0 '+(shoulder+12),trim,ink,1.8)
+   box(d>0?wide-26:-wide+2,shoulder+8,24,7,trim,ink,1.5)
+  }
+  for(let j=0;j<3;j++)box(-28,shoulder+34+j*4,15,2,trim)
+  box(15,shoulder+34,15,12,coat,ink,1.2)
+  if(id.costume==='pilot'){
+   for(const d of [-1,1])p('M'+(d*24)+' '+(shoulder+9)+'L'+(d*32)+' -45',null,trim,7)
+   box(-11,shoulder+43,22,19,'#263345',ink,1.8)
+   box(-7,shoulder+47,14,4,'#f5c56a')
+  }
+ }
  for(let d of [-1,1]){
   const active=d===1&&hand!=='rest'||hand==='shrug'
   let x=d*(wide-5)-step*d*13,y=-55
@@ -130,6 +144,12 @@ exports.draw=(kit,a,speaking)=>{
   if(!child){rod(-49,-19,-31,-27,4,trim);o(-58,18,5,6,trim,ink)}
  }
  p("M-54 -29Q-40 -65 3 -66",null,"#ffe7ba78",2)
+ if(id.headset){
+  p('M-57 -14Q-62 -70 0 -71Q58 -71 63 -13',null,ink,5)
+  o(58,6,10,17,'#344153',ink,2)
+  p('M60 15Q56 42 20 38',null,ink,3)
+  o(18,38,5,3,trim,ink,1)
+ }
  at(elder?0:12,0);face(elder?23:20,elder?6:5);end()
  if(child)for(let d of [-1,1])for(let j=0;j<3;j++)o(12+d*(18+j*5),18+j%2*3,1.4,1.4,'#974c3c')
  end();end()

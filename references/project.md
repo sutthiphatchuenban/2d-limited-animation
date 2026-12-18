@@ -1,8 +1,10 @@
 # Editable project
 
-**[จังหวะและกล้อง V8.0](pacing-camera.md)** ตรวจกรอบคนหลังกล้องเคลื่อนและจังหวะบทใน proof/direction.json ก่อนตรวจภาพจริง
+อ่าน [มาตรฐานตัวละคร การแสดง และดนตรี V9.0](style-performance-music.md) เพิ่ม รัน design ก่อนทำภาพครบ และตรวจ stems กับ performance-review.json ก่อนส่ง
 
-**V8.0** ทำตาม [กฎป้องกันการข้ามขั้น](quality.md) รัน preview ตามด้วย draft ทุกครั้ง ตรวจผ่าน scripts/audit.py ก่อน render และหลังได้ไฟล์ส่งมอบ
+**[จังหวะและกล้อง V9.0](pacing-camera.md)** ตรวจกรอบคนหลังกล้องเคลื่อนและจังหวะบทใน proof/direction.json ก่อนตรวจภาพจริง
+
+**V9.0** ทำตาม [กฎป้องกันการข้ามขั้น](quality.md) รัน preview ตามด้วย draft ทุกครั้ง ตรวจผ่าน scripts/audit.py ก่อน render และหลังได้ไฟล์ส่งมอบ
 
 **วางเสียงก่อนตัดภาพ** อ่าน [บทสนทนาและเสียงบรรยายข้ามคัต](./dialogue.md) ใช้ story.dialogue ในงานใหม่ทั้งเรื่อง บันทึกประโยคต่อเนื่องเป็นเทคเดียว กำหนดจังหวะตอบจากท้ายเสียงจริง ตัดภาพไปผู้ฟังได้ระหว่างพูด ฟังข้ามรอยตัดทั้งสองฝั่งก่อนอนุมัติ ใช้คิวเสียงใน dialogue.json ร่วมกับ Thai.srt และเก็บ captions.js ในชุดงาน
 
@@ -22,8 +24,8 @@ See [example.json](example.json) for complete data. UTF-8 JSON, frame indices st
 
 - frames (integer >=30), beat (what viewers see and why), text (short Thai caption, empty for silent inserts), voice (male, female, none), set (a registered location), camera, actors, fx. The CLI writes start. Use title as [main,sub] for display lettering. Prefer a dedicated title frame without actors. Reserve the center for the title and keep clues and heads clear of it.
 - camera [centerX,centerY,zoom] or [x,y,z,endX,endY,endZ] on 960×540 landscape or 540×960 portrait logical units drawn at 2×. Zoom 1–4. A triple adds a small push. Repeat the triple for still framing. Edges clamp. Actors render in listed order, with kind and at [x,y,scale], optional to, flip, speak, shock, walk, sleep, back. Boy origin at feet, granny and ghost at head. Example scales near 1.1. Boy has a hat by default. Use custom.js for custom actors, poses, prop interactions and new sets. A new full background should cover the base and handle front occlusion in the proper order. Adjust art.js if it must replace pond grass or room details.
-- Optional `shotSize` (`EWS`, `WS`, `MS`, `CU`, `ECU`), `cut` (see [editing.md](editing.md)), transitions (`fadeIn`, `fadeOut`, `dissolve`, `flash`, `fadeColor`), `rain`, `hour`, `bed`, `light` `[x,y,r,"#RRGGBBAA"]`, `music`, `notes` (up to four frequencies), `ducking` (story-level, default `true`), `ambience`, `prop`. Built-in props `reflection`, `knock` and `give`. Built-in actors (`boy`, `granny`) support `mood` (`calm`, `happy`, `curious`, `sad`, `angry`, `shock`). Custom drawing receives `local`, `t`, `u`, `frame`, `localFrame`, `cue`, `cueId`, `cueProgress`, `cues`, `markers`, `cueProgressOf`, `parallax`, `floorGlow`, `contactShadow`, `shot`, `c` and helpers (`glow` accepts both `#RRGGBBAA` and `rgba(...)`). Keep root positions and random seeds stable. Use `at` then `end` for each transform. Send logs to stderr because stdout carries raw pixels.
-- `fx` entries `[kind,seconds,pan]` with `pan` `-1..1`, `kind` one of 18 built-in SFX: `knock`, `slide`, `drop`, `step`, `sting`, `bell`, `door`, `creak`, `thunder`, `whoosh`, `pop`, `clock`, `wind`, `heart`, `rustle`, `rail`, `ceramic`, `simmer`. When adding an effect, update `audio.py` and `VALID_SFX` in `studio.py` together. Music auto-ducks ~7.5 dB during speech by default (`story.ducking: false` disables). Keep effects audible but below speech.
+- Optional `shotSize` (`EWS`, `WS`, `MS`, `CU`, `ECU`), `cut` (see [editing.md](editing.md)), transitions (`fadeIn`, `fadeOut`, `dissolve`, `flash`, `fadeColor`), `rain`, `hour`, `bed`, `light` `[x,y,r,"#RRGGBBAA"]`, `ducking` (story-level, default `true`), `ambience`, `prop`. Built-in props `reflection`, `knock` and `give`. Built-in actors (`boy`, `granny`) support `mood` (`calm`, `happy`, `curious`, `sad`, `angry`, `shock`). Custom drawing receives `local`, `t`, `u`, `frame`, `localFrame`, `cue`, `cueId`, `cueProgress`, `cues`, `markers`, `cueProgressOf`, `parallax`, `floorGlow`, `contactShadow`, `shot`, `c` and helpers (`glow` accepts both `#RRGGBBAA` and `rgba(...)`). Keep root positions and random seeds stable. Use `at` then `end` for each transform. Send logs to stderr because stdout carries raw pixels.
+- `fx` entries `[kind,seconds,pan]` with `pan` `-1..1`, `kind` one of 18 built-in SFX: `knock`, `slide`, `drop`, `step`, `sting`, `bell`, `door`, `creak`, `thunder`, `whoosh`, `pop`, `clock`, `wind`, `heart`, `rustle`, `rail`, `ceramic`, `simmer`. When adding an effect, update `audio.py` and `VALID_SFX` in `studio.py` together. Use plan.musicIntent and root score for music in V9. Legacy shot music/notes do not drive the V9 score. Music auto-ducks ~4.4 dB during speech by default (`story.ducking: false` disables). Keep effects audible but below speech.
 
 ## Custom set contract
 
@@ -60,6 +62,10 @@ Optional say overrides the spoken text. For offline use supply phones manually w
     python studio.py audio
     python studio.py check
     python studio.py animatic
+    python studio.py design
+
+Inspect design boards and write design-review.json.
+
     python studio.py preview
     python studio.py draft
 
@@ -91,7 +97,7 @@ In PowerShell run one setup command at a time. Verify that the new folder exists
 
 อ่าน [ตัวละคร](characters.md) และ [เรื่องอื่น](genres.md) ก่อนแก้ตัววาด มี classroom และ market ใน locations.js รองรับสองสัดส่วน ใช้ cast.json, players.js, locations.js ร่วมกับ custom.js เก็บทั้งสามไฟล์ในชุดส่งมอบ พร้อม guide/vent ทั้งโฟลเดอร์สำหรับภาพเทียบ บันทึก comparison ใน review.json ทุกช็อตตาม [QA](qa.md)
 
-## จุดที่ต้องตรงกันใน V8.0
+## จุดที่ต้องตรงกันใน V9.0
 
 - วิธีทดลองเร็วหลังติดตั้ง เลือก [ตัวอย่างไม่มีบทพูด](genres.md) หรือสร้างโปรเจกต์ เงาน้ำ 9s แล้วคัดลอก guide/example.json เป็น story.json ในโปรเจกต์ทดลองเท่านั้น รัน doctor หลังตั้งค่าบทจริง แบบหลังใช้ MakHamTTS และ phones ที่ให้ไว้ จึงไม่ต้องติดตั้งตัวแปลงข้อความสำหรับสองประโยคตัวอย่าง
 - ถ้าใช้ข้อความเองและไม่มี phones ให้ติดตั้ง FastThaiG2P ตามหัวข้อ Voices ด้วย Python ตัวเดียวกับที่รัน studio.py ตรวจ import ด้วย doctor อีกครั้ง MAKHAM_DIR กำหนดเองได้ รองรับ HF_HUB_CACHE และ HF_HOME เมื่อไม่มี MAKHAM_DIR หากใช้ wav ให้กำหนด voice เป็น none และอ้างไฟล์ในโปรเจกต์

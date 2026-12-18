@@ -37,6 +37,13 @@
 - [ ] เปิด proof/direction.json หลัง check บันทึกจุดแก้พร้อมเลขช็อตและเฟรม ตรวจซ้ำจนไม่มี BLOCK
 - [ ] ตรวจทุก REVIEW จากภาพและเสียงจริง กรอก direction[].finding แยกแต่ละข้อ
 
+## V9.0 ตรวจคนและการแสดงตาม [คู่มือ](guide/style-performance-music.md)
+- [ ] ตรวจ cast.json ตรงกับคนจริง และ visualStyle ตรงโจทย์
+- [ ] รัน design เปิดทุกภาพใน proof/design แล้วกรอก design-review.json
+- [ ] เขียน acting รายประโยค รัน voice-requests แล้วตรวจเทคเสียงจริง
+- [ ] วาง score ตามเหตุการณ์ เปิด stems ทั้งสี่แทร็กเทียบกับ mix
+- [ ] กรอก performance-review.json รายคิวเสียงและเพลงก่อนตรวจ preflight
+
 ## งานย่อย / สถานะรายช็อต
 | รายการ / ช็อต | สถานะ | หมายเหตุ |
 |---|---|---|

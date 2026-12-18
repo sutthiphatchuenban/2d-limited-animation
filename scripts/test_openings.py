@@ -24,6 +24,9 @@ def exercise(base,name):
     f.write_text(story,encoding="utf8")
     cmd=[sys.executable,"studio.py"]
     run(target,*cmd,"check")
+    with (target/"custom.js").open("a",encoding="utf8") as js:
+        js.write("\nexports.character=()=>{throw Error('Default style must use the registered native renderer');};\n")
+    run(target,*cmd,"design")
     run(target,*cmd,"preview")
     reviews=json.loads((target/"review.json").read_text(encoding="utf8"))
     assert "scene" in reviews[0]

@@ -11,6 +11,8 @@ if __name__=='__main__' and sys.argv[1:]==['doctor']:
 import wave, tempfile
 import quality
 import direction
+import production
+import score
 import sys,json,hashlib,subprocess as sp,os,shutil,math,re
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
@@ -129,6 +131,7 @@ def write_xsheet(j,cues,include_shots=True):
     return data
 def validate_dialogue(j,brief,assign_ids=False,check_bounds=True):
     lines=j.get('dialogue',[])
+    for line in lines:production.validate_acting(line)
     require(isinstance(lines,list),'dialogue must be a list')
     require(not lines or not brief.get('noSpeech'),'Brief requests silence')
     seen_ids=set()
@@ -386,6 +389,8 @@ def prepare(use_levels=True,check_sets=True):
         require(meaningful(j.get('plan',{}).get(key)),'Write story.plan.'+key+' before drawing')
     require(j.get('locations'),'Name each location and visible landmarks in story.locations')
     cast=read('cast.json')
+    production.validate_registry(j,brief,cast)
+    production.validate_score(j)
     for who,d in cast.items():
         require(d.get('rig') in ('braids','bob','curl','elder','cat','bot'),who+' unknown rig in cast.json')
         require(meaningful(d.get('goal')) and meaningful(d.get('habit')),who+' needs goal and physical habit')
@@ -491,8 +496,12 @@ def prepare(use_levels=True,check_sets=True):
     return j
 def digest(j):
     h=hashlib.sha256()
-    for f in ['direction.py','quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
+    for f in ['production.py','score.py','direction.py','quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
         h.update(json.dumps([f,filehash(f)],ensure_ascii=False).encode())
+    for line in j.get('dialogue',[]):
+        if 'wav' in line:
+            f=line['wav']+'.json'
+            h.update(json.dumps([f,filehash(f)]).encode())
     return h.hexdigest()
 def ticks(s):
     return [s['start']+n for n in s['previewFrames']]
@@ -732,6 +741,9 @@ def proof(j,audio_ready=False):
         row['direction']=[dict(code=v['code'],frame=v['frame'],finding='')
                           for v in editorial['issues'] if v['shot']==row['shot']]
     save('review.json',rows)
+    save('performance-review.json',dict(evidence=dict(source=digest(j),stems={str(p).replace('\\','/'):filehash(p) for p in sorted(P('stems').glob('*.wav'))}),
+        checked=False,acting='',music='',balance='',lines=[dict(id=d['id'],finding='') for d in j.get('dialogue',[])],
+        score=[dict(id=c['id'],finding='') for c in j.get('score',[])]))
     save('proof/report.json',dict(hash=digest(j),speechPeakFrames=speech,preview=[pw,ph],
         sheets=files,images=images,warnings=notes,direction=editorial,shots=len(rows),review=quality.immutable(rows),
         dialogueMap={str(i):shot_links[i] for i in range(len(rows))}))
@@ -779,6 +791,8 @@ def preflight(j):
         require(row['warnings']==warnings,label+'warning list differs from report')
     quality.validate_notes(r,j['shots'])
     quality.validate_direction(r,editorial)
+    validate_design(j)
+    validate_performances(j)
     print('Preflight OK:',len(r),'shots')
 def probe(j):
     for exe in ['ffmpeg','ffprobe','node']:
@@ -803,7 +817,7 @@ def audio_filter(j):
 def render(j):
     preflight(j)
     initial=digest(j)
-    review_hash=filehash('review.json')
+    review_hash=review_stamp()
     require(not P('pending.mp4').exists(),'Inspect existing pending.mp4. Use publish for reviewed flags or archive failed attempt first.')
     probe(j)
     size='%dx%d'%dimensions(j)
@@ -830,7 +844,7 @@ def publish(j,verified=None):
     preflight(j)
     data=read('pending.json')
     require(data['hash']==digest(j) and data['video']==filehash('pending.mp4'),'Stale pending video')
-    require(data['review']==filehash('review.json'),'Review changed during or after encode')
+    require(data['review']==review_stamp(),'Review changed during or after encode')
     result=verified if verified is not None else verify(j,'pending.mp4')
     require(result==data['result'],'Pending verification differs from decoded video')
     flags=read('flags.json')
@@ -902,9 +916,83 @@ def wrap_card_text(draw,text,font,max_w):
                 cur=test
         if cur.strip():out.append(cur.strip())
     return out
+def review_stamp():
+    return quality.fingerprint({p:filehash(p) for p in ['review.json','design-review.json','performance-review.json']})
+
+def design_hash(j):
+    paths=['cast.json','players.js','custom.js','art.js','brief.json']+j.get('assets',[])
+    return quality.fingerprint({p:filehash(p) for p in paths})
+
+def cmd_design():
+    j=prepare(use_levels=False)
+    run('node','art.js','design')
+    files=sorted(str(p).replace('\\','/') for p in P('proof/design').glob('*.png'))
+    save('proof/design/report.json',dict(hash=design_hash(j),files={f:filehash(f) for f in files}))
+    save('design-review.json',[dict(file=f,checked=False,shape='',face='',materials='',comparison='') for f in files])
+    print('Inspect model boards and references, then fill design-review.json')
+
+def validate_design(j):
+    require(P('proof/design/report.json').is_file() and P('design-review.json').is_file(),'Run studio.py design and inspect the model boards')
+    report=read('proof/design/report.json')
+    require(report['hash']==design_hash(j),'Character artwork changed. Rebuild design proof')
+    ids=sorted({a['kind'] for s in j['shots'] for a in s['actors']})
+    expected={f'proof/design/{name}.png' for name in ids}
+    require(set(report['files'])==expected,'Design inventory differs from cast')
+    rows=read('design-review.json')
+    require([r['file'] for r in rows]==sorted(expected),'Missing design reviews')
+    for r in rows:
+        require(r.get('checked') is True and filehash(r['file'])==report['files'][r['file']],'Inspect character board '+r['file'])
+        for field in ('shape','face','materials','comparison'):
+            quality.observation(r.get(field),'Character '+field)
+
+def cmd_voice_requests():
+    j=read('story.json')
+    for line in j.get('dialogue',[]):production.validate_acting(line)
+    P('proof').mkdir(exist_ok=True)
+    save('proof/voice-requests.json',[dict(production.request(d),requestHash=production.request_hash(d),
+        limitation='MakHam has speed/pitch controls only. Emotion must be assessed by listening.' if d['acting']['adapter']=='makham'
+        else 'Generate a directed take externally, then import it. No provider request is made here.')
+        for d in j.get('dialogue',[])])
+    print('Acting requests written. Cut markers are excluded, acting is preserved.')
+
+def import_voice(lid,source):
+    import shutil
+    j=read('story.json')
+    line=next((d for d in j.get('dialogue',[]) if d['id']==lid),None)
+    require(line is not None and 'wav' in line,'Declare the external WAV path in the dialogue first')
+    production.validate_acting(line)
+    source=P(source)
+    with wave.open(str(source)) as f:
+        require((f.getframerate(),f.getnchannels(),f.getsampwidth())==(24000,1,2),'Import mono PCM16 24kHz WAV')
+    target=P(line['wav'])
+    target.parent.mkdir(exist_ok=True,parents=True)
+    if source.resolve()!=target.resolve():shutil.copy2(source,target)
+    save(str(target)+'.json',dict(request=production.request_hash(line),audio=filehash(target)))
+    print('Imported take bound to text and acting. Listen before approving.')
+
+def validate_performances(j):
+    require(P('performance-review.json').is_file(),'Review voice delivery and music in performance-review.json')
+    data=read('performance-review.json')
+    score.inspect_mix(j)
+    expected=dict(source=digest(j),stems={str(p).replace('\\','/'):filehash(p) for p in sorted(P('stems').glob('*.wav'))})
+    require(data.get('evidence')==expected,'Changed soundtrack. Review the new mix.')
+    require(data.get('checked') is True,'Listen to stems and mix before approving')
+    for field in ('acting','music','balance'):
+        quality.observation(data.get(field),'Sound '+field)
+    require([r['id'] for r in data.get('lines',[])]==[d['id'] for d in j.get('dialogue',[])],'Missing acting reviews')
+    seen=set()
+    for r in data['lines']:
+        key=quality.observation(r.get('finding'),r['id']+' delivery')
+        require(key not in seen,'Repeated acting review '+r['id'])
+        seen.add(key)
+    require([r['id'] for r in data.get('score',[])]==[s['id'] for s in j.get('score',[])],'Missing score reviews')
+    for r in data['score']:quality.observation(r.get('finding'),r['id']+' score')
+
 def cmd_audio():
     j=read('story.json')
     brief=read('brief.json')
+    production.validate_registry(j,brief,read('cast.json'))
+    production.validate_score(j)
     for key in ['frames','aspect','title']:
         require(j.get(key)==brief[key],'Mismatch with brief.json: '+key)
     require(j['aspect'] in ['9:16','16:9'],'Unsupported aspect')
@@ -1047,7 +1135,7 @@ def draft(j):
     w,h=dimensions(j)
     with sp.Popen(['node','art.js','draft'],stdout=sp.PIPE) as src:
         try:
-            sp.run(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{w//4}x{h//4}','-r','12','-i','-','-i','mix.wav','-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-af',audio_filter(j),'-ar','48000','-c:a','aac','-movflags','+faststart','proof/review-cut.mp4'],stdin=src.stdout,check=True)
+            sp.run(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{w//4}x{h//4}','-r','12','-i','-','-i','mix.wav','-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-af',audio_filter(j),'-ar','48000','-c:a','aac','-t',str(j['frames']/60),'-movflags','+faststart','proof/review-cut.mp4'],stdin=src.stdout,check=True)
         finally:src.stdout.close()
         require(src.wait()==0,'Draft renderer failed')
     file='proof/review-cut.mp4'
@@ -1060,9 +1148,19 @@ def draft(j):
 
 def main():
     args=sys.argv[1:]
-    if not args or args[0] not in ('audio','check','animatic','preview','draft','preflight','render','publish','verify'):
+    if not args or args[0] not in ('audio','check','animatic','preview','draft','design','voice-requests','import-voice','preflight','render','publish','verify'):
         raise SystemExit('Use doctor, audio, check, animatic, preview, draft, preflight, render, publish or verify')
     mode=args[0]
+    if mode=='design':
+        cmd_design()
+        return
+    if mode=='voice-requests':
+        cmd_voice_requests()
+        return
+    if mode=='import-voice':
+        require(len(args)==3,'Use import-voice ID FILE')
+        import_voice(args[1],args[2])
+        return
     if mode=='audio':
         cmd_audio()
         return
@@ -1098,7 +1196,7 @@ def main():
         result=verify(job,'delivery/final.mp4')
         subtitle=P('delivery/Thai.srt')
         if job.get('dialogue'):require(subtitle.is_file() and filehash(subtitle)==filehash('Thai.srt'),'Changed delivery subtitles')
-        expected=dict(result,sha256=filehash('delivery/final.mp4'),sources=digest(job),review=filehash('review.json'),
+        expected=dict(result,sha256=filehash('delivery/final.mp4'),sources=digest(job),review=review_stamp(),
                       subtitle=filehash(subtitle) if subtitle.exists() else None)
         require(read('delivery/delivery.json')==expected,'Final does not match reviewed project or delivery metadata')
         print(result)

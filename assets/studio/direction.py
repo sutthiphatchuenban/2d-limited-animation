@@ -65,7 +65,7 @@ def pacing(job, cues, levels, add):
         duration=hi-lo
         i=shot_at((lo+hi)//2)
         approved=False
-        for k in range(shot_at(lo),shot_at(hi-1)+1):
+        for k in (range(shot_at(lo),shot_at(hi-1)+1) if shots else []):
             s=shots[k]
             reason=s.get('pauseReason')
             if not reason or not any(lo<=s['start']+round(v*60)<hi for v in s.get('inspect',[])):

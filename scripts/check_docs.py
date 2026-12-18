@@ -41,7 +41,7 @@ for doc in DOCS:
     body = doc.read_text(encoding="utf-8-sig")
     check_links(doc, body)
     if doc in (ROOT/"README.md", ROOT/"SKILL.md", STUDIO/"AGENTS.md", STUDIO/"TASK.md"):
-        for term in ("pacing-camera.md","proof/direction.json","studio.py preview", "studio.py draft", "audit.py", "preflight", "verify", "delivery/final.mp4"):
+        for term in ("style-performance-music.md","design-review.json","performance-review.json","pacing-camera.md","proof/direction.json","studio.py preview", "studio.py draft", "audit.py", "preflight", "verify", "delivery/final.mp4"):
             if term not in body:
                 errors.append(f"{doc.relative_to(ROOT)} missing {term}")
 
