@@ -6,6 +6,7 @@ if __name__=='__main__' and sys.argv[1:]==['doctor']:
     doctor()
     sys.exit(0)
 import wave, tempfile
+import quality
 import sys,json,hashlib,subprocess as sp,os,shutil,math,re
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
@@ -465,8 +466,8 @@ def prepare(use_levels=True,check_sets=True):
     return j
 def digest(j):
     h=hashlib.sha256()
-    for f in ['runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
-        h.update(P(f).read_bytes())
+    for f in ['quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
+        h.update(json.dumps([f,filehash(f)],ensure_ascii=False).encode())
     return h.hexdigest()
 def ticks(s):
     return [s['start']+n for n in s['previewFrames']]
@@ -689,8 +690,14 @@ def proof(j,audio_ready=False):
             file=f'proof/sheet-{i//4}.jpg'
             page.save(file,quality=94)
             files.append(file)
-    save('proof/report.json',dict(hash=digest(j),speechPeakFrames=speech,preview=[pw,ph],sheets=files,images={f:filehash(f) for f in files+sorted({f"guide/vent/shot-{reference(s)}.jpg" for s in j["shots"]})},warnings=notes,shots=len(j['shots']),dialogueMap={str(i):shot_links[i] for i in range(len(j['shots']))}))
-    save('review.json',[dict(shot=i,location=s['set'],landmarks=j['locations'][s['set']],start=s['start'],frames=s['frames'],cut=s.get('cut','normal'),beat=s['beat'],dialogue=shot_links[i],proof=proof_id(i,s),warnings=[n for n in notes if n.startswith(str(i)+' ') or n.startswith(str(i)+'/')],vent=reference(s),samples=evidence(i,s,cues),scene='',anatomy='',contact='',materials='',continuity='',sound='',typography='',comparison='',visual='',motion='',resolution='',checked=False) for i,s in enumerate(j['shots'])])
+    notes=[n if re.match(r'^\d+[ /]',n) else '0 global: '+n for n in notes]
+    images={f:filehash(f) for f in sorted(quality.proof_files(j['shots'],reference))}
+    rows=[dict(shot=i,location=s['set'],landmarks=j['locations'][s['set']],start=s['start'],frames=s['frames'],cut=s.get('cut','normal'),beat=s['beat'],dialogue=shot_links[i],proof=proof_id(i,s),warnings=[n for n in notes if n.startswith(str(i)+' ') or n.startswith(str(i)+'/')],vent=reference(s),samples=evidence(i,s,cues),scene='',anatomy='',contact='',materials='',continuity='',sound='',typography='',comparison='',visual='',motion='',resolution='',checked=False) for i,s in enumerate(j['shots'])]
+    save('review.json',rows)
+    save('proof/report.json',dict(hash=digest(j),speechPeakFrames=speech,preview=[pw,ph],
+        sheets=files,images=images,warnings=notes,shots=len(rows),review=quality.immutable(rows),
+        dialogueMap={str(i):shot_links[i] for i in range(len(rows))}))
+    P('proof/draft.json').unlink(missing_ok=True)
     print('Open every sheet and event strip listed in proof/report.json, then record observations in review.json',notes)
 def encoder(size):
     codecs=['hevc_nvenc','hevc_amf','hevc_qsv','hevc_videotoolbox','libx265']
@@ -708,11 +715,14 @@ def preflight(j):
     report=read('proof/report.json')
     require(report['hash']==digest(j),'Stale proof. Rebuild preview and inspect.')
     check_audio(j)
-    for f,h in report['images'].items():
-        require(filehash(f)==h,'Changed reference or sheet '+f)
+    quality.verify_files(report,j,reference,filehash)
+    require(P('proof/draft.json').is_file() and P('proof/review-cut.mp4').is_file(),'Run studio.py draft and inspect the cut')
+    receipt=read('proof/draft.json')
+    require(receipt==dict(report=filehash('proof/report.json'),video=filehash('proof/review-cut.mp4')),
+            'Changed report or draft. Rebuild and inspect.')
     r=read('review.json')
     require(len(r)==len(j['shots']),'Missing reviews')
-    seen=set()
+    require(quality.immutable(r)==report['review'],'Changed review metadata or missing samples')
     for i,(row,shot) in enumerate(zip(r,j['shots'])):
         label=f'Shot {i}: '
         require(row.get('shot')==i and row.get('beat')==shot['beat'] and row.get('proof')==proof_id(i,shot),label+'wrong shot or changed proof')
@@ -724,17 +734,9 @@ def preflight(j):
         require(len(samples)==len(expected),label+'missing frame reviews')
         for sample,e in zip(samples,expected):
             require(all(sample.get(k)==e[k] for k in ('file','frame')),label+'wrong frame or file')
-            note=sample.get('observation')
-            require(meaningful(note) and len(note.strip())>=8,label+'inspect '+e['file'])
-        require(len({x['observation'].strip() for x in samples})>=3,label+'describe separate moments')
-        for field in ('scene','visual','motion','comparison','anatomy','contact','materials','continuity','sound','typography'):
-            value=row.get(field)
-            require(meaningful(value) and len(value.strip())>=8,label+'describe '+field+' from actual proof')
-        entry=''.join((row['visual']+row['motion']).casefold().split())
-        require(entry not in seen,label+'duplicate review; describe this shot')
-        seen.add(entry)
-        warnings=[n for n in report['warnings'] if n.startswith(str(i)+' ') or n.startswith(str(i)+'/')]
-        if warnings:require(meaningful(row.get('resolution')) and len(row['resolution'].strip())>=8,label+'resolve '+str(warnings))
+        warnings=[n for n in report['warnings'] if n.startswith((str(i)+' ',str(i)+'/'))]
+        require(row['warnings']==warnings,label+'warning list differs from report')
+    quality.validate_notes(r,j['shots'])
     print('Preflight OK:',len(r),'shots')
 def probe(j):
     for exe in ['ffmpeg','ffprobe','node']:
@@ -759,6 +761,7 @@ def audio_filter(j):
 def render(j):
     preflight(j)
     initial=digest(j)
+    review_hash=filehash('review.json')
     require(not P('pending.mp4').exists(),'Inspect existing pending.mp4. Use publish for reviewed flags or archive failed attempt first.')
     probe(j)
     size='%dx%d'%dimensions(j)
@@ -776,25 +779,31 @@ def render(j):
     result=verify(j,'pending.mp4')
     require(initial==read('proof/report.json')['hash']==digest(j),'Sources changed during encode')
     flags=result['inspectFrames']
-    save('pending.json',dict(result=result,hash=initial,video=filehash('pending.mp4')))
+    save('pending.json',dict(result=result,hash=initial,review=review_hash,video=filehash('pending.mp4')))
     save('flags.json',[dict(frame=n,observation='',accepted=False) for n in flags])
     if flags:
         raise ValueError('Inspect pending.mp4 frames in flags.json before studio.py publish')
-    publish(j)
-def publish(j):
+    publish(j,result)
+def publish(j,verified=None):
     preflight(j)
     data=read('pending.json')
     require(data['hash']==digest(j) and data['video']==filehash('pending.mp4'),'Stale pending video')
+    require(data['review']==filehash('review.json'),'Review changed during or after encode')
+    result=verified if verified is not None else verify(j,'pending.mp4')
+    require(result==data['result'],'Pending verification differs from decoded video')
     flags=read('flags.json')
     require([r['frame'] for r in flags]==data['result']['inspectFrames'],'Changed flags')
+    seen=set()
     for r in flags:
-        require(r.get('accepted') is True and meaningful(r.get('observation')) and len(r['observation'].strip())>=8,'Review flagged frame '+str(r['frame']))
+        key=quality.observation(r.get('observation'),'Flag '+str(r['frame']))
+        require(r.get('accepted') is True and key not in seen,'Inspect each flagged frame separately')
+        seen.add(key)
     P('delivery').mkdir(exist_ok=True)
     os.replace('pending.mp4','delivery/final.mp4')
     subtitle=P('delivery/Thai.srt')
     if j.get('dialogue'):shutil.copyfile('Thai.srt',subtitle)
     elif subtitle.exists():subtitle.unlink()
-    save('delivery/delivery.json',dict(data['result'],sha256=data['video']))
+    save('delivery/delivery.json',dict(result,sha256=data['video'],sources=data['hash'],review=data['review'],subtitle=filehash(subtitle) if subtitle.exists() else None))
     print(read('delivery/delivery.json'))
 def verify(j,file):
     meta=json.loads(sp.check_output(['ffprobe','-v','error','-show_streams','-of','json',file]))
@@ -980,13 +989,24 @@ def cmd_animatic(cards_only=False):
     tips=lint_editing(j,cues)
     if tips:print('Edit tips:',tips)
 def draft(j):
-    require(read('proof/report.json')['hash']==digest(j),'Run preview before draft')
+    report=read('proof/report.json')
+    require(report['hash']==digest(j),'Run preview before draft')
+    quality.verify_files(report,j,reference,filehash)
+    require(quality.immutable(read('review.json'))==report['review'],'Changed review metadata')
+    P('proof/draft.json').unlink(missing_ok=True)
+    report_hash=filehash('proof/report.json')
     w,h=dimensions(j)
     with sp.Popen(['node','art.js','draft'],stdout=sp.PIPE) as src:
         try:
             sp.run(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{w//4}x{h//4}','-r','12','-i','-','-i','mix.wav','-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-af',audio_filter(j),'-ar','48000','-c:a','aac','-movflags','+faststart','proof/review-cut.mp4'],stdin=src.stdout,check=True)
         finally:src.stdout.close()
         require(src.wait()==0,'Draft renderer failed')
+    file='proof/review-cut.mp4'
+    v,a=json.loads(sp.check_output(['ffprobe','-v','error','-show_streams','-of','json',file]))['streams']
+    require((v['width'],v['height'],int(v['nb_frames']))==(w//4,h//4,(j['frames']+4)//5)
+            and a['codec_type']=='audio' and abs(float(a['duration'])-j['frames']/60)<.05,'Incomplete draft')
+    require(report_hash==filehash('proof/report.json') and report['hash']==digest(j),'Changed sources during draft')
+    save('proof/draft.json',dict(report=report_hash,video=filehash(file)))
     print('Review only: proof/review-cut.mp4')
 
 def main():
@@ -1026,8 +1046,13 @@ def main():
     elif mode=='publish':publish(job)
     elif mode=='verify':
         preflight(job)
-        require(read('delivery/delivery.json')['sha256']==filehash('delivery/final.mp4'),'Final file changed after publish')
-        print(verify(job,'delivery/final.mp4'))
+        result=verify(job,'delivery/final.mp4')
+        subtitle=P('delivery/Thai.srt')
+        if job.get('dialogue'):require(subtitle.is_file() and filehash(subtitle)==filehash('Thai.srt'),'Changed delivery subtitles')
+        expected=dict(result,sha256=filehash('delivery/final.mp4'),sources=digest(job),review=filehash('review.json'),
+                      subtitle=filehash(subtitle) if subtitle.exists() else None)
+        require(read('delivery/delivery.json')==expected,'Final does not match reviewed project or delivery metadata')
+        print(result)
     elif mode=='check':
         cues=read('dialogue.json') if (job.get('dialogue') and P('dialogue.json').exists()) else None
         print('Timeline OK',job['frames'],'frames,',len(job['shots']),'shots')
