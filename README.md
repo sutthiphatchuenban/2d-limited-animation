@@ -148,3 +148,6 @@ py "$skill/scripts/audit.py" $project verify
 เมื่อแก้สกิล ให้อัปเดตเอกสารและตัวอย่างที่เกี่ยวข้องในชุดเดียวกับโค้ด แล้วรัน `py scripts/check_docs.py` จากราก Repo
 
 ฟอนต์ที่รวมในโปรเจกต์ใช้เงื่อนไขตาม [Mitr OFL](assets/studio/mitr-OFL.txt) และ [Srisakdi OFL](assets/studio/srisakdi-OFL.txt)
+
+
+- [ไตเติลท้ายเรื่องสองภาษา](references/endcard.md) เลือก endStyle ตามบทสรุป ตรวจชื่อไทยและอังกฤษ จังหวะแสงและเสียงหลังบทสุดท้ายใน draft จริง

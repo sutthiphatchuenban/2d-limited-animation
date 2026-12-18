@@ -303,6 +303,9 @@ if not dialogue_only:
         if s['voice']!='none' or 'wav' in s:
             mix_line(s,s['start']+round(s.get('delay',.11)*60),s['start']+s['frames']-3,f'Shot {i}')
         routing_fx=True
+        if s.get('endStyle') and s.get('endSound',False):
+            from signature import signature
+            add(start,signature(s['endStyle'],d))
         for fx,at,*args in s['fx']:
             pos=start+at
             pan=args[0] if args else 0

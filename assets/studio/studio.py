@@ -436,6 +436,14 @@ def prepare(use_levels=True,check_sets=True):
         require(s['voice'] in ('male','female','none'),name+' set/voice')
         require(isinstance(s['text'],str) and (s['text'].strip() or s['voice']=='none'),name+' text')
         if 'title' in s:require(isinstance(s['title'],list) and len(s['title'])==2 and s['title'][0],name+' title')
+        if any(k in s for k in ('endStyle','titleEn','endSound','endReason')):
+            require(i==len(j['shots'])-1 and 240<=s['frames']<=360,name+' end card needs final 4-6 seconds')
+            require(s.get('endStyle') in ('thriller','drama','scifi','adventure','quiet') and meaningful(s.get('endReason')),name+' choose endStyle and explain endReason')
+            require(type(s.get('endSound')) is bool,name+' choose endSound')
+            for key,alphabet in [('title','[ก-ฮ]'),('titleEn','[A-Za-z]')]:
+                rows=s.get(key)
+                require(isinstance(rows,list) and len(rows)==2 and all(isinstance(r,str) and r.strip() and len(r)<=42 and r.isprintable() for r in rows) and re.search(alphabet,''.join(rows)),name+' needs two readable rows for '+key)
+            require(not s['text'] and s['voice']=='none' and 'wav' not in s and not s['actors'] and all(cue['end']<=s['start'] for cue in cues or []),name+' end card must follow speech and have no actors')
         cam=s['camera']
         require(len(cam) in [3,6] and all(math.isfinite(x) for x in cam) and all(1<=z<=4 for z in cam[2::3]),name+' camera')
         if 'cameraEase' in s:
@@ -496,7 +504,7 @@ def prepare(use_levels=True,check_sets=True):
     return j
 def digest(j):
     h=hashlib.sha256()
-    for f in ['production.py','score.py','direction.py','quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
+    for f in ['production.py','score.py','endcard.js','signature.py','direction.py','quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
         h.update(json.dumps([f,filehash(f)],ensure_ascii=False).encode())
     for line in j.get('dialogue',[]):
         if 'wav' in line:

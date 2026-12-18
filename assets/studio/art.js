@@ -1108,7 +1108,8 @@ function frame(index, n) {
     box(0, 0, W, H, fadeCol);
     c.restore();
   }
-  if (shot.title || shot.text) letters();
+  if (shot.endStyle) require("./endcard")(c,sw,sh,u,shot);
+  else if (shot.title || shot.text) letters();
   if (shot.title && cue) {
     shot = {...shot,title:null};
     letters();
