@@ -26,6 +26,21 @@ function thaiRoof(kit, cx, topY, halfW, h, fill = "#35222c", trim = "#e6b856") {
     `M${cx} ${topY} Q${cx - halfW * 0.45} ${topY + h * 0.72} ${cx - halfW} ${topY + h} L${cx + halfW} ${topY + h} Q${cx + halfW * 0.45} ${topY + h * 0.72} ${cx} ${topY} Z`,
     fill, INK, 2.4
   );
+  kit.at(cx,topY);
+  for(let i=0;i<5;i++){
+    const y=h*(.48+i*.11),w=halfW*(y/h)**1.9;
+    path(`M${-w} ${y}Q0 ${y+4} ${w} ${y}`,null,"#d58a684f",1.6);
+  }
+  kit.box(-halfW,h-4,halfW*2,6,"#713f36",INK,1.5);
+  for(const d of [-1,1]){
+    kit.at(0,h);kit.c.scale(d,1);
+    path(`M${halfW-14} -4q17 -4 21 -20q1 14 -7 21Z`,trim,INK,1.2);
+    kit.end();
+  }
+  kit.at(0,h*.73,h/65);
+  path("M0 -16Q-21 2 0 12Q21 2 0 -16Z",trim,INK,1.6);
+  path("M0 -7Q-10 2 0 8Q10 2 0 -7Z","#944338");
+  kit.end();kit.end();
   // Golden gable trim & chofa tip
   path(
     `M${cx - halfW - 6} ${topY + h - 4} Q${cx - halfW * 0.45} ${topY + h * 0.7} ${cx} ${topY - 2} Q${cx + halfW * 0.45} ${topY + h * 0.7} ${cx + halfW + 6} ${topY + h - 4}`,
@@ -105,10 +120,15 @@ exports.sets = {
     const bldgs = [[20, 170, 58], [86, 145, 52], [148, 190, 64], [220, 130, 48], [278, 175, 56], [344, 155, 62], [418, 195, 55], [760, 160, 58], [830, 135, 66], [902, 180, 60]];
     for (const [bx, by, bw] of bldgs) {
       const x = bx + bg.dx;
-      c.fillRect(x, by, bw, 320 - by);
+      box(x,by,bw,320-by,sky(by,320,"#4c4c69","#192038"),INK,1.5);
+      box(x+2,by+1,5,319-by,"#ffc48732");
+      box(x+bw-11,by+1,10,319-by,"#14132860");
+      box(x+bw*.22,by-8,bw*.5,8,"#363650",INK,1);
+      path(`M${x+bw*.46} ${by-8}v-16`,null,INK,2);
+      oval(x+bw*.46,by-24,1.8,1.8,"#ffa687");
       for (let wy = by + 12; wy < 290; wy += 18) {
         for (let wx = x + 8; wx < x + bw - 10; wx += 14) {
-          if (((wx * 7 + wy * 13) % 5) < 2) {
+          if ((((wx-x+bx) * 7 + wy * 13) % 5) < 2) {
             box(wx, wy, 6, 8, "rgba(255,212,130,0.55)");
           }
         }
@@ -130,6 +150,13 @@ exports.sets = {
     const trainX = ((t * 145 + 120) % (W + 380)) - 220;
     glow(trainX + 110, ty, 110, "rgba(155,225,255,0.34)");
     box(trainX, ty - 14, 210, 24, "#dbe8ff", INK, 2.2);
+    path(`M${trainX+208} ${ty-14}q17 1 17 23h-17Z`,"#afd0e2",INK,2);
+    box(trainX+211,ty-7,9,7,"#31425a");
+    glow(trainX+223,ty+5,24,"#ffedb2ab");
+    for(let i=0;i<3;i++){
+      box(trainX+6+i*63,ty-18,24,4,"#7f92a8",INK,1);
+      box(trainX+6+i*63,ty-11,6,19,"#577295",INK,1);
+    }
     box(trainX + 4, ty - 6, 202, 5, "#4fa8d8");
     for (let w = 0; w < 6; w++) {
       box(trainX + 14 + w * 31, ty - 11, 20, 11, "#ffe596", INK, 1.2);
@@ -140,6 +167,13 @@ exports.sets = {
       oval(trainX - 8 - sp * 110, ty + Math.sin(t * 9 + i) * 7, 3.2 * (1 - sp), 3.2 * (1 - sp), `rgba(255,236,158,${(0.8 * (1 - sp)).toFixed(2)})`);
     }
 
+    for(let i=0;i<14;i++){
+      const x=(i<7?0:405)+i*33+mid.dx;
+      const y=282+(i%3)*6;
+      box(x,y,35,320-y,"#513344",INK,1.6);
+      path(`M${x-4} ${y}l20 -17 23 17Z`,"#8e5144",INK,1.8);
+      for(let j=0;j<3;j++)box(x+5+j*9,y+6,6,11,"#ffd58b",INK,1);
+    }
     // 5. Shimmering Chao Phraya River
     box(0, 320, W, 220, sky(320, 540, "#1d2c4a", "#121a30"));
     for (let i = 0; i < 24; i++) {
@@ -147,6 +181,10 @@ exports.sets = {
       const ry = 335 + (i % 7) * 26;
       const rw = 24 + (i % 4) * 14;
       box(rx, ry, rw, 2, i % 3 === 0 ? "rgba(255,216,130,0.42)" : "rgba(175,205,255,0.28)");
+    }
+    for(let i=0;i<80;i++){
+      const x=[111,260,640,827][i%4]+Math.cos(i*35+t)*17+mid.dx;
+      box(x,324+i*1.6,12+6*Math.sin(i+t),1.7,"#ffcb7a60");
     }
     // Golden reflection of Wat Arun on river
     glow(640 + mid.dx, 380, 90, "rgba(255,196,95,0.28)");
@@ -156,6 +194,12 @@ exports.sets = {
     const boatY = 398 + Math.sin(t * 2.4) * 3;
     glow(boatX, boatY - 6, 75, "rgba(255,202,102,0.38)");
     path(`M${boatX - 68} ${boatY} Q${boatX} ${boatY + 18} ${boatX + 74} ${boatY - 2} L${boatX + 86} ${boatY - 22} L${boatX + 60} ${boatY + 6} L${boatX - 52} ${boatY + 8} Z`, "#6b432b", INK, 2.2);
+    kit.at(boatX,boatY);
+    path("M-40 0V-26H34V1M-14 1V-26M11 1V-26",null,"#cb9257",3);
+    path("M-50 -24L-30 -36H24L46 -24Z","#bc6441",INK,2);
+    path("M-66 1Q4 12 72 0L57 14H-46Z","#8b4c32",INK,2);
+    path("M-55 5H61",null,"#ffc773",2);
+    kit.end();
     oval(boatX + 74, boatY - 12, 7, 9, "#ffe28a", INK, 1.4);
 
     // 7. Rising floating lanterns (extra dense on lantern_sky ending!)
@@ -168,10 +212,12 @@ exports.sets = {
 
     // 1. Warm morning Hua Lamphong arched station dome
     box(0, 0, W, H, sky(0, H * 0.72, "#2f354f", "#6a5865", "#c79a74"));
+    for(let i=0;i<3;i++)path(`M${110+i*10} 360 A${370-i*10} ${300-i*10} 0 0 1 ${850-i*10} 360`,null,i===1?"#cc906a":"#382736",7);
     // Big arched skylight behind tracks
     path("M140 360 A340 270 0 0 1 820 360 Z", sky(90, 360, "#ffe4b0", "#d49a73"), INK, 3);
     c.save();
-    c.strokeStyle = "#3a2c38";
+    c.beginPath();c.ellipse(480,360,340,270,0,0,2*Math.PI);c.clip();
+    c.strokeStyle = "#60404a";
     c.lineWidth = 4;
     for (let x = 220; x <= 740; x += 65) {
       c.beginPath(); c.moveTo(x, 120); c.lineTo(x, 360); c.stroke();
@@ -215,6 +261,16 @@ exports.sets = {
     box(615, 92, 80, 326, "#785249", INK, 2.8);
     box(606, 86, 98, 18, "#94685c", INK, 2.2);
     box(606, 404, 98, 16, "#5a3d38", INK, 2.2);
+    for(const [x,w,y] of [[81,60,121],[616,78,105]]){
+      for(let j=y;j<360;j+=18){
+        box(x,j,w,2,"#2d17275e");
+        box(x,j+2,w,1,"#ffdf9c5a");
+        box(x+w*((j-y)%36?.33:.67),j,2,18,"#32203665");
+      }
+      box(x+3,y,4,235,"#ffe69650");
+      box(x+w-10,y,10,235,"#24142666");
+    }
+    for(let i=0;i<12;i++)oval(338+25*Math.sin(i*Math.PI/6),146+25*Math.cos(i*Math.PI/6),1.6,1.6,INK);
     // Brass plaque 9 3/4
     box(624, 152, 62, 34, "#e8be5a", INK, 2.2);
     c.save();
@@ -337,6 +393,7 @@ exports.sets = {
     // Left & right Thai wing pavilions
     for (const [wx, wy, ww, wh] of [[255, 290, 150, 92], [555, 290, 150, 92]]) {
       box(wx, wy, ww, wh, "#4b302b", INK, 2.4);
+      panel(kit,wx,wy,ww,wh,14);
       thaiRoof(kit, wx + ww / 2, wy - 48, ww * 0.65, 52, "#34202b", "#e6b856");
       for (let i = 0; i < 3; i++) {
         const lx = wx + 22 + i * 44;
@@ -347,6 +404,11 @@ exports.sets = {
 
     // Central Grand Hall & Guardian Lantern Spire!
     box(392, 232, 176, 150, "#54352e", INK, 2.6);
+    panel(kit,392,232,176,150,16);
+    box(450,101,60,63,"#6c4238",INK,2);
+    panel(kit,450,101,60,63,12);
+    box(420,162,120,69,"#853f35",INK,2);
+    panel(kit,420,162,120,69,14);
     thaiRoof(kit, 480, 166, 118, 70, "#3b2230", "#f3c766");
     thaiRoof(kit, 480, 122, 74, 48, "#2e1a29", "#f8d47c");
     // Guardian Lantern Beacon at very top!
@@ -357,6 +419,16 @@ exports.sets = {
     // Tall glowing arched hall windows
     for (const gx of [420, 466, 512]) {
       box(gx, 268, 28, 66, storm ? "#7a5e3c" : "#ffdb8c", INK, 1.8);
+    }
+    for(const x of [277,321,365,577,621,665,420,466,512]){
+      const big=x>=420&&x<=512,w=big?28:22,y=big?268:314,h=big?66:34;
+      box(x+w/2-1,y,2,h,"#673a39");box(x,y+h*.4,w,2,"#673a39");
+      box(x-4,y+h,w+8,4,"#b0794e",INK,1);
+    }
+    for(let i=0;i<5;i++)box(436-i*6,356+i*6,88+i*12,6,"#a76b4c",INK,1);
+    for(const x of [243,556]){
+      for(let j=0;j<13;j++)box(x+j*13,357,4,24,"#a96240",INK,1);
+      box(x,354,161,5,"#f1bc69",INK,1.5);
     }
     if (!storm) glow(480, 300, 150, "rgba(255,192,90,0.32)");
     c.restore();
@@ -387,6 +459,7 @@ exports.sets = {
 
     // 1. Soaring Teakwood Great Hall interior
     box(0, 0, W, H, sky(0, H * 0.72, dark ? "#14121f" : "#261a24", dark ? "#221d2e" : "#442a28"));
+    panel(kit,0,0,W,382,37);
     // Tall arched night windows on back wall
     for (const wx of [130, 415, 700]) {
       path(`M${wx} 320 L${wx} 125 Q${wx + 65} 55 ${wx + 130} 125 L${wx + 130} 320 Z`, dark ? "#151d33" : "#1d2948", INK, 3);
@@ -399,6 +472,8 @@ exports.sets = {
     for (const px of [48, 305, 610, 868]) {
       box(px, 0, 44, 388, dark ? "#271a1c" : "#4a2c24", INK, 2.6);
       box(px + 8, 0, 6, 388, dark ? "rgba(120,90,90,0.12)" : "rgba(255,205,130,0.15)");
+      panel(kit,px,82,44,300,22);
+      for(let j=0;j<3;j++)box(px-4,350+j*10,52,7,"#986347",INK,1.5);
       // Golden Thai pillar capital
       box(px - 6, 68, 56, 14, dark ? "#7a5e34" : "#d9a646", INK, 2);
     }
@@ -410,6 +485,7 @@ exports.sets = {
       floorGlow(480, 438, 280, 56, "rgba(255,198,108,0.24)");
     }
 
+    boards(kit);
     // 3. Suspended floating lanterns across ceiling (flickering/dim if hall_dark!)
     const lCount = dark ? 4 : 11;
     for (let i = 0; i < lCount; i++) {
@@ -417,21 +493,26 @@ exports.sets = {
       const ly = 58 + (i % 3) * 26 + Math.sin(t * 1.9 + i) * 5;
       const fl = dark ? (0.2 + 0.3 * Math.abs(Math.sin(t * 11 + i))) : 0.85;
       glow(lx, ly, 46, `rgba(255,200,98,${(0.36 * fl).toFixed(3)})`);
+      path(`M${lx} 0V${ly-10}m0 18v10`,null,"#cb975e",1);
       box(lx - 7, ly - 10, 14, 18, dark ? "#9c723b" : "#ffda82", INK, 1.5);
     }
 
     // 4. Scene props inside Great Hall
     if (shot.prop === "sorting_garland" || shot.prop === "naga_aura") {
       // Golden Phan-Phum pedestal
-      const px = 480, py = 368;
+      const px = shot.actors.length===1 && shot.actors[0].kind==="chai"?610:460, py = 368;
       path(`M${px - 36} ${py + 22} L${px - 18} ${py - 8} L${px + 18} ${py - 8} L${px + 36} ${py + 22} Z`, "#d9a43e", INK, 2.2);
       oval(px, py - 10, 34, 9, "#f5cc64", INK, 2);
       // Floating Sorting Jasmine Garland (มาลัยคัดสรร)
-      const gy = 258 + Math.sin(t * 2.8) * 8;
+      const gy = 322 + Math.sin(t * 2.8) * 8;
       const naga = shot.prop === "naga_aura";
       glow(px, gy, naga ? 185 : 95, naga ? "rgba(95,235,255,0.52)" : "rgba(255,222,140,0.42)");
       oval(px, gy, 32, 32, null, "#fff9e8", 9);
       oval(px, gy, 32, 32, null, INK, 1.6);
+      for(let i=0;i<24;i++){
+        const a=i*Math.PI/12;
+        oval(px+32*Math.cos(a),gy+32*Math.sin(a),5,5,i%6?"#fff4cf":"#db6751","#9e684f",1);
+      }
       // 4 House Orbs orbiting the garland!
       const hCols = ["#46d8f0", "#f5c242", "#e85c4a", "#f2efe6"];
       for (let i = 0; i < 4; i++) {
@@ -450,6 +531,8 @@ exports.sets = {
     box(0, 0, W, H, sky(0, H * 0.72, "#1c1829", "#342736"));
     box(0, 384, W, 156, sky(384, 540, "#452e27", "#231614"));
 
+    panel(kit,0,0,W,384,40);
+    boards(kit);
     // Herb shelves along back wall
     for (const sy of [118, 206, 294]) {
       box(70, sy, 820, 12, "#57372a", INK, 2.2);
@@ -458,35 +541,19 @@ exports.sets = {
         const jx = 104 + j * 88 + (sy % 23);
         const col = cols[(j + sy) % cols.length];
         glow(jx, sy - 20, 26, "rgba(255,220,150,0.14)");
-        box(jx - 13, sy - 38, 26, 36, col, INK, 1.8);
-        box(jx - 8, sy - 46, 16, 8, "#8c6144", INK, 1.5);
-        oval(jx - 4, sy - 24, 3, 7, "rgba(255,255,255,0.4)");
+        kit.at(jx,sy, .78+(j*7+sy)%4*.073);
+        path("M-7 -38Q-7 -32 -15 -29L-15 -5Q-15 0 -10 0H10Q15 0 15 -5L15 -29Q7 -32 7 -38Z",sky(-38,0,"#eceacd82",col,"#433041"),INK,2);
+        box(-13,-20,26,13,"#ecd3ab",INK,1);
+        path("M-5 -10Q-6 -18 6 -18Q6 -11 -5 -10","#785134");
+        oval(-9,-26,2,4,"#fffbeabb");
+        box(-8,-44,16,7,"#b88761",INK,1.5);
+        kit.end();
+
+
       }
     }
 
-    // 2. Grounded wooden alchemy table + Bubbling Clay Pot (หม้อดินเผา)
-    const cx = 505, cy = 344;
-    floorGlow(cx, 440, 210, 44, "rgba(185,120,255,0.22)");
-    contactShadow(cx, 450, 150, 16, 0.5);
-    // Table legs & tabletop
-    box(cx - 108, cy + 44, 18, 130, "#3b241c", INK, 2.2);
-    box(cx + 90, cy + 44, 18, 130, "#3b241c", INK, 2.2);
-    box(cx - 128, cy + 32, 256, 18, "#633f2e", INK, 2.5);
-    // Glowing charcoal brazier under pot
-    glow(cx, cy + 28, 70, "rgba(255,130,52,0.45)");
-    oval(cx, cy + 28, 36, 10, "#ff8738", INK, 1.6);
-    // Clay pot
-    oval(cx, cy + 8, 52, 34, "#964a30", INK, 2.6);
-    oval(cx, cy - 16, 46, 12, "#54d6a8", INK, 2.2);
-    glow(cx, cy - 22, 110, shot.prop === "potion_boom" ? "rgba(218,125,255,0.58)" : "rgba(105,235,180,0.38)");
-    // Floating lemongrass stalks & kaffir lime leaves
-    path(`M${cx - 22} ${cy - 18} L${cx - 46} ${cy - 48}`, null, "#8fd66e", 5);
-    oval(cx + 18, cy - 26 + Math.sin(t * 4) * 3, 12, 6, "#54b858", INK, 1.4);
-    // Rising potion bubbles
-    for (let i = 0; i < 6; i++) {
-      const bp = (t * 1.1 + i * 0.17) % 1;
-      oval(cx - 24 + i * 10, cy - 22 - bp * 68, 4 + (i % 3) * 2, 4 + (i % 3) * 2, `rgba(185,255,220,${(1 - bp).toFixed(2)})`);
-    }
+    // The workbench occludes the actors. Draw it in foreground.
   },
 
   storm_tower(kit) {
@@ -517,6 +584,12 @@ exports.sets = {
       if (kit.shot.rain && kit.rain) kit.rain(0, 0, W, 385);
     }
 
+    for(let i=0;i<6;i++){
+      const x=10+i*175,y=282+(i%3)*16;
+      box(x-65,y,130,375-y,"#242239");
+      path(`M${x-85} ${y}q48 -8 85 -56q33 45 85 56Z`,"#191937");
+      for(let k=-2;k<=2;k++)box(x+k*23-6,y+12,12,24,lit?"#e8a76599":"#79799860");
+    }
     // 2. Wooden Tower Balustrade & Carved Corner Posts
     box(0, 294, W, 12, "#4a3028", INK, 2.4);
     box(0, 372, W, 10, "#3a241e", INK, 2);
@@ -525,11 +598,13 @@ exports.sets = {
     }
     for (const px of [44, 884]) {
       box(px, 120, 32, 266, "#4d3129", INK, 2.6);
+      panel(kit,px,122,32,257,16);
       thaiRoof(kit, px + 16, 86, 34, 36, "#34202b", "#e6b856");
     }
 
     // 3. Wet Tower Wooden Deck Floor
     box(0, 382, W, 158, sky(382, 540, lit ? "#4e3429" : "#2f2429", lit ? "#291a16" : "#18131a"));
+    boards(kit);
     if (lit) {
       floorGlow(480, 435, 290, 56, "rgba(255,212,118,0.34)");
     }
@@ -538,13 +613,19 @@ exports.sets = {
     const lx = 480, ly = 342;
     path(`M${lx - 42} ${ly + 42} L${lx - 26} ${ly - 22} L${lx + 26} ${ly - 22} L${lx + 42} ${ly + 42} Z`, "#4f3a34", INK, 2.6);
     box(lx - 32, ly - 32, 64, 12, "#c89b44", INK, 2);
+    path("M450 327H510M445 367H515M441 376H519",null,"#c59857",3);
+    path("M480 331L494 347L480 363L466 347Z","#bc7b47",INK,2);
+    oval(480,347,5,7,"#ffdd86");
     // Glass lantern housing
     const flameA = lit ? 1.0 : (charge ? 0.35 : 0.14 + 0.16 * Math.abs(Math.sin(t * 14)));
     box(lx - 22, ly - 88, 44, 56, lit ? "#fff2b5" : `rgba(255,180,90,${(0.28 + 0.3 * flameA).toFixed(2)})`, INK, 2.4);
+    for(const x of [461,495])box(x,255,4,55,"#bc7c42",INK,1);
+    path("M467 277L478 260M467 285L482 262",null,"#fff8c790",2);
     thaiRoof(kit, lx, ly - 118, 38, 32, "#35212c", "#f3c766");
     if (lit) {
       glow(lx, ly - 60, 260, "rgba(255,216,112,0.58)");
       glow(lx, ly - 60, 110, "rgba(255,250,210,0.85)");
+      path("M480 303Q461 294 483 264Q479 279 490 287Q497 297 480 303","#efa343",INK,1.4);
     } else {
       glow(lx, ly - 60, 68, `rgba(255,155,75,${(0.32 * flameA).toFixed(2)})`);
       oval(lx, ly - 54, 6 * flameA + 2, 10 * flameA + 3, "#ffbb55");
@@ -555,25 +636,67 @@ exports.sets = {
 exports.foreground = (kit) => {
   const { c, W, H, t, shot, box, oval, glow, path, at, end, contactShadow, cueProgressOf } = kit;
   const p = shot.prop;
+  if(shot.actors[0]?.linked){
+    const [g]=shot.actors;
+    const x=g.at[0]+(g.to[0]-g.at[0])*kit.u;
+    const y=364+Math.sin(t*9)*4;
+    path(`M${x+36} 338q16 29 49 ${y-338}Q${x+104} 366 ${x+132} 335`,null,INK,5);
+    at(x+85,y,1,-.2);
+    oval(-4,0,9,7,"#f3bb90",INK,2);
+    path("M0 -5Q9 -10 12 0Q10 7 1 7L-4 2Q-6 -2 0 -1Z","#eda478",INK,1.6);
+    end();
+  }
+  if(shot.set==="potion_lab"){
+    const {floorGlow}=kit;
+    // 2. Grounded wooden alchemy table + Bubbling Clay Pot (หม้อดินเผา)
+    const cx = 484, cy = 367;
+    floorGlow(cx, 440, 210, 44, "rgba(185,120,255,0.22)");
+    contactShadow(cx, 450, 150, 16, 0.5);
+    // Table legs & tabletop
+    box(cx - 108, cy + 44, 18, 130, "#3b241c", INK, 2.2);
+    box(cx + 90, cy + 44, 18, 130, "#3b241c", INK, 2.2);
+    box(cx - 128, cy + 32, 256, 18, "#633f2e", INK, 2.5);
+    // Glowing charcoal brazier under pot
+    glow(cx, cy + 28, 70, "rgba(255,130,52,0.45)");
+    oval(cx, cy + 28, 36, 10, "#ff8738", INK, 1.6);
+    // Clay pot
+    oval(cx, cy + 8, 52, 34, "#964a30", INK, 2.6);
+    oval(cx, cy - 16, 46, 12, "#54d6a8", INK, 2.2);
+    glow(cx, cy - 22, 110, shot.prop === "potion_boom" ? "rgba(218,125,255,0.58)" : "rgba(105,235,180,0.38)");
+    // Floating lemongrass stalks & kaffir lime leaves
+    path(`M${cx - 22} ${cy - 18} L${cx - 46} ${cy - 48}`, null, "#8fd66e", 5);
+    oval(cx + 18, cy - 26 + Math.sin(t * 4) * 3, 12, 6, "#54b858", INK, 1.4);
+    path("M438 372Q482 400 530 372M447 389Q482 407 521 389",null,"#ffcc8680",2);
+    for(const x of [428,540])oval(x,366,9,7,null,"#c68955",4);
+    // Rising potion bubbles
+    for (let i = 0; i < 6; i++) {
+      const bp = (t * 1.1 + i * 0.17) % 1;
+      oval(cx - 24 + i * 10, cy - 22 - bp * 68, 4 + (i % 3) * 2, 4 + (i % 3) * 2, `rgba(185,255,220,${(1 - bp).toFixed(2)})`);
+    }
+  }
+  if(shot.set==="sky_boat"){
+    at(0,Math.sin(t*2.6)*5);
+    path("M147 375Q405 386 675 374L636 416Q410 442 182 414Z",kit.sky(375,423,"#96563a","#492437"),INK,2.4);
+    path("M155 380Q405 395 668 379M171 396Q400 423 649 397",null,"#f7b968",2);
+    for(let i=0;i<16;i++)oval(192+i*28,391+11*Math.sin(i*.21),2.1,2.1,"#ffcd86",INK,1);
+    end();
+  }
 
   // Room props: glowing teak wand box & golden banana-leaf letter
   if (p === "wand_box") {
-    const bx = 668, by = 364;
+    const bx = 668, by = 313;
+    box(bx-16,by+54,124,10,"#835744",INK,2);
+    for(const x of [bx-9,bx+86])box(x,by+64,12,66,"#502d29",INK,2);
     glow(bx + 46, by + 6, 95, "rgba(255,212,115,0.48)");
     box(bx, by, 92, 54, "#593728", INK, 2.4);
     box(bx - 4, by - 12, 100, 16, "#6e4431", INK, 2.4);
+    for(let x of [bx+8,bx+76]){
+      box(x,by-10,7,62,"#b78a51",INK,1.3);
+      for(let y of [-5,45])oval(x+3,by+y,2,2,"#ffe397");
+    }
     // Golden light leaking out of chest seam
     box(bx + 4, by + 2, 84, 4, "#fff2b2");
     box(bx + 38, by - 4, 16, 18, "#e6b852", INK, 1.8);
-  }
-  if (p === "leaf_letter") {
-    const lx = 505, ly = 335;
-    glow(lx, ly, 60, "rgba(255,216,112,0.42)");
-    at(lx, ly, 1, -0.14 + Math.sin(t * 2.5) * 0.04);
-    box(-26, -16, 52, 32, "#4d8c4a", INK, 2.2);
-    path("M-26 -16 L0 4 L26 -16", null, INK, 1.8);
-    oval(0, 3, 7, 7, "#f5c547", INK, 1.5);
-    end();
   }
   if (p === "seal_closeup") {
     // Dramatic ECU of the folded banana-leaf envelope & glowing chofa gold wax seal!
@@ -604,6 +727,9 @@ exports.foreground = (kit) => {
       glow(bx, by, 42, "rgba(255,204,116,0.34)");
       path(`M${bx - 28} ${by} C${bx - 24} ${by + 20} ${bx + 24} ${by + 20} ${bx + 28} ${by} Z`, "#f2ece1", INK, 2);
       oval(bx, by, 27, 7, "#8c4a26", INK, 1.6);
+      for(let n=-2;n<=2;n++)path(`M${bx+n*7-4} ${by}q5 -7 9 0`,null,"#ffd690",1.8);
+      oval(bx+11,by-3,5,2.4,"#89ad4d");
+      path(`M${bx-23} ${by+5}q23 9 46 0`,null,"#426789",2);
       // Rising noodle steam
       const sp = (t * 0.7 + i * 0.3) % 1;
       oval(bx + Math.sin(t * 3 + i) * 4, by - 12 - sp * 28, 4, 6, `rgba(255,248,232,${(Math.sin(sp * Math.PI) * 0.5).toFixed(2)})`);
@@ -611,8 +737,8 @@ exports.foreground = (kit) => {
     // Glowing orange Thai Iced Tea (ชาเย็น)
     for (const gx of [422, 538]) {
       glow(gx, ty - 16, 44, "rgba(255,152,66,0.45)");
-      box(gx - 12, ty - 34, 24, 38, "#f08535", INK, 2);
-      box(gx - 10, ty - 32, 20, 9, "#fff4e0");
+      box(gx - 12, ty - 30, 24, 38, "#f08535", INK, 2);
+      box(gx - 10, ty - 28, 20, 9, "#fff4e0");
       path(`M${gx + 4} ${ty - 32} L${gx + 10} ${ty - 48}`, null, "#ffe296", 3);
     }
   }
@@ -623,41 +749,6 @@ exports.foreground = (kit) => {
       const cy = 200 + (i % 3) * 58 + Math.cos(t * 1.8 + i) * 14;
       const r = 42 + (i % 3) * 18;
       oval(cx, cy, r, r * 0.78, i % 2 ? "rgba(182,118,225,0.46)" : "rgba(218,162,250,0.38)");
-    }
-  }
-  if (p === "broom_race") {
-    // Foreground coconut broomsticks beneath aerial actors
-    for (const a of shot.actors || []) {
-      const bx = a.at[0], by = a.at[1] - 18;
-      path(`M${bx - 95} ${by + 10} L${bx + 95} ${by - 10}`, null, "#6b4428", 7);
-      path(`M${bx - 95} ${by + 10} L${bx + 95} ${by - 10}`, null, INK, 1.8);
-      const tailX = a.flip ? bx + 95 : bx - 95;
-      const dir = a.flip ? 1 : -1;
-      path(`M${tailX} ${by} L${tailX + dir * 42} ${by - 14} L${tailX + dir * 36} ${by + 2} L${tailX + dir * 44} ${by + 16} L${tailX} ${by + 6} Z`, "#d6a952", INK, 2);
-    }
-  }
-  if (p === "wand_fail") {
-    // Teak wand in Boy's hand emitting weak fizzling sparks
-    const wx = 455, wy = 345;
-    path(`M${wx - 34} ${wy + 18} L${wx + 22} ${wy - 18}`, null, "#6b4226", 5.5);
-    path(`M${wx - 34} ${wy + 18} L${wx + 22} ${wy - 18}`, null, INK, 1.6);
-    const sp = (t * 2.2) % 1;
-    if (sp < 0.45) {
-      glow(wx + 24, wy - 20, 26 * (1 - sp), "rgba(255,196,95,0.55)");
-      oval(wx + 24 + sp * 18, wy - 20 + sp * 22, 3, 3, "#ffe48f");
-    }
-  }
-  if (p === "wand_charge") {
-    // Blazing golden magic charge gathering around Boy's raised teak wand!
-    const boost = cueProgressOf ? Math.max(0.35, cueProgressOf("d36", 0, 50)) : 0.7;
-    const wx = 438, wy = 320;
-    path(`M${wx - 38} ${wy + 26} L${wx + 24} ${wy - 22}`, null, "#7c4c2a", 6);
-    path(`M${wx - 38} ${wy + 26} L${wx + 24} ${wy - 22}`, null, INK, 1.6);
-    glow(wx + 24, wy - 22, 75 + 75 * boost, `rgba(255,220,112,${(0.55 + 0.35 * boost).toFixed(2)})`);
-    for (let i = 0; i < 8; i++) {
-      const a = t * 4.5 + i * 0.785;
-      const rad = (1 - ((t * 1.4 + i * 0.12) % 1)) * (68 + 30 * boost);
-      oval(wx + 24 + Math.cos(a) * rad, wy - 22 + Math.sin(a) * rad, 3.5, 3.5, "#fff7d2");
     }
   }
   if (p === "tomyum_table") {
@@ -681,4 +772,61 @@ exports.foreground = (kit) => {
       c.beginPath(); c.moveTo(sx, sy + 12); c.quadraticCurveTo(sx + 6, sy + 2, sx - 5, sy - 10); c.stroke();
     }
   }
+};
+
+function panel({box,path,sky},x,y,w,h,step){
+  box(x,y,w,h,sky(y,y+h,"#120e23a8","#d882541c","#1b0c1c68"));
+  for(let i=step;i<w;i+=step){
+    box(x+i-2,y,2,h,"#180d216e");
+    box(x+i,y,1,h,"#ffc98b60");
+    const start=y+(i*37)%(h*.6);
+    path(`M${x+i-5} ${start}q-4 ${h*.1} 0 ${h*.27}`,null,"#ffcc8b25",1);
+  }
+  for(const v of [y+5,y+h-11]){
+    box(x,v,w,7,"#5c3938",INK,1);
+    box(x,v,w,1.4,"#f0bd865c");
+  }
+}
+function boards({path,box}){
+  for(const y of [392,412,442,486]) {
+    box(0,y,960,2,"#14091e80");box(0,y+2,960,1,"#ffd49838");
+  }
+  for(let x=-60;x<1080;x+=82)
+    path(`M${x} 385l${(x-480)*.52} 155`,null,"#1d10245e",1.6);
+}
+
+exports.grip=({shot,path,oval,glow,sky,t,at,end},actor)=>{
+  const cat=actor.kind==="som";
+  if(actor.item==="leaf"){
+    at(0,cat?19:-12,1,cat?.07:-.12);
+    path("M-30 -19H30V19H-30Z",sky(-19,19,"#87ab53","#305340"),INK,2);
+    for(let x=-25;x<30;x+=7)path(`M${x} 17l4 -16`,null,"#cce89155",1);
+    path("M-30 -19L0 3L30 -19","#528759",INK,1.4);
+    oval(0,3,7,7,"#fbc959",INK,1.5);oval(0,3,4,4,null,"#a86226",1);
+    end();
+    if(cat){path("M-7 -3Q0 4 7 -3",null,INK,2);return;}
+  } else if(actor.item==="wand"){
+    const bright=shot.prop==="wand_charge";
+    at(0,0,1,bright?-.92:-.48);
+    path("M-12 -3L59 -1L59 1L-12 4Z","#b17142",INK,1.5);
+    path("M11 -3V3M15 -3V3",null,"#ffd483",2);
+    const r=(t*1.8)%1;
+    glow(59,0,bright?68+10*Math.sin(t*5):13,"#ffce6dbb");
+    for(let i=0;i<(bright?9:1);i++){
+      const v=(r+i/9)%1;
+      oval(59+v*32*Math.cos(i*2.4),v*35*Math.sin(i*2.4),2-v,2-v,"#fff0b1");
+    }
+    end();
+  } else return;
+  path("M-8 1Q-9 -10 -3 -8L3 -5Q10 -8 8 0Q6 9 -4 6Z","#efac79",INK,1.6);
+  path("M-5 -4Q0 -6 2 -1L-2 1",null,"#995040",1.2);
+};
+exports.underActor=({shot,path,at,end},actor)=>{
+  if(shot.prop!=="broom_race")return;
+  at(0,-31,1,-.11);
+  path("M-102 -4H102V4H-102Z","#a76a38",INK,2);
+  path("M-88 -5L-147 -20L-139 -3L-147 15L-88 5Z","#d89844",INK,2);
+  for(let i=-2;i<=2;i++)path(`M-90 ${i*2}L-139 ${i*7}`,null,"#754126",1.5);
+  path("M-95 -6V6M-90 -6V6",null,"#ffe28c",3);
+  end();
 };

@@ -2,6 +2,8 @@
 
 # 2D Limited Animation
 
+**มาตรฐานภาพและเสียง V7** เปิด [วิธีเทียบปั้นและบ้านยาย](references/craft.md) ก่อนวาดทุกเรื่อง ตรวจภาพคู่ ใบหน้า มือ และสถานที่ใหม่ทุกแห่งเทียบ Vent ที่ขนาดเดียวกัน บันทึก `contact` และ `materials` ทุกช็อตใน review.json หลัง `py studio.py preview` ใช้ `py studio.py draft` ตรวจการเคลื่อนไหวกับเสียงที่ `proof/review-cut.mp4` ส่งเฉพาะงานที่ผ่านตรวจใน `delivery/` ดู [ตัวอย่างและโค้ด](references/siam-magic/README.md)
+
 **จากเรื่องสั้นหนึ่งประโยค สู่การ์ตูนเล่าเรื่องด้วยโค้ด**
 
 สร้างโดย **ช่อง Title Sutthiphat** และ **Page NISIO**
@@ -98,7 +100,7 @@ py studio.py render
 
 - วาดด้วย Canvas บน CPU และเลือก GPU สำหรับเข้ารหัสเมื่อมีตัวเข้ารหัสที่ใช้งานได้ ส่งออก 60 fps ในรอบเดียว
 - หากพบเฟรมต้องสงสัย ให้ตรวจ `pending.mp4` กับ `flags.json` ก่อนใช้ `py studio.py publish` เมื่อยืนยันแล้ว
-- ผลลัพธ์ประกอบด้วย `final.mp4`, `Thai.srt` และ `delivery.json` เก็บไฟล์บทและโค้ดไว้แก้ไขต่อได้
+- ผลลัพธ์ประกอบด้วย `delivery/final.mp4`, `delivery/Thai.srt` และ `delivery/delivery.json` เก็บไฟล์บทและโค้ดไว้แก้ไขต่อได้
 - สำหรับเสียงไทย ใช้ MakHamTTS ร่วมกับ FastThaiG2P หรือกำหนดเสียงอ่านด้วย `phones` ดู [วิธีเตรียมเสียง](references/project.md#voices)
 
 ## แผนที่ไฟล์

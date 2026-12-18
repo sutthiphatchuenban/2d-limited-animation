@@ -1,4 +1,6 @@
-# 2D Limited Animation · 6
+# 2D Limited Animation · 7
+
+**มาตรฐานภาพและเสียง V7** เปิด [วิธีเทียบปั้นและบ้านยาย](guide/craft.md) ก่อนวาดทุกเรื่อง ตรวจภาพคู่ ใบหน้า มือ และสถานที่ใหม่ทุกแห่งเทียบ Vent ที่ขนาดเดียวกัน บันทึก `contact` และ `materials` ทุกช็อตใน review.json หลัง `py studio.py preview` ใช้ `py studio.py draft` ตรวจการเคลื่อนไหวกับเสียงที่ `proof/review-cut.mp4` ส่งเฉพาะงานที่ผ่านตรวจใน `delivery/` ดู [ตัวอย่างและโค้ด](guide/siam-magic/README.md)
 
 **เล่าเรื่องสนุก · 1 เสียงตัดได้หลายฉาก · วางเสียงก่อนตัดภาพ** อ่าน [การเขียนบท](guide/storytelling.md), [การตัดต่อ](guide/editing.md) และ [บทสนทนาและ X-Sheet](guide/dialogue.md) ใช้ `story.dialogue` + `[marker]` + `pitch`/`voicePreset` ล็อกเสียงและตรวจ G2P ก่อนตัดภาพ จากนั้นแตกประโยคยาวเป็นหลายช็อต (WS → Insert/Cutaway → Reaction) ด้วย `@marker`/`%` anchor และเปิดดู `animatic.mp4` จริงก่อนวาด
 
@@ -13,4 +15,4 @@
 5. อ่าน `proof/report.json` เปิดทุก sheet และ event, ดู `dialogue` ที่แสดงใต้ภาพและใน `review.json`, ตรวจ `speechPeakFrames` ของคนพูด จุดสัมผัส รอยตัด เงา การถือของ และซับตาม `guide/inspection.md`
 6. กรอก `samples[].observation` เฉพาะคีย์เฟรมสำคัญตามภาพจริง แล้วกรอก `visual`, `anatomy`, `motion`, `continuity`, `typography`, `sound`, `comparison` และ `resolution` เมื่อมีคำเตือน ตั้ง `checked` เมื่อผ่านจริงเท่านั้น หากแก้ต้นฉบับให้ทำพรีวิวซ้ำและตรวจใหม่
 7. รัน `python studio.py preflight` แล้ว `python studio.py render` ครั้งเดียว กรณีมีเฟรมถูกเตือนให้ตรวจ `pending.mp4` กรอก `flags.json` หากตั้งใจและยืนยันแล้วจึงรัน `python studio.py publish` หากเป็นบั๊กให้เก็บร่างแยกชื่อและแก้ต้นทาง ห้ามบีบอัดจากไฟล์สำเร็จซ้ำ
-8. ตรวจ `delivery.json` และ**เปิดดู/ฟัง `final.mp4` จริง**ก่อนส่ง รายงานขนาดจริง ความยาว ความละเอียด การใช้ GPU และสิ่งที่ตรวจไม่ได้ แนบไฟล์แก้ไขได้รวม `runtime.py`, `guide` และ `proof` ห้ามรวมโมเดล `cache` ข้อมูลส่วนตัว และ `node_modules`
+8. ตรวจ `delivery/delivery.json` และ**เปิดดู/ฟัง `delivery/final.mp4` จริง**ก่อนส่ง รายงานขนาดจริง ความยาว ความละเอียด การใช้ GPU และสิ่งที่ตรวจไม่ได้ แนบไฟล์แก้ไขได้รวม `runtime.py`, `guide` และ `proof` ห้ามรวมโมเดล `cache` ข้อมูลส่วนตัว และ `node_modules`

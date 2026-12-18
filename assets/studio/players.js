@@ -5,7 +5,7 @@ exports.cast=cast
 exports.draw=(kit,a,speaking)=>{
  const {c,glow,at,end,path:p,oval:o,sky,box,t,local,u,level}=kit
  const id=cast[a.kind],{rig,coat,trim,skin,hair}=id
- const mood=a.mood||'calm', surprise=mood==='shock', sad=mood==='sad', angry=mood==='angry', happy=mood==='joy'
+ const mood=a.mood||'calm', surprise=mood==='shock', sad=mood==='sad', angry=mood==='angry', happy=mood==='joy'||mood==='happy'
  const phase=a.kind.charCodeAt(1)*.49, blink=(t+phase)%3.7<.115||a.sleep
  const gaze=a.look??1, breath=sin(t*2.8+phase), step=a.walk?sin(local*9):0
  const hand=a.gesture||'rest', reach=Math.min(1,u*4), bob=breath*1.4-4*Math.abs(step)
@@ -29,7 +29,7 @@ exports.draw=(kit,a,speaking)=>{
   else p('M-8 0q8 '+(sad||angry?-6:6)+' 16 0',null,ink,2)
   end()
  }
- if(rig!=="bot")o(0,0,rig==='cat'?79:60,8,'#1d163b40')
+ if(!a.airborne && rig!=="bot")o(0,0,rig==='cat'?79:60,8,'#1d163b40')
  if(rig==='cat'){
   at(0,bob*.45)
   p('M-21 -29Q-94 -22 -75 -90T'+(-92+12*breath)+' -140',null,ink,18)
@@ -40,7 +40,7 @@ exports.draw=(kit,a,speaking)=>{
   p('M-48 -5L-49 -62L-15 -35Q0 -39 18 -34L49 -62L48 -5Q64 42 0 44Q-67 44 -48 -5Z',coat,ink,3)
   for(let d of [-1,1]){at(0,0);c.scale(d,1);p('M29 -31L44 -49L42 -18Z','#bf6053',null);o(12,20,20,14,trim);for(let j=0;j<3;j++)p('M31 '+(13+j*4)+'l33 '+(j*7-6),null,ink,1.2);end()}
   for(let j=-1;j<=1;j++)p('M'+(j*12-4)+' -34l4 16 5 -16','#9a4730',null)
-  face(22,1);p('M-6 14H6L0 20Z',ink,null);end();end();return
+  face(22,1);if(a.item && kit.grip){at(12,25,.91);kit.grip(kit,a);end()}p('M-6 14H6L0 20Z',ink,null);end();end();return
  }
  if(rig==='bot'){
   at(0,-96+8*breath)
@@ -73,6 +73,14 @@ exports.draw=(kit,a,speaking)=>{
  }else box(-42,-54,84,30,'#292539')
  p('M-'+wide+' -45 Q-'+wide+' '+(-ht+29)+' 0 '+(-ht+29)+' Q'+wide+' '+(-ht+29)+' '+wide+' -45 Q0 -36 -'+wide+' -45Z',sky(shoulder-23,-38,coat,coat,'#462638'),ink,3)
  p('M-'+(wide-4)+' -56q0 -27 7 -42',null,'#ffd99caa',2)
+ p('M-39 -51Q-3 -44 39 -51',null,'#fbd79685',1.4)
+ if(child){
+  for(let d of [-1,1]){
+   at(23*d,-77,.72);c.scale(d,1)
+   p('M-10 9Q-11 1 0 -10Q11 1 10 9L0 5Z',trim,ink,1.6)
+   o(0,3,3,4,coat);end()
+  }
+ }
  if(elder)for(let y of [-94,-80,-66])for(let x=-30;x<=30;x+=15)o(x,y,2.3,3.6,'#e6cc9666')
  if(curl){p('M-32 -132L32 -44',null,'#45273c',8);o(26,-59,21,15,'#75423c',ink,2)}
  else {p('M-23 '+(shoulder-10)+'l22 23 24 -23',trim,ink,2);for(let i=0;i<2;i++)o(0,shoulder+21+i*12,2,2,trim)}
@@ -100,20 +108,24 @@ exports.draw=(kit,a,speaking)=>{
  }
  for(let d of [-1,1])o(d*55,6,14,18,skin,ink,2)
  p('M-52 4Q-53 -56 6 -56Q57 -56 60 7Q69 55 9 55Q-47 57 -52 22',sky(-46,51,'#944f47',skin),ink,2.5)
+ for(let d of [-1,1]){
+  at(55*d,6);c.scale(d,1);p('M1 0Q11 -6 9 7Q6 4 3 10',null,'#984d46',1.5);end()
+ }
  p('M-49 9Q-61 1 -58 15Q-53 10 -51 21',null,'#a05248',1.4)
  p('M49 -23Q59 -7 58 12',null,'#ffe5b4',1.6)
  p('M-51 7Q-38 -13 -32 -11Q12 -6 24 -28L52 -5L31 -45L-53 -29Z','#50243e30',null)
  if(curl){
-  for(let j=0;j<=12;j++){let r=j*.23+.2;o(55*cos(r),-47*sin(r)-13,15+2*sin(j),17,hair);o(56*cos(r),-48*sin(r)-19,9,6,'#e0b48720')}
+  for(let j=0;j<=12;j++){let r=j*.23+.2;o(55*cos(r),-47*sin(r)-13,15+2*sin(j),17,sky(-70,3,"#684348",hair));o(56*cos(r),-48*sin(r)-19,9,6,'#e0b48720')}
  }else if(elder){
   p('M-58 4Q-74 -62 -3 -65Q68 -62 57 3L44 -8Q32 -51 0 -43Q-34 -49 -43 -9Z',sky(-66,70,'#f8dfbd',hair),ink,2)
   for(let d of [-1,1]){o(23*d,6,20,17,'#fdf2d820',ink,2);p('M'+(d*28)+' 26l'+d*9+' 7',null,'#8a4e46',1.3)}
   box(-4,4,8,2,ink);p('M0 18Q-19 13 -29 30L-4 24L0 22L4 24L29 30Q19 13 0 18',hair,ink,1.3)
  }else{
   p(child?'M-60 2Q-70 -68 0 -68Q69 -68 59 1L43 -20L20 -15L15 -33L7 -16L-32 -18L-42 -28Z':'M-61 11Q-76 -73 4 -70Q70 -74 59 8Q42 -4 27 -42Q6 -14 -37 -15Z',sky(-68,12,'#845647',hair),ink,2)
-  for(let j=0;j<8;j++)p('M'+(27-2*j)+' '+(-54-j)+'Q-11 '+(-19-4*j)+' -49 '+(-12-4*j)+'Q-6 '+(-23-4*j)+' '+(27-2*j)+' '+(-54-j),'#ffcf9b39',null)
+  for(let j=0;j<4;j++)p('M'+(27-2*j)+' '+(-54-j)+'Q-11 '+(-19-4*j)+' -49 '+(-12-4*j)+'Q-6 '+(-23-4*j)+' '+(27-2*j)+' '+(-54-j),'#ffcf9b39',null)
   if(!child){rod(-49,-19,-31,-27,4,trim);o(-58,18,5,6,trim,ink)}
  }
+ p("M-54 -29Q-40 -65 3 -66",null,"#ffe7ba78",2)
  at(elder?0:12,0);face(elder?23:20,elder?6:5);end()
  if(child)for(let d of [-1,1])for(let j=0;j<3;j++)o(12+d*(18+j*5),18+j%2*3,1.4,1.4,'#974c3c')
  end();end()

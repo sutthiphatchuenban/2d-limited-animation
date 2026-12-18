@@ -1,8 +1,8 @@
 const { Worker, isMainThread, workerData, parentPort } = require("worker_threads");
 const os = require("os");
 const mode = process.argv[2];
-const res = ['preview','sets'].includes(mode) ? .5 : 2;
-if (mode==='stream' || !isMainThread) console.log=console.error;
+const res = ['preview','sets','draft'].includes(mode) ? .5 : 2;
+if (mode==='stream' || mode==='draft' || !isMainThread) console.log=console.error;
 const { createCanvas, Path2D } = require("@napi-rs/canvas"),
   fs = require("fs");
 const fonts = require("@napi-rs/canvas").GlobalFonts;
@@ -197,9 +197,10 @@ function oval(x, y, a, b, f, s, w) {
   c.ellipse(x, y, a, b, 0, 0, 7);
   draw(f, s, w);
 }
-function box(x, y, a, b, f) {
+function box(x, y, a, b, f, stroke, width=2) {
   c.fillStyle = f;
   c.fillRect(x, y, a, b);
+  if(stroke){ c.strokeStyle=stroke; c.lineWidth=width; c.strokeRect(x,y,a,b); }
 }
 const pathCache = new Map();
 function path(d, f, s, w) {
@@ -472,10 +473,10 @@ function rain(x, y, w, h) {
   }
   end();
 }
-function boy(x, y, z, walk, shock, back = false) {
+function boy(x, y, z, walk, shock, back, kit) {
   let a = walk ? sin(t * 10) : 0;
   at(x, y, z);
-  oval(0, 2, 83, 9, "#100f20aa");
+  if(!actor.airborne)oval(0, 2, 83, 9, "#100f20aa");
   for (let i of [-1, 1]) {
     at(20 * i, -34, 1, a * i * 0.56);
     box(-7, 0, 14, 33, "#262039");
@@ -493,8 +494,13 @@ function boy(x, y, z, walk, shock, back = false) {
   path("M-47 -53Q-45 -98 -36 -111", null, "#ffda91", 3);
   path("M-31 -124L39 -43", null, "#42283a", 9);
   oval(29, -62, 23, 17, "#704039", ink);
-  path("M-35 -104 Q-63 -85 -46 -55 M37 -106 Q55 -72 81 -77", null, ink, 5);
-  oval(81, -77, 6, 6, "#d69166", ink);
+  if(!actor.linked)path("M-35 -104 Q-63 -85 -46 -55",null,ink,5);
+  path("M37 -106 Q55 -72 81 -77", null, ink, 5);
+  if(!actor.linked)oval(-46,-55,5,5,"#e4a078",ink);
+  at(81,-77);
+  oval(0,0,7,6,"#d69166",ink);
+  if(actor.item && custom.grip)custom.grip(kit,actor);
+  end();
   const mood = actor.mood || (shock ? "shock" : "calm");
   const isShock = mood === "shock";
   const headTilt = isShock ? -0.09 : mood === "curious" ? 0.08 : mood === "sad" ? -0.05 : 0.035 * sin(t * 3);
@@ -519,7 +525,7 @@ function boy(x, y, z, walk, shock, back = false) {
       "M-49 14 Q-25 9 -7 -26L-11 -7Q21 -12 39 -37L38 -48L-52 -21Z",
       "#54273835",
     );
-    locks(-4, 7, 0.87, false, true);
+
     glow(-3, 26, 20, "#ec644767");
     glow(53, 23, 18, "#ed72515a");
     path("M57 -26 Q72 -10 73 18", null, "#ffe0ab", 1.5);
@@ -642,7 +648,9 @@ function granny(x, y, z, sleep = false) {
       for (let j = 0; j < 3; j++) {
         oval(i * 16 - 32, j * 16 + 73, 3, 4, "#ffc99480");
       }
-    path("M-34 62Q-69 97 -30 108M32 61Q64 96 16 108", null, ink, 5);
+    path("M-42 109Q-41 78 -31 67",null,"#ffddaa99",2);
+    path("M-34 62Q-69 97 -30 108",null,ink,5);
+    if(!actor.linked)path("M32 61Q64 96 16 108",null,ink,5);
   }
   oval(-39, -48, 29, 27, sky(-76, -23, "#aa8d86", "#4f3946", "#271d30"), ink);
   for (let j = 0; j < 6; j++)
@@ -658,7 +666,11 @@ function granny(x, y, z, sleep = false) {
     "M-59 11Q-61 -71 7 -60Q63 -57 58 2Q20 -5 8 -36Q-10 -4 -59 11",
     sky(-60, 0, "#b89e91", "#583f50"),
   );
-  locks(0, -2, 1, true);
+  for(let i=0;i<4;i++)
+    path(`M-53 ${-5-i*5}Q-16 ${-11-i*3} 7 -47`,null,"#ffe5cc45",1.25);
+  path("M-51 14Q-20 6 8 -31Q20 -9 53 5",null,"#6e344428",5);
+  path("M14 -68Q51 -63 61 -27",null,"#ffdda488",2.2);
+  for(const side of [-1,1])glow(side*28,26,19,"#ed725159");
   const gMood = actor.mood || "calm";
   for (let idxE = 0; idxE < 2; idxE++) {
     const x = idxE === 0 ? -19 : 18;
@@ -670,9 +682,10 @@ function granny(x, y, z, sleep = false) {
     else if (gMood === "angry") path(idxE === 0 ? "M-27 -7q7 3 14 6" : "M10 -1q7 -3 14 -6", null, ink, 2);
     else if (gMood === "curious") path(idxE === 0 ? "M-27 -5q7 -3 14 -2" : "M10 -9q7 -6 14 -2", null, ink, 1.8);
     else path("M" + (x - 8) + " -5q6 -5 14 -2", null, ink, 1.7);
-    oval(x, 30, 10, 4, "#cf665341");
+    if(!sleep && (gMood!=="happy" || talking))oval(x+1,9,1,1,"#fff7eb");
+    path(`M${x-12} 3q4 -5 10 -5`,null,"#fff4d88c",1.2);
   }
-  box(-6, 9, 7, 1.7, "#5f3837");
+  box(-3, 9, 6, 1.7, "#5f3837");
   if (talking) oval(-2, 36, 6, 2 + 5 * voiceLevel, "#752c3a");
   else if (gMood === "sad") path("M-8 38Q-2 33 5 38", null, ink, 2);
   else if (gMood === "angry") path("M-8 37L6 36", null, ink, 2);
@@ -984,7 +997,7 @@ function renderScene(index, n, targetCanvas) {
     }
     return clamp((idx - (base + offset)) / Math.max(1, span));
   };
-  const kit = {W,H,rain,speaker:cue?.speaker,level:smoothEnv[idx]||0,
+  const kit = {W,H,rain,grip:custom.grip,speaker:cue?.speaker,level:smoothEnv[idx]||0,
     frame:idx,localFrame:n,cue:cue||null,cueId:cue?.id||null,cueProgress,cues:cuesById,cueProgressOf,
     markers:cue?.markers||{},parallax,floorGlow,contactShadow,
     c,
@@ -1013,12 +1026,13 @@ function renderScene(index, n, targetCanvas) {
     let move = actor.walk ? u : p;
     at(a + (ax - a) * move, b + (ay - b) * move, size + (az - size) * move);
     if (actor.flip) c.scale(-1, 1);
+    if(custom.underActor) custom.underActor(kit,actor);
     voiceLevel = kit.level;
     speaking = cue ? cue.speaker !== 'narrator' && cue.speaker === (actor.speaker || actor.kind) : !!actor.speak;
     talking = speaking && (mouthOpen[idx] ?? voiceLevel > 0.14);
     switch (actor.kind) {
       case "boy":
-        boy(0, 0, 1, actor.walk, actor.shock, actor.back);
+        boy(0, 0, 1, actor.walk, actor.shock, actor.back, kit);
         break;
       case "granny":
         granny(0, 0, 1, actor.sleep);
@@ -1269,6 +1283,15 @@ if (!isMainThread) {
     if (!s || !Number.isInteger(n) || n < 0 || n >= s.frames) throw Error("Invalid still shot/frame");
   }
   async function main() {
+    if(mode==="draft"){
+      build(needsBuiltin(0,job.frames));
+      for(let f=0;f<job.frames;f+=5){
+        const i=findShot(f);
+        frame(i,f-job.shots[i].start);
+        await writeFrame(out.data());
+      }
+      return;
+    }
     if (mode === "stream") {
       const first = Number(process.argv[3] || 0), last = Number(process.argv[4] || job.frames);
       const envW = process.env.WORKERS !== undefined ? Number(process.env.WORKERS) : 1;

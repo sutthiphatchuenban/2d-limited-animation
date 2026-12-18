@@ -36,8 +36,9 @@ def fix_thai_phones(text,ph):
             ph=re.sub(pat,rep,ph)
             notes.append(f'{word}->{rep}')
     return ph,notes
+routing_fx=False
 def add(at,a,pan=0,buf=None):
-    target=mix if buf is None else buf
+    target=(fx_bus if routing_fx else mix) if buf is None else buf
     i=round(at*sr)
     if i<0:
         a=a[-i:]
@@ -72,9 +73,9 @@ def thud(at,p=.45,amp=.3,base=171):
 def scrape(at,d=.6,p=0):
     t=time(d)
     add(at,(noise(d,19)*.06+.034*np.sin(1550*t+6*np.sin(t*31)))*np.sin(np.pi*t/d)**2,p)
-def bell(at,p=0,amp=.11,base=1046.5):
-    t=time(1.9)
-    y=sum(a*np.sin(6.283*base*r*t)*np.exp(-t*d) for a,r,d in [(1,1,2.2),(.52,2.01,3.4),(.28,2.76,4.8),(.14,4.07,6.5)])
+def bell(at,p=0,amp=.032,base=698.46):
+    t=time(1.05)
+    y=sum(a*np.sin(6.283*base*r*t)*np.exp(-t*d) for a,r,d in [(1,1,4.8),(.22,2.01,3.4),(.28,2.76,4.8),(.14,4.07,6.5)])
     y*=(1-np.exp(-180*t))
     add(at,y*amp,p)
 def door(at,p=0):
@@ -286,7 +287,7 @@ if not dialogue_only:
         count=max(1,int(d/beat))
         for j in range(count):
             f=notes[j%len(notes)]
-            note(t0+j*beat,f,.024 if j%len(notes)==0 else .014,min(beat*3.5,d-j*beat+.4),(-1)**j*.34,buf=music_buf)
+            note(t0+j*beat,f,.014 if j%len(notes)==0 else .008,min(beat*3.5,d-j*beat+.4),(-1)**j*.34,buf=music_buf)
 
     for f0,f1,(_,rain) in spans(job['shots'],lambda s:(s['set'],bool(s.get('rain'))) if s.get('ambience',True) else None):
         t0,d=f0/60,(f1-f0)/60
@@ -295,11 +296,13 @@ if not dialogue_only:
         for pan in [-.64,.64]:
             add(t0,fade_edges(noise(d,34)*amp,edge),pan)
 
+    fx_bus=np.zeros_like(mix)
     for i,s in enumerate(job['shots']):
         start=s['start']/60
         d=s['frames']/60
         if s['voice']!='none' or 'wav' in s:
             mix_line(s,s['start']+round(s.get('delay',.11)*60),s['start']+s['frames']-3,f'Shot {i}')
+        routing_fx=True
         for fx,at,*args in s['fx']:
             pos=start+at
             pan=args[0] if args else 0
@@ -320,7 +323,25 @@ if not dialogue_only:
             elif fx=='wind':wind_fx(pos,min(1.8,max(.4,d-at)),pan)
             elif fx=='heart':heart_fx(pos,pan)
             elif fx=='rustle':rustle_fx(pos,min(.45,max(.15,d-at)),pan)
+            elif fx=='simmer':
+                for k in range(7):
+                    q=time(.085)
+                    add(pos+k*.085,.029*np.sin(6.283*((245+53*(k%3))*q+1220*q*q))*np.sin(np.pi*q/.085)**3,pan)
+            elif fx=='ceramic':
+                for delay,f in [(0,481),(.085,625)]:
+                    note(pos+delay,f,.043,.31,pan)
+            elif fx=='rail':
+                q=time(.95)
+                add(pos,.022*noise(.95,42)*np.sin(np.pi*q/.95)**2,pan)
+                for k in range(4):thud(pos+k*.17,pan,.042,118)
             else:raise ValueError('Unknown effect '+fx)
+        routing_fx=False
+
+    # Attenuate the effects stem independently of voice and ambience.
+    env=np.convolve((levels>.08).astype(float),np.ones(13)/13,'same')[:frames]
+    fx_bus*=np.repeat(.62-.31*env,400)[:,None]
+    mix+=fx_bus
+    del fx_bus
 
     # Auto-ducking: lower music smoothly (~-7.5 dB) during speech
     if job.get('ducking',True) and np.any(levels>.08):

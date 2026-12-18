@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 VALID_CUTS=('normal','J','L','action','match','cutaway','insert','reaction','crosscut','smash','montage','jump','hold','offscreen','silent','continuous')
 VALID_SHOT_SIZES=('EWS','WS','MS','CU','ECU')
-VALID_SFX=('knock','slide','drop','step','sting','bell','door','creak','thunder','whoosh','pop','clock','wind','heart','rustle')
+VALID_SFX=('knock','slide','drop','step','sting','bell','door','creak','thunder','whoosh','pop','clock','wind','heart','rustle','rail','ceramic','simmer')
 VALID_PRESETS=('room','voiceover','memory','distant')
 VALID_MOODS=('calm','joy','happy','curious','shock','sad','angry')
 MARKER_RE=re.compile(r'\[([A-Za-z0-9_-]+)\]')
@@ -482,6 +482,11 @@ def lint_editing(j,cues=None):
     tips=[]
     shots=j.get('shots',[])
     lines=summarize_lines(cues) if cues else []
+    from collections import Counter
+    effects=Counter(f[0] for shot in shots for f in shot.get("fx",[]))
+    for name,count in effects.items():
+        if count>=3 and (name=="bell" or count>sum(effects.values())*.4):
+            tips.append(f"{name} repeated {count} times. Check each source, vary materials or leave silence.")
     # 1. Long single-shot coverage for a long dialogue/narration line (>4s covered by only 1 shot)
     for ln in lines:
         if ln['frames']<=240:continue
@@ -663,7 +668,7 @@ def proof(j,audio_ready=False):
             page.save(file,quality=94)
             files.append(file)
     save('proof/report.json',dict(hash=digest(j),speechPeakFrames=speech,preview=[pw,ph],sheets=files,images={f:filehash(f) for f in files+sorted({f"guide/vent/shot-{reference(s)}.jpg" for s in j["shots"]})},warnings=notes,shots=len(j['shots']),dialogueMap={str(i):shot_links[i] for i in range(len(j['shots']))}))
-    save('review.json',[dict(shot=i,start=s['start'],frames=s['frames'],cut=s.get('cut','normal'),beat=s['beat'],dialogue=shot_links[i],proof=proof_id(i,s),warnings=[n for n in notes if n.startswith(str(i)+' ') or n.startswith(str(i)+'/')],vent=reference(s),samples=evidence(i,s,cues),anatomy='',continuity='',sound='',typography='',comparison='',visual='',motion='',resolution='',checked=False) for i,s in enumerate(j['shots'])])
+    save('review.json',[dict(shot=i,start=s['start'],frames=s['frames'],cut=s.get('cut','normal'),beat=s['beat'],dialogue=shot_links[i],proof=proof_id(i,s),warnings=[n for n in notes if n.startswith(str(i)+' ') or n.startswith(str(i)+'/')],vent=reference(s),samples=evidence(i,s,cues),anatomy='',contact='',materials='',continuity='',sound='',typography='',comparison='',visual='',motion='',resolution='',checked=False) for i,s in enumerate(j['shots'])])
     print('Open every sheet and event strip listed in proof/report.json, then record observations in review.json',notes)
 def encoder(size):
     codecs=['hevc_nvenc','hevc_amf','hevc_qsv','hevc_videotoolbox','libx265']
@@ -699,7 +704,7 @@ def preflight(j):
             note=sample.get('observation')
             require(meaningful(note) and len(note.strip())>=8,label+'inspect '+e['file'])
         require(len({x['observation'].strip() for x in samples})>=3,label+'describe separate moments')
-        for field in ('visual','motion','comparison','anatomy','continuity','sound','typography'):
+        for field in ('visual','motion','comparison','anatomy','contact','materials','continuity','sound','typography'):
             value=row.get(field)
             require(meaningful(value) and len(value.strip())>=8,label+'describe '+field+' from actual proof')
         entry=''.join((row['visual']+row['motion']).casefold().split())
@@ -727,7 +732,7 @@ def audio_filter(j):
         peak=max(abs(int(pcm.min())),abs(int(pcm.max())))
     if peak==0:return 'anull'
     if j['frames']<180 or peak<128:return 'volume='+str(min(1.,27000/peak))
-    return 'loudnorm=I=-16:TP=-1.5:LRA=10'
+    return 'loudnorm=I=-18:TP=-2:LRA=10'
 def render(j):
     preflight(j)
     initial=digest(j)
@@ -761,9 +766,13 @@ def publish(j):
     require([r['frame'] for r in flags]==data['result']['inspectFrames'],'Changed flags')
     for r in flags:
         require(r.get('accepted') is True and meaningful(r.get('observation')) and len(r['observation'].strip())>=8,'Review flagged frame '+str(r['frame']))
-    os.replace('pending.mp4','final.mp4')
-    save('delivery.json',dict(data['result'],sha256=data['video']))
-    print(read('delivery.json'))
+    P('delivery').mkdir(exist_ok=True)
+    os.replace('pending.mp4','delivery/final.mp4')
+    subtitle=P('delivery/Thai.srt')
+    if j.get('dialogue'):shutil.copyfile('Thai.srt',subtitle)
+    elif subtitle.exists():subtitle.unlink()
+    save('delivery/delivery.json',dict(data['result'],sha256=data['video']))
+    print(read('delivery/delivery.json'))
 def verify(j,file):
     meta=json.loads(sp.check_output(['ffprobe','-v','error','-show_streams','-of','json',file]))
     v,a=meta['streams']
@@ -943,10 +952,20 @@ def cmd_animatic(cards_only=False):
     print(f"Animatic OK: animatic.mp4 ({len(pts)-1} segments, {j['frames']/60:.2f}s, {aw}x{ah})")
     tips=lint_editing(j,cues)
     if tips:print('Edit tips:',tips)
+def draft(j):
+    require(read('proof/report.json')['hash']==digest(j),'Run preview before draft')
+    w,h=dimensions(j)
+    with sp.Popen(['node','art.js','draft'],stdout=sp.PIPE) as src:
+        try:
+            sp.run(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{w//4}x{h//4}','-r','12','-i','-','-i','mix.wav','-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-af',audio_filter(j),'-ar','48000','-c:a','aac','-movflags','+faststart','proof/review-cut.mp4'],stdin=src.stdout,check=True)
+        finally:src.stdout.close()
+        require(src.wait()==0,'Draft renderer failed')
+    print('Review only: proof/review-cut.mp4')
+
 def main():
     args=sys.argv[1:]
-    if not args or args[0] not in ('audio','check','animatic','preview','preflight','render','publish','verify'):
-        raise SystemExit('Use doctor, audio, check, animatic, preview, preflight, render, publish or verify')
+    if not args or args[0] not in ('audio','check','animatic','preview','draft','preflight','render','publish','verify'):
+        raise SystemExit('Use doctor, audio, check, animatic, preview, draft, preflight, render, publish or verify')
     mode=args[0]
     if mode=='audio':
         cmd_audio()
@@ -974,19 +993,20 @@ def main():
             proof(job,audio_ready=False)
         return
     job=prepare(use_levels=True)
-    if mode=='preflight':preflight(job)
+    if mode=='draft':draft(job)
+    elif mode=='preflight':preflight(job)
     elif mode=='render':render(job)
     elif mode=='publish':publish(job)
     elif mode=='verify':
         preflight(job)
-        require(read('delivery.json')['sha256']==filehash('final.mp4'),'Final file changed after publish')
-        print(verify(job,'final.mp4'))
+        require(read('delivery/delivery.json')['sha256']==filehash('delivery/final.mp4'),'Final file changed after publish')
+        print(verify(job,'delivery/final.mp4'))
     elif mode=='check':
         cues=read('dialogue.json') if (job.get('dialogue') and P('dialogue.json').exists()) else None
         print('Timeline OK',job['frames'],'frames,',len(job['shots']),'shots')
         tips=lint_editing(job,cues)
         if tips:print('Edit tips:',tips)
-    else:raise ValueError('Use audio, check, animatic, preview, preflight, render, publish or verify')
+    else:raise ValueError('Use audio, check, animatic, preview, draft, preflight, render, publish or verify')
 
 
 if __name__=='__main__':
