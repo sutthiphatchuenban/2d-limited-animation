@@ -4,7 +4,7 @@
 
 **จากพล็อตสั้น ๆ สู่การ์ตูนเล่าเรื่องด้วยโค้ด พร้อมเสียงไทยและภาพตรวจรายช็อต**
 
-![Version](https://img.shields.io/badge/Version-7.2-805b9e?style=flat-square)
+![Version](https://img.shields.io/badge/Version-8.0-805b9e?style=flat-square)
 ![Video](https://img.shields.io/badge/1080p-60_fps-235d65?style=flat-square)
 ![Format](https://img.shields.io/badge/16%3A9-9%3A16-b87443?style=flat-square)
 ![Voice](https://img.shields.io/badge/Thai_voice-MakHamTTS-423959?style=flat-square)
@@ -21,7 +21,11 @@
 
 สกิลนี้ใช้กับ Codex หรือเอเจนต์ที่อ่าน Markdown และรัน Python กับ Node.js ได้ ระบุเรื่อง ความยาว และข้อกำหนดที่ต้องรักษา เอเจนต์จะวางบท จัดเสียง ตัดภาพ วาดด้วย Canvas และตรวจงานก่อนส่ง MP4
 
-## สิ่งที่เปลี่ยนใน V7.2
+## สิ่งที่เปลี่ยนใน V8.0
+
+**ตรวจจังหวะก่อนวาดครบเรื่อง** อ่าน [จังหวะบทและกล้อง](references/pacing-camera.md) แล้วเปิด `proof/direction.json` หลัง check รุ่นนี้ตรวจเสียงพูดแยกจากดนตรี ความสัมพันธ์ระหว่างช่วงรอกับคัต กรอบศีรษะหลังซูมทุกเฟรม ภาพซ้ำและความต่อเนื่อง หากพบ BLOCK ให้แก้ที่ต้นทาง ส่วน REVIEW ต้องบันทึกผลรายข้อใน `direction[].finding`
+
+ตรวจงานเก่าแบบอ่านอย่างเดียวด้วย `py scripts/diagnose.py PROJECT` จากรากสกิล ใช้ข้อมูลเวลาที่บันทึกไว้ในโปรเจกต์ รหัสออก 1 หมายถึงพบข้อบล็อก ดูวิธีแปลผลในคู่มือก่อนย้ายรุ่น
 
 | ด้าน | สิ่งที่ผู้ใช้จะเห็น |
 |---|---|

@@ -1,6 +1,8 @@
 # Editable project
 
-**V7.2** ทำตาม [กฎป้องกันการข้ามขั้น](quality.md) รัน preview ตามด้วย draft ทุกครั้ง ตรวจผ่าน scripts/audit.py ก่อน render และหลังได้ไฟล์ส่งมอบ
+**[จังหวะและกล้อง V8.0](pacing-camera.md)** ตรวจกรอบคนหลังกล้องเคลื่อนและจังหวะบทใน proof/direction.json ก่อนตรวจภาพจริง
+
+**V8.0** ทำตาม [กฎป้องกันการข้ามขั้น](quality.md) รัน preview ตามด้วย draft ทุกครั้ง ตรวจผ่าน scripts/audit.py ก่อน render และหลังได้ไฟล์ส่งมอบ
 
 **วางเสียงก่อนตัดภาพ** อ่าน [บทสนทนาและเสียงบรรยายข้ามคัต](./dialogue.md) ใช้ story.dialogue ในงานใหม่ทั้งเรื่อง บันทึกประโยคต่อเนื่องเป็นเทคเดียว กำหนดจังหวะตอบจากท้ายเสียงจริง ตัดภาพไปผู้ฟังได้ระหว่างพูด ฟังข้ามรอยตัดทั้งสองฝั่งก่อนอนุมัติ ใช้คิวเสียงใน dialogue.json ร่วมกับ Thai.srt และเก็บ captions.js ในชุดงาน
 
@@ -89,7 +91,7 @@ In PowerShell run one setup command at a time. Verify that the new folder exists
 
 อ่าน [ตัวละคร](characters.md) และ [เรื่องอื่น](genres.md) ก่อนแก้ตัววาด มี classroom และ market ใน locations.js รองรับสองสัดส่วน ใช้ cast.json, players.js, locations.js ร่วมกับ custom.js เก็บทั้งสามไฟล์ในชุดส่งมอบ พร้อม guide/vent ทั้งโฟลเดอร์สำหรับภาพเทียบ บันทึก comparison ใน review.json ทุกช็อตตาม [QA](qa.md)
 
-## จุดที่ต้องตรงกันใน V7.2
+## จุดที่ต้องตรงกันใน V8.0
 
 - วิธีทดลองเร็วหลังติดตั้ง เลือก [ตัวอย่างไม่มีบทพูด](genres.md) หรือสร้างโปรเจกต์ เงาน้ำ 9s แล้วคัดลอก guide/example.json เป็น story.json ในโปรเจกต์ทดลองเท่านั้น รัน doctor หลังตั้งค่าบทจริง แบบหลังใช้ MakHamTTS และ phones ที่ให้ไว้ จึงไม่ต้องติดตั้งตัวแปลงข้อความสำหรับสองประโยคตัวอย่าง
 - ถ้าใช้ข้อความเองและไม่มี phones ให้ติดตั้ง FastThaiG2P ตามหัวข้อ Voices ด้วย Python ตัวเดียวกับที่รัน studio.py ตรวจ import ด้วย doctor อีกครั้ง MAKHAM_DIR กำหนดเองได้ รองรับ HF_HUB_CACHE และ HF_HOME เมื่อไม่มี MAKHAM_DIR หากใช้ wav ให้กำหนด voice เป็น none และอ้างไฟล์ในโปรเจกต์

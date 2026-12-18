@@ -79,6 +79,7 @@ def immutable(rows):
     result = []
     for row in rows:
         fixed = {k:v for k,v in row.items() if k not in (*FIELDS, 'checked', 'resolution', 'samples')}
+        fixed['direction'] = [{k:v for k,v in issue.items() if k != 'finding'} for issue in row['direction']]
         fixed['samples'] = [{k:v for k,v in s.items() if k != 'observation'} for s in row['samples']]
         result.append(fixed)
     return fingerprint(result)
@@ -103,3 +104,19 @@ def verify_files(report, job, reference, filehash):
             'Missing review sheet or event')
     for name in sorted(expected):
         require(Path(name).is_file() and filehash(name) == report['images'][name], 'Changed proof: '+name)
+
+
+def validate_direction(rows, report):
+    seen = set()
+    for i, row in enumerate(rows):
+        expected = [(v['code'],v['frame']) for v in report['issues'] if v['shot']==i]
+        if not expected and not row.get('direction'):
+            continue
+        require([(v['code'],v['frame']) for v in row['direction']]==expected,
+                f'Shot {i} missing direction issues')
+        for issue in row['direction']:
+            label = f"Shot {i} {issue['code']} frame {issue['frame']}"
+            key = observation(issue.get('finding'),label,
+                              [row['beat'],row['resolution'],*row['warnings'],*(row[f] for f in FIELDS)])
+            require(key not in seen,label+' repeated direction evidence')
+            seen.add(key)

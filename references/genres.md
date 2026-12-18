@@ -33,7 +33,7 @@
 | [ภาพ](examples/classroom.jpg) [บท](examples/classroom.json) | จดหมายถึงครู | จากภาพคู่ไปมือยื่นซองแล้วคัตกลับ มือเปลี่ยนขนาดแต่ซองอยู่ข้างเดิม |
 | [ภาพ](examples/market.jpg) [บท](examples/market.json) | ลูกค้าสี่ขา | มองผิดคน ชี้ต่ำ แมวเข้าจากซ้าย ดูทางเข้าและระยะขอบภาพ |
 | [ภาพ](examples/bot.jpg) [บท](examples/bot.json) | เพื่อนใหม่หลังเลิกเรียน | แนวตั้ง ใส่ --portrait ให้เด็กมองขึ้น หุ่นลดระดับแล้วโบกตอบ |
-| [ภาพ](siam-magic/contact.jpg) [คู่มือ](siam-magic/README.md) [บท](siam-magic/story.json) [โค้ด](siam-magic/magic.js) | โรงเรียนเวทสยาม (5 นาที · V7.2) | 51 บรรทัดตัด 93 ช็อต (`[marker]`/`%`), 7 ฉากเวทไทย, `dissolve`/`flash`/`fade`, `pitch`/`voicePreset`, ตรวจ Edit tips ทุกครั้งที่แก้บท |
+| [ภาพ](siam-magic/contact.jpg) [คู่มือ](siam-magic/README.md) [บท](siam-magic/story.json) [โค้ด](siam-magic/magic.js) | โรงเรียนเวทสยาม (5 นาที · V8.0) | 51 บรรทัดตัด 93 ช็อต (`[marker]`/`%`), 7 ฉากเวทไทย, `dissolve`/`flash`/`fade`, `pitch`/`voicePreset`, ตรวจ Edit tips ทุกครั้งที่แก้บท |
 
 สร้างในโฟลเดอร์ใหม่จากรากสกิล ตัวอย่าง PowerShell สำหรับเรื่องแรก
 

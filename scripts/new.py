@@ -34,6 +34,6 @@ if task_file.exists():
         text=text.replace(k,v)
     task_file.write_text(text,encoding='utf8')
 if silent:
-    print(n,'shots',frames,'frames',aspect,'Read TASK.md, AGENTS.md, guide/inspection.md and guide/scene-design.md. Plan the opening from the premise before choosing visual references. Fill plan, locations and shots. Run studio.py doctor then studio.py check.')
+    print(n,'shots',frames,'frames',aspect,'Read TASK.md, AGENTS.md, guide/inspection.md and guide/scene-design.md and guide/pacing-camera.md. Plan the opening from the premise before choosing visual references. Fill plan, locations and shots. Run studio.py doctor then studio.py check.')
 else:
-    print(frames,'frames',aspect,'Read TASK.md, AGENTS.md, guide/dialogue.md and guide/scene-design.md. Plan the opening from the premise before choosing visual references. Phase 1: write story.dialogue -> run studio.py audio -> inspect xsheet.md -> Phase 2: write anchored shots -> studio.py animatic.')
+    print(frames,'frames',aspect,'Read TASK.md, AGENTS.md, guide/dialogue.md and guide/scene-design.md and guide/pacing-camera.md. Plan the opening from the premise before choosing visual references. Phase 1: write story.dialogue -> run studio.py audio -> inspect proof/pacing.json and xsheet.md -> Phase 2: write anchored shots -> studio.py animatic.')

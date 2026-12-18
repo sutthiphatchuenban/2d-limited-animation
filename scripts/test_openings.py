@@ -25,7 +25,17 @@ def exercise(base,name):
     cmd=[sys.executable,"studio.py"]
     run(target,*cmd,"check")
     run(target,*cmd,"preview")
-    assert "scene" in json.loads((target/"review.json").read_text(encoding="utf8"))[0]
+    reviews=json.loads((target/"review.json").read_text(encoding="utf8"))
+    assert "scene" in reviews[0]
+    if name in ("market","bot"):
+        assert any(issue["code"]=="head-crop" for row in reviews for issue in row["direction"])
+        bad=json.loads(story)
+        for shot in bad["shots"]:
+            for actor in shot["actors"]:
+                actor.pop("cropReason",None)
+        f.write_text(json.dumps(bad),encoding="utf8")
+        run(target,*cmd,"check",error="head-crop")
+        f.write_text(story,encoding="utf8")
     with Image.open(target/"proof/0-1.png") as im:
         assert im.size==((270,480) if options else (480,270))
         if len(sys.argv)>1:

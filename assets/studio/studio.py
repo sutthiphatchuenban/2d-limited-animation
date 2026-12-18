@@ -2,11 +2,15 @@
 from pathlib import Path as P
 from runtime import doctor,exclusive
 import sys
+if __name__=='__main__':
+    for stream in (sys.stdout,sys.stderr):
+        if hasattr(stream,'reconfigure'):stream.reconfigure(encoding='utf-8')
 if __name__=='__main__' and sys.argv[1:]==['doctor']:
     doctor()
     sys.exit(0)
 import wave, tempfile
 import quality
+import direction
 import sys,json,hashlib,subprocess as sp,os,shutil,math,re
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
@@ -356,6 +360,22 @@ def validate_opening(j,brief):
         require(key in ('room','pond') and key in j['locations'] and meaningful(reason)
                 and j['aspect']=='16:9','Explain each reused Vent location in plan.ventSets (landscape only)')
 
+def inspect_direction(j,cues=None,levels=None):
+    report=direction.analyze(j,read('cast.json'),cues or [],levels)
+    P('proof').mkdir(exist_ok=True)
+    save('proof/direction.json',report)
+    blocks=[v for v in report['issues'] if v['level']=='BLOCK']
+    if blocks:
+        detail=' | '.join(f"shot {v['shot']} f{v['frame']} {v['code']}: {v['message']}" for v in blocks[:3])
+        raise ValueError(f"{len(blocks)} BLOCK in proof/direction.json: {detail}")
+    for issue in report['issues']:
+        shot=j['shots'][issue['shot']]
+        local=issue['frame']-shot['start']
+        pf=shot['previewFrames']
+        if 0<=local<shot['frames'] and local not in pf:
+            shot['previewFrames']=pf[:3]+sorted(pf[3:]+[local])
+    return report
+
 def prepare(use_levels=True,check_sets=True):
     j=read('story.json')
     brief=read('brief.json')
@@ -379,9 +399,12 @@ def prepare(use_levels=True,check_sets=True):
             try:
                 xs=read('xsheet.json')
                 if xs.get('dialogueHash') and xs['dialogueHash']!=dialogue_hash(lines):
-                    print('Warning: story.dialogue changed since last studio.py audio. Run studio.py audio or preview to refresh xsheet and anchors.',file=sys.stderr)
+                    raise RuntimeError('Stale dialogue. Run studio.py audio to rebuild voice and anchors.')
             except (OSError,ValueError):pass
     cursor=resolve_timeline(j,cues)
+    if not lines and not brief.get('noSpeech'):
+        require(any(s.get('voice','none')!='none' or s.get('wav') for s in j['shots']),
+                'Missing speech. Restore the dialogue or use --no-speech for a silent brief.')
     validate_opening(j,brief)
     require(cursor==j['frames'] and cursor>=60,f'Timeline total ({cursor}) does not match requested duration ({j["frames"]})')
     subs=[]
@@ -451,9 +474,11 @@ def prepare(use_levels=True,check_sets=True):
         extra.update([0,s["frames"]-1])
         s['previewFrames']=base+sorted(extra-set(base))
         if s['text']:subs.append(str(len(subs)+1)+'\n'+stamp(s['start'])+' --> '+stamp(s['start']+s['frames'])+'\n'+s['text']+'\n')
+    existing=None
     if use_levels and P('levels.json').exists():
         existing=read('levels.json')
         if len(existing)==cursor:mark_speech(j,existing,strict=False)
+    if use_levels:inspect_direction(j,cues,existing)
     save('story.json',j)
     if cues is not None:
         write_xsheet(j,cues,include_shots=True)
@@ -466,7 +491,7 @@ def prepare(use_levels=True,check_sets=True):
     return j
 def digest(j):
     h=hashlib.sha256()
-    for f in ['quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
+    for f in ['direction.py','quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
         h.update(json.dumps([f,filehash(f)],ensure_ascii=False).encode())
     return h.hexdigest()
 def ticks(s):
@@ -601,6 +626,7 @@ def proof(j,audio_ready=False):
     cues=read('dialogue.json') if (j.get('dialogue') and P('dialogue.json').exists()) else None
     lines=summarize_lines(cues) if cues else []
     speech=mark_speech(j,read('levels.json'))
+    editorial=inspect_direction(j,cues,read('levels.json'))
     save('story.json',j)
     if cues is not None:
         write_xsheet(j,cues,include_shots=True)
@@ -609,6 +635,9 @@ def proof(j,audio_ready=False):
     cast=read('cast.json')
     known_speakers={'narrator','boy','granny','ghost'}|set(cast.keys())|{a.get('speaker') or a.get('kind') for s in j['shots'] for a in s.get('actors',[])}
     notes=lint_editing(j,cues)
+    for v in editorial['issues']:
+        notes.append(f"{v['shot']} {v['code']} at global frame {v['frame']}: {v['message']}")
+    visual_history=[]
     for ln in lines:
         if ln['speaker'] not in known_speakers:
             notes.append(f'dialogue {ln["id"]}: speaker "{ln["speaker"]}" not in cast.json or any shot actor')
@@ -663,6 +692,12 @@ def proof(j,audio_ready=False):
                     view=gray[:int(ph*.69)]
                     if previous is not None and np.mean(abs(view-previous))<.55:
                         notes.append(f'{i} nearly identical to preceding composition above captions')
+                    # Compare low-resolution structure, excluding subtitles, across intervening cuts.
+                    thumb=np.asarray(Image.fromarray(view.astype('uint8')).resize((32,18)),dtype=float)
+                    matches=[n for n,old in visual_history[-12:] if np.mean(abs(thumb-old))<3.0]
+                    if len(matches)>=2:
+                        notes.append(f'{i} repeated image above captions, compare shots {matches}')
+                    visual_history.append((i,thumb))
                     previous=view
                 prev=gray
                 cue_lbl=''
@@ -693,9 +728,12 @@ def proof(j,audio_ready=False):
     notes=[n if re.match(r'^\d+[ /]',n) else '0 global: '+n for n in notes]
     images={f:filehash(f) for f in sorted(quality.proof_files(j['shots'],reference))}
     rows=[dict(shot=i,location=s['set'],landmarks=j['locations'][s['set']],start=s['start'],frames=s['frames'],cut=s.get('cut','normal'),beat=s['beat'],dialogue=shot_links[i],proof=proof_id(i,s),warnings=[n for n in notes if n.startswith(str(i)+' ') or n.startswith(str(i)+'/')],vent=reference(s),samples=evidence(i,s,cues),scene='',anatomy='',contact='',materials='',continuity='',sound='',typography='',comparison='',visual='',motion='',resolution='',checked=False) for i,s in enumerate(j['shots'])]
+    for row in rows:
+        row['direction']=[dict(code=v['code'],frame=v['frame'],finding='')
+                          for v in editorial['issues'] if v['shot']==row['shot']]
     save('review.json',rows)
     save('proof/report.json',dict(hash=digest(j),speechPeakFrames=speech,preview=[pw,ph],
-        sheets=files,images=images,warnings=notes,shots=len(rows),review=quality.immutable(rows),
+        sheets=files,images=images,warnings=notes,direction=editorial,shots=len(rows),review=quality.immutable(rows),
         dialogueMap={str(i):shot_links[i] for i in range(len(rows))}))
     P('proof/draft.json').unlink(missing_ok=True)
     print('Open every sheet and event strip listed in proof/report.json, then record observations in review.json',notes)
@@ -713,6 +751,9 @@ def encoder(size):
     raise RuntimeError('No working encoder')
 def preflight(j):
     report=read('proof/report.json')
+    cues=read('dialogue.json') if j.get('dialogue') else []
+    editorial=inspect_direction(j,cues,read('levels.json'))
+    require(report.get('direction')==editorial,'Changed direction checks. Rebuild preview and draft.')
     require(report['hash']==digest(j),'Stale proof. Rebuild preview and inspect.')
     check_audio(j)
     quality.verify_files(report,j,reference,filehash)
@@ -737,6 +778,7 @@ def preflight(j):
         warnings=[n for n in report['warnings'] if n.startswith((str(i)+' ',str(i)+'/'))]
         require(row['warnings']==warnings,label+'warning list differs from report')
     quality.validate_notes(r,j['shots'])
+    quality.validate_direction(r,editorial)
     print('Preflight OK:',len(r),'shots')
 def probe(j):
     for exe in ['ffmpeg','ffprobe','node']:
@@ -880,6 +922,13 @@ def cmd_audio():
         except ValueError:
             include_shots=False
     xs=write_xsheet(j,cues,include_shots=include_shots)
+    if lines:
+        pacing=[]
+        stats=direction.pacing(dict(j,shots=j['shots'] if include_shots else []),cues,
+                               read('levels.json'),lambda *entry:pacing.append(entry))
+        P('proof').mkdir(exist_ok=True)
+        save('proof/pacing.json',dict(stats=stats,issues=pacing))
+        print('Voice timing: see proof/pacing.json before cutting.',len(pacing),'items')
     print(f"Audio OK: {len(xs['lines'])} lines, ends at frame {xs['dialogueEnd']} ({xs['dialogueEnd']/60:.2f}s / target {j['frames']/60:.2f}s)")
     print('Wrote voice.wav, mix.wav, dialogue.json, Thai.srt, xsheet.json, xsheet.md')
     if xs['dialogueEnd']>j['frames']:

@@ -34,11 +34,12 @@ def test(source, project):
         finally:
             file.write_bytes(original)
 
-    for name, expected in [('studio.py','different from skill'),('quality.py','different from skill'),
+    for name, expected in [('studio.py','different from skill'),('direction.py','different from skill'),('quality.py','different from skill'),
                            ('proof/0-0.png','Changed proof'),('proof/sheet-0.jpg','Changed proof'),
                            ('proof/review-cut.mp4','Changed report or draft')]:
         change(name,lambda b:b+b' ',expected)
     change('brief.json',lambda b:json.dumps(dict(json.loads(b),scenePlan=False)).encode(),'Missing opening checks')
+    change('proof/report.json',lambda b:json.dumps(dict(json.loads(b),direction={})).encode(),'Changed direction checks')
     change('proof/draft.json',lambda b:None,'Run studio.py draft')
     change('delivery/final.mp4',lambda b:b+b' ', 'Final does not match', 'verify')
     change('proof/report.json',lambda b:b.replace(b'"warnings"',b'"removed"'),'Changed report or draft')
