@@ -18,8 +18,8 @@ See [example.json](example.json) for complete data. UTF-8 JSON, frame indices st
 
 - frames (integer >=30), beat (what viewers see and why), text (short Thai caption, empty for silent inserts), voice (male, female, none), set (a registered location), camera, actors, fx. The CLI writes start. Use title as [main,sub] for display lettering. Prefer a dedicated title frame without actors. Reserve the center for the title and keep clues and heads clear of it.
 - camera [centerX,centerY,zoom] or [x,y,z,endX,endY,endZ] on 960×540 landscape or 540×960 portrait logical units drawn at 2×. Zoom 1–4. A triple adds a small push. Repeat the triple for still framing. Edges clamp. Actors render in listed order, with kind and at [x,y,scale], optional to, flip, speak, shock, walk, sleep, back. Boy origin at feet, granny and ghost at head. Example scales near 1.1. Boy has a hat by default. Use custom.js for custom actors, poses, prop interactions and new sets. A new full background should cover the base and handle front occlusion in the proper order. Adjust art.js if it must replace pond grass or room details.
-- Optional rain, hour, bed, light [x,y,r,"#RRGGBBAA"], music, notes (up to four frequencies), ambience, prop. Built-in props reflection, knock and give. Custom drawing receives local seconds, t absolute seconds, u normalized time, shot, context c and helpers. Keep root positions and random seeds stable. Use at then end for each transform. Send logs to stderr because stdout carries raw pixels.
-- fx entries [kind,seconds,pan] with pan -1..1, kind knock, slide, drop, step or sting. When adding an effect, update audio.py and the allowed fx list in studio.py together. Music, room noise and impact sounds here are synthesized. For realism add appropriate original field recordings or licensed foley, with provenance. Keep effects audible but below speech.
+- Optional `shotSize` (`EWS`, `WS`, `MS`, `CU`, `ECU`), `cut` (see [editing.md](editing.md)), transitions (`fadeIn`, `fadeOut`, `dissolve`, `flash`, `fadeColor`), `rain`, `hour`, `bed`, `light` `[x,y,r,"#RRGGBBAA"]`, `music`, `notes` (up to four frequencies), `ducking` (story-level, default `true`), `ambience`, `prop`. Built-in props `reflection`, `knock` and `give`. Built-in actors (`boy`, `granny`) support `mood` (`calm`, `happy`, `curious`, `sad`, `angry`, `shock`). Custom drawing receives `local`, `t`, `u`, `frame`, `localFrame`, `cue`, `cueId`, `cueProgress`, `cues`, `markers`, `cueProgressOf`, `parallax`, `floorGlow`, `contactShadow`, `shot`, `c` and helpers (`glow` accepts both `#RRGGBBAA` and `rgba(...)`). Keep root positions and random seeds stable. Use `at` then `end` for each transform. Send logs to stderr because stdout carries raw pixels.
+- `fx` entries `[kind,seconds,pan]` with `pan` `-1..1`, `kind` one of 15 built-in SFX: `knock`, `slide`, `drop`, `step`, `sting`, `bell`, `door`, `creak`, `thunder`, `whoosh`, `pop`, `clock`, `wind`, `heart`, `rustle`. When adding an effect, update `audio.py` and `VALID_SFX` in `studio.py` together. Music auto-ducks ~7.5 dB during speech by default (`story.ducking: false` disables). Keep effects audible but below speech.
 
 ## Custom set contract
 
@@ -53,7 +53,9 @@ Optional say overrides the spoken text. For offline use supply phones manually w
 ## Commands
 
     python studio.py doctor
+    python studio.py audio
     python studio.py check
+    python studio.py animatic
     python studio.py preview
     python studio.py preflight
     python studio.py render

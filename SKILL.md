@@ -4,17 +4,17 @@ description: สร้างหรือแก้การ์ตูนเล่�
 ---
 # 2D Limited Animation
 
-**วางเสียงก่อนตัดภาพ** อ่าน [บทสนทนาและเสียงบรรยายข้ามคัต](references/dialogue.md) ใช้ story.dialogue ในงานใหม่ทั้งเรื่อง บันทึกประโยคต่อเนื่องเป็นเทคเดียว กำหนดจังหวะตอบจากท้ายเสียงจริง ตัดภาพไปผู้ฟังได้ระหว่างพูด ฟังข้ามรอยตัดทั้งสองฝั่งก่อนอนุมัติ ใช้คิวเสียงใน dialogue.json ร่วมกับ Thai.srt และเก็บ captions.js ในชุดงาน
-
+**เล่าเรื่องสนุก · 1 เสียงตัดได้หลายฉาก · วางเสียงก่อนตัดภาพ (V6)** อ่าน [การเขียนบท](references/storytelling.md), [การตัดต่อ](references/editing.md) และ [เสียงและ X-Sheet](references/dialogue.md) ก่อนเริ่มงานเสมอ — เขียนบทแบบ Story Spine หรือ Kishotenketsu (เชื่อมด้วย *"เพราะฉะนั้น"* ไม่ใช่ *"แล้วก็..."*, อย่าบรรยายซ้ำภาพ), ใส่ `id` และ `[marker]` กลางประโยคใน `story.dialogue` แล้วรัน `python studio.py audio` เพื่อล็อกเสียงจริง (`voice.wav`, `xsheet.md`, G2P audit) **ก่อน**ตัดช็อต — ประโยคยาวควรตัด **2–4 ช็อต** (WS → Insert/Cutaway → Reaction) ด้วย `@marker` หรือ `%` anchor พร้อม `cut` / `shotSize` / `transition` แล้วเปิดดู **`animatic.mp4`** จริงก่อนวาด `custom.js`
 
 **ติดตามงานและส่งต่อผ่าน `TASK.md`** ทุกโปรเจกต์ต้องมี `TASK.md` (สร้างอัตโนมัติโดย `scripts/new.py`) ก่อนเริ่มหรือรับช่วงต่อให้อ่าน `TASK.md` ก่อนเสมอและทำต่อจากขั้นที่ยังไม่ติ๊ก (`[ ]`) ระหว่างทำให้อัปเดตสถานะและติ๊ก `[x]` ทุกครั้งที่เปลี่ยนขั้น และ**ทันทีที่เกิด error หรือติดบล็อก** ให้บันทึก error จริง ไฟล์ที่แก้ค้าง คำสั่งล่าสุด และก้าวถัดไปลง `TASK.md` เพื่อให้ AI ตัวอื่นต่อได้ทันทีโดยไม่เริ่มใหม่ (`TASK.md` ไม่อยู่ใน `digest` ของ `studio.py` จึงอัปเดตได้โดยไม่ทำให้ `proof` หมดอายุ)
 
-**รุ่น 5 · ลำดับใช้งาน** ใช้ scripts/new.py สร้างโฟลเดอร์ใหม่ เปิด TASK.md และ AGENTS.md เขียนบทใน story.json และเลือกวิธีพากย์ ติดตั้งตาม [คู่มือโปรเจกต์](references/project.md) แล้วรันในโฟลเดอร์งานทีละคำสั่ง หยุดแก้ข้อผิดพลาดก่อนคำสั่งถัดไป
+**รุ่น 6 · ลำดับใช้งาน** ใช้ `scripts/new.py` สร้างโฟลเดอร์ใหม่ เปิด `TASK.md` และ `AGENTS.md` ติดตั้งตาม [คู่มือโปรเจกต์](references/project.md) แล้วรันในโฟลเดอร์งานทีละคำสั่ง หยุดแก้ข้อผิดพลาดก่อนคำสั่งถัดไป
 
-1. `python studio.py doctor` ตรวจเครื่องมือตามบทจริง → `python studio.py check` ตรวจเวลาและข้อมูล
-2. `python studio.py preview` → เปิด proof/report.json ภาพทั้งหมดและ mix.wav → บันทึกผลใน review.json
-3. `python studio.py preflight` → `python studio.py render` → ตรวจ delivery.json และเปิด final.mp4 *(เรนเดอร์ขนานอัตโนมัติ `WORKERS=min(6, cpu-1)` หาก RAM แน่นเช่น 16 GB และเปิดหลายโปรแกรม ให้ลดด้วย `$env:WORKERS=3; py studio.py render` หรือตั้ง `WORKERS=2..3`, ปรับ `CHUNK_FRAMES` / `PIX_FMT` ได้ตาม [คู่มือโปรเจกต์](references/project.md))*
-4. ใช้ `python studio.py publish` เฉพาะเมื่อผลเรนเดอร์รอตรวจ flags.json ตรวจภาพจริงก่อนยืนยัน ห้ามรัน render ซ้ำเพื่อปลดสถานะ
+1. **Story & Voice Lock:** ออกแบบบทตาม [storytelling.md](references/storytelling.md) เขียน `story.plan`, `story.locations`, `story.dialogue` (ใส่ `id`, `[marker]`, `pitch`, `voicePreset`) → `python studio.py doctor` → `python studio.py audio` → ฟัง `voice.wav` และตรวจ `xsheet.md` + ตาราง G2P *(ข้ามขั้นนี้ได้ถ้าใช้ `--no-speech`)*
+2. **Multi-Shot Cut & Picture Lock (Animatic):** วาง `story.shots` ตาม [editing.md](references/editing.md) (ใช้ `@marker`, `%`, `start`/`end`, `shotSize`, `cut`, `fadeIn`/`fadeOut`/`dissolve`/`flash`; แยกหน้า `title` 2 บรรทัดไว้หลังเสียงจบ) → `python studio.py check` → `python studio.py animatic` → แก้ตาม `Edit tips` จาก Editing Linter และ**เปิดดู/ฟัง `animatic.mp4` จริง** (ใช้เครื่องมืออ่านวิดีโอถ้ามี) ก่อนวาด `custom.js`
+3. **วาด & พรีวิว:** วาดฉาก/ตัวละครใน `custom.js` (ใช้ `kit.cues`, `kit.markers`, `kit.cueProgressOf`, `kit.floorGlow`, `kit.contactShadow`, `kit.parallax` และ `actor.mood`) → `python studio.py preview` → เปิด `proof/report.json`, `sheet-*.jpg`, `event-*.jpg` และ `mix.wav` → บันทึกผลใน `review.json` (โฟกัสเฉพาะคีย์เฟรมสำคัญ)
+4. **เรนเดอร์ & ดูจริง:** `python studio.py preflight` → `python studio.py render` → ตรวจ `delivery.json` และ**เปิดดู/ฟัง `final.mp4` จริง** *(เรนเดอร์ขนานอัตโนมัติ `WORKERS=min(6, cpu-1)` หาก RAM แน่นเช่น 16 GB ให้ลดด้วย `$env:WORKERS=3; py studio.py render`, ปรับ `CHUNK_FRAMES` / `PIX_FMT` ได้ตาม [คู่มือโปรเจกต์](references/project.md))*
+5. **ยืนยัน:** ใช้ `python studio.py publish` เฉพาะเมื่อผลเรนเดอร์รอตรวจ `flags.json` ตรวจภาพจริงก่อนยืนยัน ห้ามรัน `render` ซ้ำเพื่อปลดสถานะ
 
 **อ่าน [กฎตรวจภาพและเรนเดอร์](references/inspection.md) ก่อนวาด และเปิดคู่มือซ้ำก่อนส่งออก** ดูภาพจริงทุกช็อต เปิดทุก sheet และ event ใน proof/report.json กับ PNG ทุกไฟล์ใน review.json ทีละชุดที่ขนาดจริง กรอก samples[].observation ตามสิ่งที่เห็นทุกเฟรมตัวอย่าง รวม anatomy, continuity, sound และ typography นอกเหนือจาก visual, motion, comparison ตรวจเสียงจากไฟล์จริง ห้ามกรอกผ่านจากบทหรือชื่อไฟล์
 

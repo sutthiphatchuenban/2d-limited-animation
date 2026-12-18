@@ -234,14 +234,36 @@ function grad(g, ...a) {
 function sky(y, h, ...a) {
   return grad(c.createLinearGradient(0, y, 0, h), ...a);
 }
+function transparentOf(col) {
+  if (typeof col !== "string") return "rgba(0,0,0,0)";
+  const s = col.trim();
+  if (s.startsWith("#")) {
+    if (s.length === 4 || s.length === 5) return s.slice(0, 4) + "0";
+    return s.slice(0, 7) + "00";
+  }
+  const m = s.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+  if (m) return `rgba(${m[1]},${m[2]},${m[3]},0)`;
+  return "rgba(0,0,0,0)";
+}
 function glow(x, y, r, col) {
   box(
     x - r,
     y - r,
     r * 2,
     r * 2,
-    grad(c.createRadialGradient(x, y, 0, x, y, r), col, col.slice(0, 7) + "00"),
+    grad(c.createRadialGradient(x, y, 0, x, y, r), col, transparentOf(col)),
   );
+}
+function floorGlow(x, y, rx, ry, col) {
+  if (rx <= 0 || ry <= 0) return;
+  c.save();
+  c.translate(x, y);
+  c.scale(1, ry / rx);
+  glow(0, 0, rx, col);
+  c.restore();
+}
+function contactShadow(x, y, rx, ry, alpha = 0.48) {
+  floorGlow(x, y, rx, ry, `rgba(12,10,20,${clamp(alpha).toFixed(3)})`);
 }
 function background() {
   c = bg.getContext("2d");
@@ -473,7 +495,10 @@ function boy(x, y, z, walk, shock, back = false) {
   oval(29, -62, 23, 17, "#704039", ink);
   path("M-35 -104 Q-63 -85 -46 -55 M37 -106 Q55 -72 81 -77", null, ink, 5);
   oval(81, -77, 6, 6, "#d69166", ink);
-  at(0, -174, 1, shock ? -0.09 : 0.035 * sin(t * 3));
+  const mood = actor.mood || (shock ? "shock" : "calm");
+  const isShock = mood === "shock";
+  const headTilt = isShock ? -0.09 : mood === "curious" ? 0.08 : mood === "sad" ? -0.05 : 0.035 * sin(t * 3);
+  at(0, -174, 1, headTilt);
   let hair =
     "M-73 6Q-86 -74 -14 -77Q71 -87 74 -16L70 22Q60 67 -10 59Q-72 54 -73 6";
   path(hair, sky(-80, 45, "#403049", "#21192d"), ink, 3);
@@ -498,20 +523,38 @@ function boy(x, y, z, walk, shock, back = false) {
     glow(-3, 26, 20, "#ec644767");
     glow(53, 23, 18, "#ed72515a");
     path("M57 -26 Q72 -10 73 18", null, "#ffe0ab", 1.5);
-    for (let i of [3, 47]) {
+    for (let idxE = 0; idxE < 2; idxE++) {
+      const i = idxE === 0 ? 3 : 47;
       if (actor.sleep) {
         path("M" + (i - 6) + " 8q6 6 12 0", null, ink, 2);
         continue;
       }
-      if (shock) oval(i, 8, 14, 18, "#ffeddf", ink);
-      oval(i + 3, 8, 3.4, t % 3 < 0.12 ? 1 : 5, ink);
-      if (t % 3 >= 0.12) oval(i + 4, 6, 1, 1, "#fff7eb");
-      path("M" + (i - 9) + " -16q7 -7 15 -3", null, ink, 2);
+      if (isShock) oval(i, 8, 14, 18, "#ffeddf", ink);
+      if (mood === "happy" && !talking && t % 3 >= 0.12) {
+        path("M" + (i - 4) + " 10q7 -6 14 0", null, ink, 2.2);
+      } else {
+        oval(i + 3, 8, 3.4, t % 3 < 0.12 ? 1 : (mood === "sad" ? 4.2 : 5), ink);
+        if (t % 3 >= 0.12) oval(i + 4, 6, 1, 1, "#fff7eb");
+      }
+      if (mood === "sad") {
+        path(idxE === 0 ? "M-6 -12q7 -1 14 -6" : "M38 -18q7 5 14 6", null, ink, 2);
+      } else if (mood === "angry") {
+        path(idxE === 0 ? "M-6 -16q7 4 14 7" : "M38 -9q7 -3 14 -7", null, ink, 2.3);
+      } else if (mood === "curious") {
+        path(idxE === 0 ? "M-6 -14q7 -3 15 -2" : "M38 -20q7 -7 15 -2", null, ink, 2);
+      } else {
+        path("M" + (i - 9) + " -16q7 -7 15 -3", null, ink, 2);
+      }
       for (let j = 0; j < 3; j++)
         oval(i - 10 + j * 6, 26 + (j % 2) * 3, 1.4, 1.4, "#9f5347");
     }
-    if (talking || (shock && !actor.speak))
-      oval(26, 37, 5, talking ? 4 + 7 * voiceLevel : 7, ink);
+    if (talking || (isShock && !speaking && !activeCue))
+      oval(26, 37, 5, talking ? 4 + 7 * voiceLevel : 6.5, ink);
+    else if (isShock) path("M20 38q6 -2 12 0", null, ink, 2);
+    else if (mood === "sad") path("M18 40q7 -5 14 0", null, ink, 2);
+    else if (mood === "angry") path("M18 39q7 -3 14 1", null, ink, 2.2);
+    else if (mood === "curious") path("M20 37q5 1 10 -1", null, ink, 2);
+    else if (mood === "happy") path("M15 35q9 8 19 -1", null, ink, 2.2);
     else path("M17 36q7 3 15 -1", null, ink);
   }
   if (actor.hat !== false) {
@@ -616,15 +659,25 @@ function granny(x, y, z, sleep = false) {
     sky(-60, 0, "#b89e91", "#583f50"),
   );
   locks(0, -2, 1, true);
-  for (let x of [-19, 18]) {
+  const gMood = actor.mood || "calm";
+  for (let idxE = 0; idxE < 2; idxE++) {
+    const x = idxE === 0 ? -19 : 18;
     oval(x, 11, 18, 16, "#ffe3ce2a", "#623b39", 1.5);
     if (sleep) path("M" + (x - 6) + " 10q6 5 12 0", null, ink, 2);
-    else oval(x, 11, 3.3, 4.6, ink);
-    path("M" + (x - 8) + " -5q6 -5 14 -2", null, ink, 1.7);
+    else if (gMood === "happy" && !talking) path("M" + (x - 5) + " 12q5 -5 10 0", null, ink, 2);
+    else oval(x, 11, gMood === "shock" ? 4.4 : 3.3, gMood === "shock" ? 6 : 4.6, ink);
+    if (gMood === "sad") path(idxE === 0 ? "M-27 -3q7 -2 14 -6" : "M10 -9q7 4 14 6", null, ink, 1.8);
+    else if (gMood === "angry") path(idxE === 0 ? "M-27 -7q7 3 14 6" : "M10 -1q7 -3 14 -6", null, ink, 2);
+    else if (gMood === "curious") path(idxE === 0 ? "M-27 -5q7 -3 14 -2" : "M10 -9q7 -6 14 -2", null, ink, 1.8);
+    else path("M" + (x - 8) + " -5q6 -5 14 -2", null, ink, 1.7);
     oval(x, 30, 10, 4, "#cf665341");
   }
   box(-6, 9, 7, 1.7, "#5f3837");
   if (talking) oval(-2, 36, 6, 2 + 5 * voiceLevel, "#752c3a");
+  else if (gMood === "sad") path("M-8 38Q-2 33 5 38", null, ink, 2);
+  else if (gMood === "angry") path("M-8 37L6 36", null, ink, 2);
+  else if (gMood === "shock") oval(-2, 36, 4.5, 5.5, "#752c3a");
+  else if (gMood === "curious") path("M-6 36Q-1 37 4 35", null, ink, 2);
   else path("M-9 35Q-2 42 6 34", null, ink, 2);
   flower(43, -32);
   end();
@@ -654,7 +707,7 @@ function drawCaptionBody() {
   }
 }
 function letters() {
-  const alpha = shot.cue ? 1 : Math.min(1, u * 10, (1 - u) * 11);
+  const alpha = (shot.cue && !shot.title) ? 1 : Math.min(1, u * 10, (1 - u) * 11);
   if (alpha <= 0) return;
   if (!shot.title && alpha >= 1) {
     const rows = portrait ? (shot.caption || [shot.text]) : (shot.cue ? shot.caption : [shot.text]);
@@ -803,6 +856,8 @@ function safeText(text, x, y) {
 let shot,
   actor,
   talking,
+  speaking,
+  activeCue,
   voiceLevel,
   local,
   env = [],
@@ -843,22 +898,35 @@ if (process.argv[2]==='sets') {
   process.exit(0);
 }
 const speechAt = [];
+const cuesById = {};
 if (job.dialogue?.length && fs.existsSync('dialogue.json')) {
   for (const cue of JSON.parse(fs.readFileSync('dialogue.json','utf8'))) {
     for (let n=cue.start;n<cue.end;n++) speechAt[n]=cue;
+    const id = cue.id || ('d' + String((cue.line ?? 0) + 1).padStart(2, '0'));
+    if (!cuesById[id]) {
+      cuesById[id] = { id, line: cue.line, speaker: cue.speaker, start: cue.lineStart ?? cue.start, end: cue.lineEnd ?? cue.end, text: cue.text, markers: cue.markers || {} };
+    } else {
+      cuesById[id].start = Math.min(cuesById[id].start, cue.start);
+      cuesById[id].end = Math.max(cuesById[id].end, cue.end);
+      cuesById[id].text += ' ' + cue.text;
+      if (cue.markers) Object.assign(cuesById[id].markers, cue.markers);
+    }
   }
 }
-function frame(index, n) {
+let dissolveCanvas = null;
+function renderScene(index, n, targetCanvas) {
   const W=sw,H=sh;
   shot = job.shots[index];
-  const cue = speechAt[shot.start+n];
+  const idx = shot.start + n;
+  const cue = speechAt[idx];
+  activeCue = cue && cue.speaker !== 'narrator' ? cue : null;
   if (cue) shot = {...shot, cue, text:cue.text, caption:cue.text.split('\n')};
   k = index;
   local = n / 60;
-  u = n / (shot.frames - 1);
-  t = (shot.start + n) / 60;
+  u = n / Math.max(1, shot.frames - 1);
+  t = idx / 60;
   seed = 231;
-  c = out.getContext("2d");
+  c = targetCanvas.getContext("2d");
   c.setTransform(res,0,0,res,0,0);
   c.clearRect(0,0,W,H);
   c.save();
@@ -866,15 +934,19 @@ function frame(index, n) {
   let [x, y, z, destX = x, destY = y, destZ = z + 0.06] = shot.camera;
   let p = ease(u);
   let cp = camEase(u, shot.cameraEase);
-  x += (destX - x) * cp;
-  y += (destY - y) * cp;
-  z += (destZ - z) * cp;
+  const camX = x + (destX - x) * cp;
+  const camY = y + (destY - y) * cp;
+  const camZ = z + (destZ - z) * cp;
   c.save();
-  c.scale(z, z);
+  c.scale(camZ, camZ);
   c.translate(
-    -Math.min(W - W / z, Math.max(0, x - W / 2 / z)),
-    -Math.min(H - H / z, Math.max(0, y - H / 2 / z)),
+    -Math.min(W - W / camZ, Math.max(0, camX - W / 2 / camZ)),
+    -Math.min(H - H / camZ, Math.max(0, camY - H / 2 / camZ)),
   );
+  const parallax = (depth = 1) => ({
+    dx: (camX - W / 2) * (1 - depth),
+    dy: (camY - H / 2) * (1 - depth),
+  });
   let indoor = shot.set === "room";
   const builtin = !portrait && (indoor || shot.set==="pond");
   if (builtin) c.drawImage(indoor ? room : bg, 0, 0, W, H);
@@ -895,8 +967,26 @@ function frame(index, n) {
     );
     if (shot.bed) quilt();
   } else if (builtin && shot.rain) rain(0, 0, W, H);
-  const idx = shot.start + n;
+  const lineStart = cue ? (cue.lineStart ?? cue.start) : 0;
+  const lineEnd = cue ? (cue.lineEnd ?? cue.end) : 1;
+  const cueProgress = cue ? clamp((idx - lineStart) / Math.max(1, lineEnd - lineStart - 1)) : 0;
+  const cueProgressOf = (id, offset = 0, span = 18, at = 'start') => {
+    const ref = cuesById[id];
+    if (!ref) return 0;
+    let base = ref.start;
+    if (at === 'end') base = ref.end;
+    else if (typeof at === 'string' && at.startsWith('@')) {
+      const mk = ref.markers?.[at.slice(1)];
+      if (mk === undefined) return 0;
+      base = mk;
+    } else if (typeof at === 'number') {
+      base = ref.start + Math.round((ref.end - ref.start) * clamp(at));
+    }
+    return clamp((idx - (base + offset)) / Math.max(1, span));
+  };
   const kit = {W,H,rain,speaker:cue?.speaker,level:smoothEnv[idx]||0,
+    frame:idx,localFrame:n,cue:cue||null,cueId:cue?.id||null,cueProgress,cues:cuesById,cueProgressOf,
+    markers:cue?.markers||{},parallax,floorGlow,contactShadow,
     c,
     shot,
     t,
@@ -924,7 +1014,7 @@ function frame(index, n) {
     at(a + (ax - a) * move, b + (ay - b) * move, size + (az - size) * move);
     if (actor.flip) c.scale(-1, 1);
     voiceLevel = kit.level;
-    const speaking = cue ? cue.speaker !== 'narrator' && cue.speaker === (actor.speaker || actor.kind) : actor.speak;
+    speaking = cue ? cue.speaker !== 'narrator' && cue.speaker === (actor.speaker || actor.kind) : !!actor.speak;
     talking = speaking && (mouthOpen[idx] ?? voiceLevel > 0.14);
     switch (actor.kind) {
       case "boy":
@@ -946,6 +1036,51 @@ function frame(index, n) {
   if (shot.light) glow(...shot.light);
   end();
   c.drawImage(overlay, 0, 0, W, H);
+  c.restore();
+  return cue;
+}
+function frame(index, n) {
+  const W=sw,H=sh;
+  const rawShot = job.shots[index];
+  const diss = index > 0 && rawShot.dissolve > 0 && n < rawShot.dissolve ? rawShot.dissolve : 0;
+  if (diss > 0) {
+    if (!dissolveCanvas) dissolveCanvas = createCanvas(W * res, H * res);
+    const prevShot = job.shots[index - 1];
+    renderScene(index - 1, prevShot.frames - 1, dissolveCanvas);
+  }
+  const cue = renderScene(index, n, out);
+  c = out.getContext("2d");
+  c.setTransform(res,0,0,res,0,0);
+  c.save();
+  if (diss > 0) {
+    c.save();
+    c.globalAlpha = 1 - ease((n + 1) / (diss + 1));
+    c.drawImage(dissolveCanvas, 0, 0, W, H);
+    c.restore();
+  }
+  if (rawShot.flash) {
+    const fLen = Array.isArray(rawShot.flash) ? rawShot.flash[0] : rawShot.flash;
+    const fCol = Array.isArray(rawShot.flash) ? (rawShot.flash[1] || "#ffffff") : "#ffffff";
+    if (fLen > 0 && n < fLen) {
+      c.save();
+      c.globalAlpha = Math.pow(1 - n / fLen, 1.6) * 0.92;
+      box(0, 0, W, H, fCol);
+      c.restore();
+    }
+  }
+  const fadeCol = rawShot.fadeColor || "#070812";
+  if (rawShot.fadeIn > 0 && n < rawShot.fadeIn) {
+    c.save();
+    c.globalAlpha = 1 - ease(n / rawShot.fadeIn);
+    box(0, 0, W, H, fadeCol);
+    c.restore();
+  }
+  if (rawShot.fadeOut > 0 && n >= rawShot.frames - rawShot.fadeOut) {
+    c.save();
+    c.globalAlpha = ease((n - (rawShot.frames - rawShot.fadeOut) + 1) / rawShot.fadeOut);
+    box(0, 0, W, H, fadeCol);
+    c.restore();
+  }
   if (shot.title || shot.text) letters();
   if (shot.title && cue) {
     shot = {...shot,title:null};
@@ -955,9 +1090,14 @@ function frame(index, n) {
 }
 function needsBuiltin(first, last) {
   if (portrait) return false;
-  for (const s of job.shots) {
+  for (let i = 0; i < job.shots.length; i++) {
+    const s = job.shots[i];
     if (s.start + s.frames <= first || s.start >= last) continue;
     if (s.set === 'room' || s.set === 'pond') return true;
+    if (i > 0 && s.dissolve > 0) {
+      const prev = job.shots[i - 1];
+      if (prev.set === 'room' || prev.set === 'pond') return true;
+    }
   }
   return false;
 }

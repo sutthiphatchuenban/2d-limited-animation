@@ -16,7 +16,7 @@ n=max(1,round(frames/300))
 aspect='9:16' if a.portrait else '16:9'
 center=[270,480,1] if a.portrait else [480,270,1]
 silent=a.no_speech or any(w in a.premise.lower() for w in ("ไม่มีเสียงพูด","ไม่ต้องพากย์","no speech","no dialogue"))
-shots=[dict(frames=round((i+1)*frames/n)-round(i*frames/n),beat='',text='',voice='none',set='',camera=center,actors=[],fx=[]) for i in range(n)]
+shots=[dict(frames=round((i+1)*frames/n)-round(i*frames/n),beat='',text='',voice='none',set='',camera=center,actors=[],fx=[]) for i in range(n)] if silent else []
 root=Path(__file__).resolve().parents[1]
 shutil.copytree(root/'assets'/'studio',a.folder)
 shutil.copytree(root/'references',a.folder/'guide')
@@ -32,4 +32,7 @@ if task_file.exists():
     for k,v in [('{{TITLE}}',a.title),('{{FRAMES}}',str(frames)),('{{SECONDS}}',sec),('{{ASPECT}}',aspect),('{{PREMISE}}',a.premise or '-'),('{{LAST_SHOT}}',str(n-1)),('{{UPDATED_AT}}',now)]:
         text=text.replace(k,v)
     task_file.write_text(text,encoding='utf8')
-print(n,'shots',frames,'frames',aspect,'Read TASK.md, AGENTS.md, guide/inspection.md and guide/style.jpg. Fill plan, locations, dialogue and shots. Run studio.py doctor then studio.py check.')
+if silent:
+    print(n,'shots',frames,'frames',aspect,'Read TASK.md, AGENTS.md, guide/inspection.md and guide/style.jpg. Fill plan, locations and shots. Run studio.py doctor then studio.py check.')
+else:
+    print(frames,'frames',aspect,'Read TASK.md, AGENTS.md, guide/dialogue.md and guide/style.jpg. Phase 1: write story.dialogue -> run studio.py audio -> inspect xsheet.md -> Phase 2: write anchored shots -> studio.py animatic.')

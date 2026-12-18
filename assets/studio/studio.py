@@ -6,9 +6,17 @@ if __name__=='__main__' and sys.argv[1:]==['doctor']:
     doctor()
     sys.exit(0)
 import wave, tempfile
-import sys,json,hashlib,subprocess as sp,os,shutil,math
+import sys,json,hashlib,subprocess as sp,os,shutil,math,re
 import numpy as np
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw,ImageFont
+VALID_CUTS=('normal','J','L','action','match','cutaway','insert','reaction','crosscut','smash','montage','jump','hold','offscreen','silent','continuous')
+VALID_SHOT_SIZES=('EWS','WS','MS','CU','ECU')
+VALID_SFX=('knock','slide','drop','step','sting','bell','door','creak','thunder','whoosh','pop','clock','wind','heart','rustle')
+VALID_PRESETS=('room','voiceover','memory','distant')
+VALID_MOODS=('calm','joy','happy','curious','shock','sad','angry')
+MARKER_RE=re.compile(r'\[([A-Za-z0-9_-]+)\]')
+def strip_markers(text):
+    return re.sub(r'\s+',' ',MARKER_RE.sub('',text)).strip()
 def require(ok,reason):
     if not ok:raise ValueError(reason)
 def run(*cmd):
@@ -26,13 +34,281 @@ def dimensions(j):
     return (1080,1920) if j["aspect"]=="9:16" else (1920,1080)
 def meaningful(s):
     return isinstance(s,str) and s.strip().lower() not in ("","ok","pass","fine","done","todo","test","ผ่าน","ดี","-","n/a","checked")
+def dialogue_hash(lines):
+    return hashlib.sha256(json.dumps(lines,ensure_ascii=False,sort_keys=True).encode('utf8')).hexdigest()
+def load_font(size):
+    for name in ('Mitr-Medium.ttf','Srisakdi-Bold.ttf'):
+        if P(name).is_file():
+            try:return ImageFont.truetype(name,size)
+            except OSError:pass
+    return ImageFont.load_default()
+def write_srt(cues):
+    subs=[f"{i}\n{stamp(c['start'])} --> {stamp(c['end'])}\n{c['text']}\n" for i,c in enumerate(cues,1)]
+    P('Thai.srt').write_text('\n'.join(subs),encoding='utf-8-sig')
+def summarize_lines(cues):
+    grouped={}
+    for c in cues:
+        idx=c['line']
+        lid=str(c.get('id') or f'd{idx+1:02d}')
+        if idx not in grouped:
+            grouped[idx]=dict(id=lid,line=idx,speaker=c['speaker'],start=c.get('lineStart',c['start']),end=c.get('lineEnd',c['end']),pages=[],markers={},phones='',g2pFixes=[])
+        g=grouped[idx]
+        g['start']=min(g['start'],c['start'])
+        g['end']=max(g['end'],c['end'])
+        g['pages'].append(dict(start=c['start'],end=c['end'],text=c['text']))
+        if c.get('markers'):g['markers'].update(c['markers'])
+        if c.get('phones') and not g['phones']:g['phones']=c['phones']
+        if c.get('g2pFixes') and not g['g2pFixes']:g['g2pFixes']=list(c['g2pFixes'])
+    out=[]
+    for idx in sorted(grouped):
+        g=grouped[idx]
+        g['frames']=g['end']-g['start']
+        g['sec']=round(g['frames']/60,2)
+        g['text']=' '.join(p['text'].replace('\n',' ').strip() for p in g['pages'])
+        out.append(g)
+    return out
+def cue_at_frame(cues,f):
+    for c in cues:
+        if c['start']<=f<c['end']:return c
+    return None
+def cut_relation(ln,s_start,s_end,speakers):
+    if ln['start']>=s_start and ln['end']<=s_end:
+        return 'inside'
+    if ln['start']<s_start and ln['end']>s_end:
+        return 'spans'
+    here=ln['speaker'] in speakers
+    if ln['start']<s_start:
+        return 'J-cut' if here else 'L-cut'
+    return 'L-cut' if here else 'J-cut'
+def shot_dialogue_links(s,lines):
+    s0,s1=s['start'],s['start']+s['frames']
+    speakers={a.get('speaker') or a.get('kind') for a in s.get('actors',[])}
+    out=[]
+    for ln in lines:
+        if ln['end']<=s0 or ln['start']>=s1:continue
+        out.append(dict(id=ln['id'],speaker=ln['speaker'],start=ln['start'],end=ln['end'],overlapStart=max(s0,ln['start']),overlapEnd=min(s1,ln['end']),relation=cut_relation(ln,s0,s1,speakers),text=ln['text']))
+    return out
+def write_xsheet(j,cues,include_shots=True):
+    lines=summarize_lines(cues)
+    d_end=max((ln['end'] for ln in lines),default=0)
+    shot_rows=[]
+    if include_shots and j.get('shots') and all('start' in s and isinstance(s.get('frames'),int) for s in j['shots']):
+        for i,s in enumerate(j['shots']):
+            links=shot_dialogue_links(s,lines)
+            shot_rows.append(dict(shot=i,start=s['start'],end=s['start']+s['frames'],frames=s['frames'],sec=round(s['frames']/60,2),cut=s.get('cut','normal'),shotSize=s.get('shotSize',''),set=s.get('set',''),beat=s.get('beat',''),dialogue=links))
+    data=dict(title=j.get('title',''),frames=j.get('frames',0),dialogueEnd=d_end,dialogueHash=dialogue_hash(j.get('dialogue',[])),lines=lines,shots=shot_rows)
+    save('xsheet.json',data)
+    md=[f"# X-Sheet — {j.get('title','')}",'']
+    md.append(f"- Target duration: `{j.get('frames',0)}` frames ({j.get('frames',0)/60:.2f}s @ 60 fps)")
+    md.append(f"- Dialogue ends at: `{d_end}` frames ({d_end/60:.2f}s)")
+    if d_end>j.get('frames',0):
+        md.append(f"- **WARNING:** Dialogue exceeds target by `{d_end-j.get('frames',0)}` frames ({(d_end-j.get('frames',0))/60:.2f}s)")
+    md+=['','## 1. Dialogue Track (Voice Lock)','| id | speaker | start | end | frames | sec | markers | text |','|---|---|---:|---:|---:|---:|---|---|']
+    for ln in lines:
+        txt=ln['text'].replace('|','/')
+        mks=', '.join(f'`@{k}={v}`' for k,v in ln.get('markers',{}).items()) or '-'
+        md.append(f"| `{ln['id']}` | {ln['speaker']} | {ln['start']} | {ln['end']} | {ln['frames']} | {ln['sec']:.2f} | {mks} | {txt} |")
+    if any(ln.get('phones') for ln in lines):
+        md+=['','## 1b. Thai Pronunciation Audit (G2P)','| id | auto-fix | phones |','|---|---|---|']
+        for ln in lines:
+            if not ln.get('phones'):continue
+            fx=', '.join(ln.get('g2pFixes',[])) or '-'
+            md.append(f"| `{ln['id']}` | {fx} | `{ln['phones']}` |")
+    if shot_rows:
+        md+=['','## 2. Shot-to-Dialogue Map (Picture Cut)','| shot | range | frames | sec | size | cut | set | beat | active dialogue |','|---:|---|---:|---:|---|---|---|---|---|']
+        for r in shot_rows:
+            dl='<br>'.join(f"`{d['id']}` [{d['speaker']}/{d['relation']}] {d['text'][:36]}{'…' if len(d['text'])>36 else ''}" for d in r['dialogue']) or '*(silent)*'
+            bt=r['beat'].replace('|','/')[:40]
+            md.append(f"| {r['shot']} | {r['start']}..{r['end']} | {r['frames']} | {r['sec']:.2f} | {r['shotSize'] or '-'} | {r['cut']} | {r['set']} | {bt} | {dl} |")
+    P('xsheet.md').write_text('\n'.join(md)+'\n',encoding='utf8')
+    return data
+def validate_dialogue(j,brief,assign_ids=False,check_bounds=True):
+    lines=j.get('dialogue',[])
+    require(isinstance(lines,list),'dialogue must be a list')
+    require(not lines or not brief.get('noSpeech'),'Brief requests silence')
+    seen_ids=set()
+    changed=False
+    for i,line in enumerate(lines):
+        label=f'Dialogue {i}: '
+        if 'id' in line:
+            lid=line['id']
+            require(isinstance(lid,str) and bool(re.fullmatch(r'[A-Za-z0-9_-]+',lid)),label+'id must match [A-Za-z0-9_-]+')
+        else:
+            lid=f'd{i+1:02d}'
+            if assign_ids:
+                line['id']=lid
+                changed=True
+        require(lid not in seen_ids,label+f'duplicate dialogue id "{lid}"')
+        seen_ids.add(lid)
+        require(meaningful(line.get('speaker')) and meaningful(line.get('text')),label+'speaker and text required')
+        if 'wav' in line:
+            require(line.get('voice')=='none' and P(line['wav']).is_file(),label+'invalid WAV')
+        else:
+            require(line.get('voice') in ('male','female'),label+'voice required')
+        require(not ('gap' in line and 'start' in line),label+'choose start or gap')
+        require(type(line.get('start',0)) is int and line.get('start',0)>=0,label+'invalid start')
+        if check_bounds:
+            require(line.get('start',0)<j['frames'],label+'start past story.frames')
+        require(type(line.get('gap',0)) is int and -30<=line.get('gap',0)<max(6000,j['frames']),label+'invalid gap')
+        require(math.isfinite(line.get('speed',.96)) and line.get('speed',.96)>0,label+'speed')
+        if 'pitch' in line:
+            require(math.isfinite(line['pitch']) and -6<=line['pitch']<=6,label+'pitch must be -6..6 semitones')
+        if 'voicePreset' in line:
+            require(line['voicePreset'] in VALID_PRESETS,label+'invalid voicePreset; use '+','.join(VALID_PRESETS))
+        if 'styleIndex' in line:
+            require(type(line['styleIndex']) is int and 0<=line['styleIndex']<512,label+'invalid styleIndex')
+        clean_text=strip_markers(line['text'])
+        require(meaningful(clean_text),label+'text empty after stripping [markers]')
+        pages=line.get('pages',[clean_text])
+        breaks=line.get('breaks',[])
+        require(isinstance(pages,list) and all(meaningful(t) and len(t.splitlines())<=2 for t in pages),label+'use one or two rows per page')
+        require(''.join(''.join(strip_markers(t) for t in pages).split())==''.join(clean_text.split()),label+'subtitle text mismatch')
+        require(len(pages)==len(breaks)+1 and all(type(n) is int and n>0 for n in breaks),label+'page timing')
+    return lines,changed
+ANCHOR_RE=re.compile(r'^([A-Za-z0-9_-]+)\.(start|end)([+-]\d+)?$')
+PCT_ANCHOR_RE=re.compile(r'^([A-Za-z0-9_-]+)\.(\d+(?:\.\d+)?)%([+-]\d+)?$')
+MARK_ANCHOR_RE=re.compile(r'^([A-Za-z0-9_-]+)@([A-Za-z0-9_-]+)([+-]\d+)?$')
+def resolve_anchor(spec,default_at,by_id,prev_end,total,label):
+    if spec is None:return None
+    if type(spec) is int:return spec
+    if isinstance(spec,str):
+        s=spec.strip()
+        if s=='start':return 0
+        if s=='end':return total
+        if s=='prev':return prev_end
+        mm=MARK_ANCHOR_RE.fullmatch(s)
+        if mm:
+            did,mk,off=mm.group(1),mm.group(2),int(mm.group(3) or 0)
+            require(did in by_id,f'{label} unknown dialogue id "{did}"')
+            mks=by_id[did].get('markers',{})
+            require(mk in mks,f'{label} unknown marker "@{mk}" in dialogue "{did}" (available: {list(mks)})')
+            return mks[mk]+off
+        mp=PCT_ANCHOR_RE.fullmatch(s)
+        if mp:
+            did,pct,off=mp.group(1),float(mp.group(2)),int(mp.group(3) or 0)
+            require(did in by_id,f'{label} unknown dialogue id "{did}"')
+            require(0<=pct<=100,f'{label} percent must be 0..100')
+            ln=by_id[did]
+            return ln['start']+round((ln['end']-ln['start'])*pct/100.0)+off
+        m=ANCHOR_RE.fullmatch(s)
+        require(bool(m),f'{label} invalid anchor "{spec}" (use start, end, prev, id.start±N, id.end±N, id.50%±N, id@marker±N, or object)')
+        did,at,off=m.group(1),m.group(2),int(m.group(3) or 0)
+        require(did in by_id,f'{label} unknown dialogue id "{did}"')
+        return by_id[did][at]+off
+    if isinstance(spec,dict):
+        if 'frame' in spec:
+            require(type(spec['frame']) is int,f'{label} anchor frame must be int')
+            return spec['frame']
+        if spec.get('shot')=='prev':
+            off=spec.get('offset',0)
+            require(type(off) is int,f'{label} anchor offset must be int')
+            return prev_end+off
+        did=spec.get('dialogue')
+        require(isinstance(did,str) and did in by_id,f'{label} unknown dialogue id "{did}"')
+        ln=by_id[did]
+        at=spec.get('at',default_at)
+        off=spec.get('offset',0)
+        require(type(off) is int,f'{label} anchor offset must be int')
+        if at=='marker':
+            mk=spec.get('marker')
+            mks=ln.get('markers',{})
+            require(isinstance(mk,str) and mk in mks,f'{label} unknown marker "{mk}" for "{did}"')
+            return mks[mk]+off
+        if at in ('pct','percent'):
+            pct=float(spec.get('pct',spec.get('percent',50)))
+            require(0<=pct<=100,f'{label} percent must be 0..100')
+            return ln['start']+round((ln['end']-ln['start'])*pct/100.0)+off
+        if at=='page':
+            pg=spec.get('page',0)
+            require(type(pg) is int and 0<=pg<len(ln['pages']),f'{label} invalid page {pg} for "{did}"')
+            edge=spec.get('edge',default_at)
+            require(edge in ('start','end'),f'{label} invalid page edge "{edge}"')
+            return ln['pages'][pg][edge]+off
+        require(at in ('start','end'),f'{label} anchor at must be start, end, marker, pct, or page')
+        return ln[at]+off
+    require(False,f'{label} invalid anchor')
+def uses_anchors(shots):
+    return any(any(k in s for k in ('from','to','cue','autoFrames')) for s in shots)
+def resolve_timeline(j,cues):
+    shots=j['shots']
+    require(len(shots)>0,'story.shots is empty. Run studio.py audio, inspect xsheet.md, then add shots.')
+    if not uses_anchors(shots):
+        cursor=0
+        for i,s in enumerate(shots):
+            require(isinstance(s.get('frames'),int) and s['frames']>=30,f'Shot {i} needs frames >=30 (or use from/to/cue anchors)')
+            s['start']=cursor
+            cursor+=s['frames']
+        return cursor
+    require(cues is not None,'Anchored shots require dialogue.json. Run studio.py audio first.')
+    by_id={ln['id']:ln for ln in summarize_lines(cues)}
+    total=j['frames']
+    n=len(shots)
+    req_start=[None]*n
+    req_end=[None]*n
+    prev_hint=0
+    for i,s in enumerate(shots):
+        lbl=f'Shot {i}'
+        if 'cue' in s:
+            cid=s['cue']
+            require(isinstance(cid,str) and cid in by_id,f'{lbl} unknown cue id "{cid}"')
+            ln=by_id[cid]
+            lead=s.get('lead',0)
+            tail=s.get('tail',0)
+            require(type(lead) is int and type(tail) is int,f'{lbl} lead/tail must be int')
+            if 'from' not in s:
+                req_start[i]=0 if (i==0 and 'lead' not in s) else ln['start']-lead
+            if 'to' not in s:
+                req_end[i]=ln['end']+tail
+        if 'from' in s:
+            req_start[i]=resolve_anchor(s['from'],'start',by_id,prev_hint,total,lbl+'.from')
+        if 'to' in s and s['to']!='next':
+            req_end[i]=resolve_anchor(s['to'],'end',by_id,prev_hint,total,lbl+'.to')
+        if req_end[i] is not None:
+            prev_hint=req_end[i]
+    cursor=0
+    for i,s in enumerate(shots):
+        lbl=f'Shot {i}'
+        if req_start[i] is not None:
+            if s.get('from')=='prev' or (isinstance(s.get('from'),dict) and s['from'].get('shot')=='prev'):
+                rs=resolve_anchor(s['from'],'start',by_id,cursor,total,lbl+'.from')
+                req_start[i]=rs
+            if i==0:
+                require(req_start[0]==0,f'Shot 0 starts at frame {req_start[0]}, must start at 0')
+            else:
+                diff=req_start[i]-cursor
+                require(diff==0,f'{"Gap" if diff>0 else "Overlap"} of {abs(diff)} frames between Shot {i-1} (end {cursor}) and {lbl} (start {req_start[i]}). Adjust anchors or omit to on Shot {i-1}.')
+            start_i=req_start[i]
+        else:
+            start_i=cursor
+        auto=False
+        has_manual_frames=isinstance(s.get('frames'),int) and not s.get('autoFrames') and 'to' not in s and 'cue' not in s
+        if req_end[i] is not None:
+            end_i=req_end[i]
+            auto=True
+        elif has_manual_frames:
+            end_i=start_i+s['frames']
+        elif i+1<n and req_start[i+1] is not None:
+            end_i=req_start[i+1]
+            auto=True
+        elif i==n-1:
+            end_i=total
+            auto=True
+        else:
+            require(False,f'{lbl}: specify frames, to, cue, or set from on Shot {i+1}')
+        dur=end_i-start_i
+        require(dur>=30,f'{lbl} resolved to {dur} frames ({start_i}..{end_i}), minimum 30')
+        s['start']=start_i
+        s['frames']=dur
+        if auto:s['autoFrames']=True
+        else:s.pop('autoFrames',None)
+        cursor=end_i
+    return cursor
 def mark_dialogue(j,levels):
     cues=read('dialogue.json')
-    subs=[]
+    write_srt(cues)
     peaks={}
-    for number,cue in enumerate(cues,1):
+    for cue in cues:
         left,right=cue['start'],cue['end']
-        subs.append(f"{number}\n{stamp(left)} --> {stamp(right)}\n{cue['text']}\n")
         for i,s in enumerate(j['shots']):
             start=s['start']
             lo,hi=max(left,start),min(right,start+s['frames'])
@@ -42,7 +318,6 @@ def mark_dialogue(j,levels):
             times=s['previewFrames']
             marks={peak,lo-start,hi-start-1}
             s['previewFrames']=times[:3]+sorted((set(times[3:])|marks)-set(times[:3]))
-    P('Thai.srt').write_text('\n'.join(subs),encoding='utf-8-sig')
     return peaks
 
 def mark_speech(j,levels,strict=True):
@@ -59,7 +334,7 @@ def mark_speech(j,levels,strict=True):
             times=s['previewFrames']
             s['previewFrames']=times[:3]+sorted((set(times[3:])|{peak})-set(times[:3]))
     return speech
-def prepare(use_levels=True):
+def prepare(use_levels=True,check_sets=True):
     j=read('story.json')
     brief=read('brief.json')
     for key in ['frames','aspect','title']:
@@ -74,33 +349,36 @@ def prepare(use_levels=True):
         require(meaningful(d.get('goal')) and meaningful(d.get('habit')),who+' needs goal and physical habit')
     if 'bpm' in j:
         require(math.isfinite(j['bpm']) and 20<=j['bpm']<=240,'Invalid bpm')
-    lines=j.get('dialogue',[])
-    require(isinstance(lines,list),'dialogue must be a list')
-    require(not lines or not brief.get('noSpeech'),'Brief requests silence')
-    for i,line in enumerate(lines):
-        label=f'Dialogue {i}: '
-        require(meaningful(line.get('speaker')) and meaningful(line.get('text')),label+'speaker and text required')
-        if 'wav' in line:
-            require(line.get('voice')=='none' and P(line['wav']).is_file(),label+'invalid WAV')
-        else:
-            require(line.get('voice') in ('male','female'),label+'voice required')
-        require(not ('gap' in line and 'start' in line),label+'choose start or gap')
-        require(type(line.get('start',0)) is int and 0<=line.get('start',0)<j['frames'],label+'invalid start')
-        require(type(line.get('gap',0)) is int and -30<=line.get('gap',0)<j['frames'],label+'invalid gap')
-        require(math.isfinite(line.get('speed',.96)) and line.get('speed',.96)>0,label+'speed')
-        if 'styleIndex' in line:
-            require(type(line['styleIndex']) is int and 0<=line['styleIndex']<512,label+'invalid styleIndex')
-        pages=line.get('pages',[line['text']])
-        breaks=line.get('breaks',[])
-        require(isinstance(pages,list) and all(meaningful(t) and len(t.splitlines())<=2 for t in pages),label+'use one or two rows per page')
-        require(''.join(''.join(pages).split())==''.join(line['text'].split()),label+'subtitle text mismatch')
-        require(len(pages)==len(breaks)+1 and all(type(n) is int and n>0 for n in breaks),label+'page timing')
-    cursor=0
+    lines,_=validate_dialogue(j,brief,assign_ids=False,check_bounds=True)
+    cues=None
+    if lines and P('dialogue.json').exists():
+        cues=read('dialogue.json')
+        if P('xsheet.json').exists():
+            try:
+                xs=read('xsheet.json')
+                if xs.get('dialogueHash') and xs['dialogueHash']!=dialogue_hash(lines):
+                    print('Warning: story.dialogue changed since last studio.py audio. Run studio.py audio or preview to refresh xsheet and anchors.',file=sys.stderr)
+            except (OSError,ValueError):pass
+    cursor=resolve_timeline(j,cues)
+    require(cursor==j['frames'] and cursor>=60,f'Timeline total ({cursor}) does not match requested duration ({j["frames"]})')
     subs=[]
     for i,s in enumerate(j['shots']):
         name=f'Shot {i}'
         require(s['beat'].strip() and isinstance(s['frames'],int) and s['frames']>=30,name+' needs action and >=30 frames')
         require(meaningful(s['set']) and meaningful(j['locations'].get(s['set'])),name+' missing location or landmarks')
+        if 'cut' in s:
+            require(s['cut'] in VALID_CUTS,name+' invalid cut tag; use one of '+','.join(VALID_CUTS))
+        if 'shotSize' in s:
+            require(s['shotSize'] in VALID_SHOT_SIZES,name+' invalid shotSize; use '+','.join(VALID_SHOT_SIZES))
+        for tr_k in ('fadeIn','fadeOut','dissolve'):
+            if tr_k in s:
+                require(type(s[tr_k]) is int and 0<=s[tr_k]<=s['frames'],name+f' invalid {tr_k}')
+        if 'flash' in s:
+            fl=s['flash']
+            if isinstance(fl,list):
+                require(len(fl)>=1 and type(fl[0]) is int and 0<=fl[0]<=s['frames'],name+' invalid flash')
+            else:
+                require(type(fl) is int and 0<=fl<=s['frames'],name+' invalid flash')
         if 'caption' in s:
             rows=s['caption']
             require(j['aspect']=='9:16' and isinstance(rows,list) and 1<=len(rows)<=2 and all(isinstance(row,str) for row in rows) and ''.join(''.join(rows).split())==''.join(s['text'].split()),name+' caption must match speech text')
@@ -121,9 +399,11 @@ def prepare(use_levels=True):
             require(type(s['styleIndex']) is int and 0<=s['styleIndex']<512,name+' invalid styleIndex')
         require(len(active)<=1,name+' one visible speaking actor per dialogue track')
         for actor in s['actors']:
+            if 'mood' in actor:
+                require(actor['mood'] in VALID_MOODS,name+' unknown mood')
             if actor['kind'] in cast:
                 role=cast[actor['kind']]
-                require(actor.get('mood','calm') in ('calm','joy','shock','sad','angry'),name+' unknown mood')
+                require(actor.get('mood','calm') in VALID_MOODS,name+' unknown mood')
                 require(actor.get('gesture','rest') in ('rest','point','offer','shrug','wave','chest'),name+' unknown gesture')
                 require(-1<=actor.get('lookY',0)<=1 and -1<=actor.get('look',1)<=1,name+' invalid gaze')
                 if role['rig'] in ('bot','cat'):
@@ -134,7 +414,7 @@ def prepare(use_levels=True):
             for point in [actor['at'],actor.get('to',actor['at'])]:
                 require(len(point)==3 and all(math.isfinite(x) for x in point) and point[2]>0,name+' actor placement')
         for fx,at,*pan in s['fx']:
-            require(fx in ('knock','slide','drop','step','sting'),name+' unknown effect '+str(fx))
+            require(fx in VALID_SFX,name+' unknown effect '+str(fx))
             require(0<=at<s['frames']/60 and len(pan)<=1 and all(abs(p)<=1 for p in pan),name+' effect')
         if brief.get('noSpeech'):require(s['voice']=='none' and not s.get('wav'),name+' user requested no dialogue')
         base=[math.floor(q*(s['frames']-1)+.5) for q in (.09,.5,.91)]
@@ -147,19 +427,19 @@ def prepare(use_levels=True):
         extra={min(s['frames']-1,max(0,round(t*60)+delta)) for t in marks for delta in (-4,-1,0,1,4)}
         extra.update([0,s["frames"]-1])
         s['previewFrames']=base+sorted(extra-set(base))
-        s['start']=cursor
-        cursor+=s['frames']
-        if s['text']:subs.append(str(len(subs)+1)+'\n'+stamp(s['start'])+' --> '+stamp(cursor)+'\n'+s['text']+'\n')
-    require(cursor==j['frames'] and cursor>=60,'Timeline total does not match requested duration')
+        if s['text']:subs.append(str(len(subs)+1)+'\n'+stamp(s['start'])+' --> '+stamp(s['start']+s['frames'])+'\n'+s['text']+'\n')
     if use_levels and P('levels.json').exists():
         existing=read('levels.json')
         if len(existing)==cursor:mark_speech(j,existing,strict=False)
     save('story.json',j)
+    if cues is not None:
+        write_xsheet(j,cues,include_shots=True)
     if not lines:
         if any(s['voice']!='none' or 'wav' in s for s in j['shots']):
             print('Warning: using legacy per-shot voice. Prefer story.dialogue for continuous speech.',file=sys.stderr)
         P('Thai.srt').write_text('\n'.join(subs),encoding='utf-8-sig')
-    run('node','art.js','sets')
+    if check_sets:
+        run('node','art.js','sets')
     return j
 def digest(j):
     h=hashlib.sha256()
@@ -198,9 +478,86 @@ def filehash(path):
     with open(path,'rb') as f:
         for chunk in iter(lambda:f.read(1048576),b''):h.update(chunk)
     return h.hexdigest()
-def evidence(i,s):
-    return [dict(file=f'proof/{i}-{b}.png',frame=n,observation='') for b,n in enumerate(s['previewFrames'])]
-def proof(j):
+def lint_editing(j,cues=None):
+    tips=[]
+    shots=j.get('shots',[])
+    lines=summarize_lines(cues) if cues else []
+    # 1. Long single-shot coverage for a long dialogue/narration line (>4s covered by only 1 shot)
+    for ln in lines:
+        if ln['frames']<=240:continue
+        covering=[i for i,s in enumerate(shots) if not (ln['end']<=s['start'] or ln['start']>=s['start']+s['frames'])]
+        if len(covering)==1 and shots[covering[0]].get('cut')!='hold':
+            tips.append(f"{covering[0]} long dialogue {ln['id']} ({ln['sec']:.1f}s) stays on 1 shot; consider cutting to insert/cutaway/reaction using [marker] or % anchor (or set cut='hold')")
+    for i,s in enumerate(shots):
+        cut_tag=s.get('cut','normal')
+        # 2. Long hold > 6s without explicit cut='hold' or title
+        if s['frames']>360 and cut_tag!='hold' and not s.get('title'):
+            tips.append(f"{i} long shot ({s['frames']/60:.1f}s > 6s); split into multiple shots for stronger rhythm or set cut='hold'")
+        # 3. Title length check (long single-line title loses golden flourishes & risks crossing landmarks)
+        if s.get('title'):
+            t0,t1=s['title'][0],s['title'][1]
+            vis=len(re.sub(r'[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\s]','',t0))
+            if not t1 and vis>9:
+                tips.append(f"{i} single-line title '{t0}' is wide; split into 2 lines ['top','sub'] to match VENT 03 with golden flourishes")
+        # 4. Built-in room wall-clock clearance (clock sits at x=516, y=148)
+        if j.get('aspect')=='16:9' and s.get('set')=='room':
+            for a in s.get('actors',[]):
+                if a.get('kind')=='boy':
+                    for pt in (a['at'],a.get('to',a['at'])):
+                        head_y=pt[1]-174*pt[2]
+                        if abs(pt[0]-516)<105*pt[2] and abs(head_y-148)<95*pt[2]:
+                            tips.append(f"{i} boy head/hat near room wall clock (516,148); shift x clear of clock")
+                            break
+        # 4b. Built-in granny/ghost origin is at HEAD (~255), not feet (~450)
+        for a in s.get('actors',[]):
+            if a.get('kind') in ('granny','ghost'):
+                for pt in (a['at'],a.get('to',a['at'])):
+                    if pt[1]>320:
+                        tips.append(f"{i} {a['kind']} y={pt[1]} looks too low (origin is at HEAD ~220..270, not feet)")
+                        break
+        # 5. Consecutive shot zoom repeat in same set (risk of unintentional jump cut)
+        if i>0:
+            prev=shots[i-1]
+            if prev['set']==s['set'] and cut_tag not in ('jump','match','montage','hold') and not s.get('title') and not prev.get('title'):
+                cx0,cy0,z0=prev['camera'][:3]
+                cx1,cy1,z1=s['camera'][:3]
+                if abs(z1-z0)<0.12 and math.hypot(cx1-cx0,cy1-cy0)<45:
+                    tips.append(f"{i} similar camera framing to Shot {i-1} in same set '{s['set']}'; vary shotSize/zoom or mark cut='jump'")
+            # 6. Basic 180-degree / eyeline check for alternating single-actor dialogue
+            if len(prev.get('actors',[]))==1 and len(s.get('actors',[]))==1 and prev['set']==s['set'] and cut_tag not in ('jump','match','montage'):
+                a0,a1=prev['actors'][0],s['actors'][0]
+                k0=a0.get('speaker') or a0.get('kind')
+                k1=a1.get('speaker') or a1.get('kind')
+                if k0!=k1 and bool(a0.get('flip'))==bool(a1.get('flip')) and (a0['at'][0]<480)==(a1['at'][0]<480):
+                    tips.append(f"{i} eyeline/180-deg check: {k0} (Shot {i-1}) and {k1} (Shot {i}) face same way on same side; flip or mirror side")
+    return tips
+def key_sample_indices(s):
+    pf=s['previewFrames']
+    if len(pf)<=6:return list(range(len(pf)))
+    keep={0,1,2}
+    marks=s.get('inspect',[])+[cue[1] for cue in s.get('fx',[])]
+    center_frames={min(s['frames']-1,max(0,round(t*60))) for t in marks}
+    center_frames.update([0,s['frames']-1])
+    for b,n in enumerate(pf):
+        if n in center_frames:keep.add(b)
+    # Also include any peak frame not adjacent (±1..4) to an fx/inspect mark
+    neighbor_frames={min(s['frames']-1,max(0,round(t*60)+d)) for t in marks for d in (-4,-1,1,4)}
+    for b,n in enumerate(pf):
+        if b>=3 and n not in neighbor_frames:keep.add(b)
+    return sorted(keep)
+def evidence(i,s,cues=None):
+    pf=s['previewFrames']
+    out=[]
+    for b in key_sample_indices(s):
+        n=pf[b]
+        gf=s['start']+n
+        row=dict(file=f'proof/{i}-{b}.png',frame=n,globalFrame=gf,observation='')
+        if cues is not None:
+            c=cue_at_frame(cues,gf)
+            row['cue']=dict(id=c.get('id'),speaker=c['speaker'],text=c['text'].replace('\n',' ')) if c else None
+        out.append(row)
+    return out
+def proof(j,audio_ready=False):
     w,h=dimensions(j)
     pw,ph=w//4,h//4
     tw,th=w//4,h//4
@@ -209,25 +566,51 @@ def proof(j):
     if P('review.json').exists() and P('proof/report.json').exists():
         shutil.copyfile('review.json','review.previous.json')
     P('proof/report.json').unlink(missing_ok=True)
-    run(sys.executable,'audio.py')
-    if j.get('dialogue'):run('node','captions.js')
+    if not audio_ready:
+        run(sys.executable,'audio.py')
+        if j.get('dialogue'):run('node','captions.js')
     check_audio(j)
+    cues=read('dialogue.json') if (j.get('dialogue') and P('dialogue.json').exists()) else None
+    lines=summarize_lines(cues) if cues else []
     speech=mark_speech(j,read('levels.json'))
     save('story.json',j)
+    if cues is not None:
+        write_xsheet(j,cues,include_shots=True)
     run('node','art.js','preview')
-    notes=[]
+    font=load_font(max(11,round(th*0.044)))
+    cast=read('cast.json')
+    known_speakers={'narrator','boy','granny','ghost'}|set(cast.keys())|{a.get('speaker') or a.get('kind') for s in j['shots'] for a in s.get('actors',[])}
+    notes=lint_editing(j,cues)
+    for ln in lines:
+        if ln['speaker'] not in known_speakers:
+            notes.append(f'dialogue {ln["id"]}: speaker "{ln["speaker"]}" not in cast.json or any shot actor')
     files=[]
+    bar=38
+    shot_links={}
     for i,s in enumerate(j['shots']):
+        links=shot_dialogue_links(s,lines) if lines else []
+        shot_links[i]=links
         if i%4==0:
-            page=Image.new('RGB',(tw*4,(th+30)*min(4,len(j['shots'])-i)),(23,23,36))
+            page=Image.new('RGB',(tw*4,(th+bar)*min(4,len(j['shots'])-i)),(23,23,36))
             pen=ImageDraw.Draw(page)
         ref=reference(s)
-        x,y=tw*3,i%4*(th+30)
+        x,y=tw*3,i%4*(th+bar)
         with Image.open(f'guide/vent/shot-{ref}.jpg') as refimg:
             refimg.thumbnail((tw,th))
             page.paste(refimg,(x,y+(th-refimg.height)//2))
-        pen.text((x+12,y+th+6),f'VENT {ref:02d}   /   reference only',fill='#99e5df')
+        pen.text((x+12,y+th+6),f'VENT {ref:02d}   /   reference only',fill='#99e5df',font=font)
         if s.get('title') and s['actors']:notes.append(f'{i} title and actor share the frame. Check face clearance.')
+        if s.get('title') and links:notes.append(f'{i} title card overlaps dialogue {[d["id"] for d in links]}; prefer starting title shot after dialogue ends')
+        speakers={a.get('speaker') or a.get('kind') for a in s.get('actors',[])}
+        cut_tag=s.get('cut','normal')
+        for d in links:
+            if d['speaker']=='narrator':continue
+            next_j=d['relation']=='J-cut' and d['start']>=s['start'] and i+1<len(j['shots']) and j['shots'][i+1].get('cut')=='J'
+            prev_l=d['relation']=='L-cut' and d['start']<s['start'] and i>0 and j['shots'][i-1].get('cut')=='L'
+            if d['speaker'] not in speakers and cut_tag not in ('reaction','offscreen','J','L','insert','cutaway','montage','crosscut','match','action') and not next_j and not prev_l and not s.get('title'):
+                notes.append(f'{i} dialogue {d["id"]} ({d["speaker"]}, {d["relation"]}) plays without speaker in frame; confirm or set cut')
+        if cut_tag=='silent' and links:
+            notes.append(f'{i} marked cut=silent but overlaps dialogue {[d["id"] for d in links]}')
         for actor in s['actors']:
             for point in [actor['at'],actor.get('to',actor['at'])]:
                 x,y,z=point
@@ -236,12 +619,17 @@ def proof(j):
         prev=None
         if s['set'] not in ('pond','room') and not s.get('title'):
             notes.append(f'{i} custom scene: compare silhouette, light and depth with guide/style.jpg')
+        fl=s.get('flash')
+        flen=fl[0] if isinstance(fl,list) else (fl or 0)
         for b,n in enumerate(ticks(s)):
+            local_n=n-s['start']
+            is_fade_edge=(local_n<s.get('fadeIn',0)) or (local_n>=s['frames']-s.get('fadeOut',0)) or (local_n<flen)
             with Image.open(f'proof/{i}-{b}.png') as im:
                 require(im.size==(pw,ph) and im.getchannel('A').getextrema()==(255,255),f'Shot {i} empty edges')
                 gray=np.asarray(im.convert('L'),dtype=float)
-                require(gray.std()>4 and 6<gray.mean()<249,f'Shot {i} flat/black/white')
-                if gray.mean()<28:notes.append(f'{i}/{b} check shadow detail')
+                if not is_fade_edge:
+                    require(gray.std()>4 and 6<gray.mean()<249,f'Shot {i} flat/black/white')
+                    if gray.mean()<28:notes.append(f'{i}/{b} check shadow detail')
                 if b<3 and prev is not None and np.mean(abs(gray-prev))<.15:notes.append(f'{i}/{b} held frame?')
                 if b==1:
                     view=gray[:int(ph*.69)]
@@ -249,26 +637,33 @@ def proof(j):
                         notes.append(f'{i} nearly identical to preceding composition above captions')
                     previous=view
                 prev=gray
+                cue_lbl=''
+                if cues is not None:
+                    ac=cue_at_frame(cues,n)
+                    if ac:
+                        snippet=ac['text'].replace('\n',' ').strip()
+                        if len(snippet)>22:snippet=snippet[:21]+'…'
+                        cue_lbl=f"  {ac.get('id','')} [{ac['speaker']}]: {snippet}"
                 if b>=3:
-                    x,y=(b-3)%3*tw,((b-3)//3%4)*(th+30)
+                    x,y=(b-3)%3*tw,((b-3)//3%4)*(th+bar)
                     if (b-3)%12==0:
-                        strip=Image.new('RGB',(tw*3,(th+30)*min(4,math.ceil((len(ticks(s))-b)/3))),(23,23,36))
+                        strip=Image.new('RGB',(tw*3,(th+bar)*min(4,math.ceil((len(ticks(s))-b)/3))),(23,23,36))
                     strip.paste(im.resize((tw,th),Image.Resampling.LANCZOS),(x,y))
-                    ImageDraw.Draw(strip).text((x+10,y+th+5),f'Shot {i}    +{n-s["start"]}f    {stamp(n)}',fill='#ffe4ae')
+                    ImageDraw.Draw(strip).text((x+10,y+th+4),f'Shot {i} +{n-s["start"]}f {stamp(n)}{cue_lbl}',fill='#ffe4ae',font=font)
                     if (b-3)%12==11 or b==len(ticks(s))-1:
                         file=f'proof/event-{i}-{(b-3)//12}.jpg'
                         strip.save(file,quality=94)
                         files.append(file)
                     continue
-                x,y=b*tw,i%4*(th+30)
+                x,y=b*tw,i%4*(th+bar)
                 page.paste(im.resize((tw,th),Image.Resampling.LANCZOS),(x,y))
-                pen.text((x+12,y+th+6),f'Shot {i}     {stamp(n)}',fill='#ffe4ae')
+                pen.text((x+10,y+th+4),f'Shot {i} {stamp(n)}{cue_lbl}',fill='#ffe4ae',font=font)
         if i%4==3 or i==len(j['shots'])-1:
             file=f'proof/sheet-{i//4}.jpg'
             page.save(file,quality=94)
             files.append(file)
-    save('proof/report.json',dict(hash=digest(j),speechPeakFrames=speech,preview=[pw,ph],sheets=files,images={f:filehash(f) for f in files+sorted({f"guide/vent/shot-{reference(s)}.jpg" for s in j["shots"]})},warnings=notes,shots=len(j['shots'])))
-    save('review.json',[dict(shot=i,beat=s['beat'],proof=proof_id(i,s),warnings=[n for n in notes if n.startswith(str(i)+' ') or n.startswith(str(i)+'/')],vent=reference(s),samples=evidence(i,s),anatomy='',continuity='',sound='',typography='',comparison='',visual='',motion='',resolution='',checked=False) for i,s in enumerate(j['shots'])])
+    save('proof/report.json',dict(hash=digest(j),speechPeakFrames=speech,preview=[pw,ph],sheets=files,images={f:filehash(f) for f in files+sorted({f"guide/vent/shot-{reference(s)}.jpg" for s in j["shots"]})},warnings=notes,shots=len(j['shots']),dialogueMap={str(i):shot_links[i] for i in range(len(j['shots']))}))
+    save('review.json',[dict(shot=i,start=s['start'],frames=s['frames'],cut=s.get('cut','normal'),beat=s['beat'],dialogue=shot_links[i],proof=proof_id(i,s),warnings=[n for n in notes if n.startswith(str(i)+' ') or n.startswith(str(i)+'/')],vent=reference(s),samples=evidence(i,s,cues),anatomy='',continuity='',sound='',typography='',comparison='',visual='',motion='',resolution='',checked=False) for i,s in enumerate(j['shots'])])
     print('Open every sheet and event strip listed in proof/report.json, then record observations in review.json',notes)
 def encoder(size):
     codecs=['hevc_nvenc','hevc_amf','hevc_qsv','hevc_videotoolbox','libx265']
@@ -382,6 +777,12 @@ def verify(j,file):
     # Decode once, keep a small frame for temporal checks and compare all sampled views.
     cmd=['ffmpeg','-v','error','-xerror','-i',file,'-map','0:v','-vf',f'scale={rw}:{rh}:flags=area','-pix_fmt','rgb24','-f','rawvideo','-','-map','0:a','-f','null','-']
     cuts={s['start'] for s in j['shots']}
+    flash_frames=set()
+    for s in j['shots']:
+        fl=s.get('flash')
+        flen=fl[0] if isinstance(fl,list) else (fl or 0)
+        if flen>0:
+            flash_frames.update(range(s['start'],min(s['start']+s['frames'],s['start']+flen+2)))
     flags=[]
     held=0
     with sp.Popen(cmd,stdout=sp.PIPE,bufsize=16*1024*1024) as dec:
@@ -392,7 +793,7 @@ def verify(j,file):
             frame=np.frombuffer(data,np.uint8).reshape(rh,rw,3).astype('int16')
             delta=0 if n in cuts else np.mean(abs(frame-prev))
             held=held+1 if n not in cuts and delta<.025 else 0
-            if delta>18 or held==90:flags.append(n)
+            if (delta>18 and n not in flash_frames) or held==90:flags.append(n)
             prev=frame
             if n in targets:
                 i,b=targets[n]
@@ -404,21 +805,188 @@ def verify(j,file):
     result=dict(width=w,height=h,seconds=j['frames']/60,sizeMB=P(file).stat().st_size/1e6,codec=v['codec_name'],frames=j['frames'],worstRGB=max(diffs),inspectFrames=flags)
     require(max(diffs)<9,'Image differs from reviewed proof')
     return result
+def wrap_card_text(draw,text,font,max_w):
+    if not text:return []
+    out=[]
+    for para in text.splitlines():
+        cur=''
+        for ch in para:
+            test=cur+ch
+            if cur and draw.textlength(test,font=font)>max_w:
+                out.append(cur.strip())
+                cur=ch.lstrip()
+            else:
+                cur=test
+        if cur.strip():out.append(cur.strip())
+    return out
+def cmd_audio():
+    j=read('story.json')
+    brief=read('brief.json')
+    for key in ['frames','aspect','title']:
+        require(j.get(key)==brief[key],'Mismatch with brief.json: '+key)
+    require(j['aspect'] in ['9:16','16:9'],'Unsupported aspect')
+    lines,changed=validate_dialogue(j,brief,assign_ids=True,check_bounds=False)
+    if changed:save('story.json',j)
+    run(sys.executable,'audio.py','--dialogue-only')
+    if lines:run('node','captions.js')
+    cues=read('dialogue.json') if P('dialogue.json').exists() else []
+    write_srt(cues)
+    include_shots=False
+    if j.get('shots') and all(s.get('beat','').strip() for s in j['shots']):
+        try:
+            resolve_timeline(j,cues)
+            include_shots=True
+        except ValueError:
+            include_shots=False
+    xs=write_xsheet(j,cues,include_shots=include_shots)
+    print(f"Audio OK: {len(xs['lines'])} lines, ends at frame {xs['dialogueEnd']} ({xs['dialogueEnd']/60:.2f}s / target {j['frames']/60:.2f}s)")
+    print('Wrote voice.wav, mix.wav, dialogue.json, Thai.srt, xsheet.json, xsheet.md')
+    if xs['dialogueEnd']>j['frames']:
+        print(f"WARNING: dialogue exceeds brief by {xs['dialogueEnd']-j['frames']} frames ({(xs['dialogueEnd']-j['frames'])/60:.2f}s). Trim lines, increase speed, or revise brief.json.",file=sys.stderr)
+    for ln in xs['lines']:
+        mk=' '.join(f'@{k}={v}' for k,v in ln.get('markers',{}).items())
+        fx=' [g2p-fix: '+','.join(ln['g2pFixes'])+']' if ln.get('g2pFixes') else ''
+        print(f"  {ln['id']} [{ln['speaker']}] {ln['start']}..{ln['end']} ({ln['frames']}f, {ln['sec']:.2f}s){' '+mk if mk else ''}{fx}: {ln['text']}")
+def cmd_animatic(cards_only=False):
+    j0=read('story.json')
+    brief=read('brief.json')
+    lines,_=validate_dialogue(j0,brief,assign_ids=False,check_bounds=False)
+    need_audio=not P('mix.wav').is_file() or (lines and not P('dialogue.json').is_file())
+    if lines and P('xsheet.json').is_file():
+        try:
+            if read('xsheet.json').get('dialogueHash')!=dialogue_hash(lines):need_audio=True
+        except (OSError,ValueError):need_audio=True
+    if need_audio and lines:
+        run(sys.executable,'audio.py','--dialogue-only')
+        run('node','captions.js')
+    j=prepare(use_levels=True,check_sets=False)
+    if not P('mix.wav').is_file():
+        run(sys.executable,'audio.py')
+        if j.get('dialogue'):run('node','captions.js')
+    else:
+        try:check_audio(j)
+        except ValueError:
+            run(sys.executable,'audio.py')
+            if j.get('dialogue'):run('node','captions.js')
+    cues=read('dialogue.json') if (j.get('dialogue') and P('dialogue.json').exists()) else []
+    write_xsheet(j,cues,include_shots=True)
+    w,h=dimensions(j)
+    aw,ah=w//4,h//4
+    if aw%2:aw+=1
+    if ah%2:ah+=1
+    adir=P('proof/animatic')
+    if adir.exists():shutil.rmtree(adir)
+    adir.mkdir(parents=True,exist_ok=True)
+    f_hdr=load_font(max(13,round(ah*0.048)))
+    f_body=load_font(max(14,round(ah*0.052)))
+    f_sub=load_font(max(13,round(ah*0.048)))
+    bounds={0,j['frames']}
+    for s in j['shots']:
+        bounds.add(s['start'])
+        bounds.add(s['start']+s['frames'])
+    for c in cues:
+        if 0<=c['start']<=j['frames']:bounds.add(c['start'])
+        if 0<=c['end']<=j['frames']:bounds.add(c['end'])
+    pts=sorted(p for p in bounds if 0<=p<=j['frames'])
+    def shot_of(f):
+        for i,s in enumerate(j['shots']):
+            if s['start']<=f<s['start']+s['frames']:return i,s
+        return len(j['shots'])-1,j['shots'][-1]
+    list_lines=[]
+    for idx,(a,b) in enumerate(zip(pts,pts[1:])):
+        if b<=a:continue
+        si,s=shot_of(a)
+        ac=cue_at_frame(cues,a)
+        thumb=P(f'proof/{si}-1.png')
+        has_thumb=(not cards_only) and thumb.is_file()
+        if has_thumb:
+            img=Image.open(thumb).convert('RGBA').resize((aw,ah),Image.Resampling.LANCZOS)
+            ov=Image.new('RGBA',(aw,ah),(0,0,0,0))
+            od=ImageDraw.Draw(ov)
+            od.rectangle([0,0,aw,round(ah*0.18)],fill=(14,16,28,195))
+            if ac:od.rectangle([0,round(ah*0.76),aw,ah],fill=(14,16,28,210))
+            img=Image.alpha_composite(img,ov).convert('RGB')
+        else:
+            img=Image.new('RGB',(aw,ah),(28,32,48))
+            dr=ImageDraw.Draw(img)
+            dr.rectangle([0,0,aw,round(ah*0.16)],fill=(18,21,34))
+            dr.rectangle([0,round(ah*0.74),aw,ah],fill=(18,21,34))
+        dr=ImageDraw.Draw(img)
+        cut_tag=s.get('cut','normal')
+        hdr=f"SHOT {si} [{cut_tag}] · {s['set']} · {a}..{b} ({(s['frames']/60):.2f}s)"
+        dr.text((12,8),hdr,fill='#99e5df',font=f_hdr)
+        if not has_thumb:
+            by=round(ah*0.24)
+            for ln in wrap_card_text(dr,f"BEAT: {s['beat']}",f_body,aw-24)[:6]:
+                dr.text((12,by),ln,fill='#f4f1ea',font=f_body)
+                by+=round(ah*0.072)
+            actors=', '.join(a_.get('speaker') or a_.get('kind') for a_ in s.get('actors',[])) or 'none'
+            dr.text((12,min(round(ah*0.66),by+8)),f"actors: {actors}",fill='#b8c0d9',font=f_hdr)
+        else:
+            dr.text((12,round(ah*0.085)),s['beat'][:48],fill='#f4f1ea',font=f_hdr)
+        if ac:
+            sy=round(ah*0.78)
+            sub_txt=f"{ac.get('id','')} [{ac['speaker']}]: {ac['text'].replace(chr(10),' ')}"
+            for ln in wrap_card_text(dr,sub_txt,f_sub,aw-24)[:2]:
+                dr.text((12,sy),ln,fill='#ffe4ae',font=f_sub)
+                sy+=round(ah*0.072)
+        seg=adir/f'seg-{idx:04d}.png'
+        img.save(seg)
+        rel=seg.resolve().as_posix().replace("'","'\\''")
+        list_lines.append(f"file '{rel}'")
+        list_lines.append(f"duration {(b-a)/60:.6f}")
+    if list_lines:
+        list_lines.append(list_lines[-2])
+    lst=adir/'list.txt'
+    lst.write_text('\n'.join(list_lines)+'\n',encoding='utf8')
+    sp.run(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i',str(lst),'-i','mix.wav','-fps_mode','cfr','-r','60','-c:v','libx264','-preset','ultrafast','-crf','28','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-b:a','128k','-t',f"{j['frames']/60:.6f}",'-movflags','+faststart','animatic.mp4'],check=True)
+    print(f"Animatic OK: animatic.mp4 ({len(pts)-1} segments, {j['frames']/60:.2f}s, {aw}x{ah})")
+    tips=lint_editing(j,cues)
+    if tips:print('Edit tips:',tips)
 def main():
-    if len(sys.argv)!=2 or sys.argv[1] not in ('check','preview','preflight','render','publish','verify'):
-        raise SystemExit('Use doctor, check, preview, preflight, render, publish or verify')
-    mode=sys.argv[1]
-    job=prepare(use_levels=mode!="preview")
-    if mode=='preview':proof(job)
-    elif mode=='preflight':preflight(job)
+    args=sys.argv[1:]
+    if not args or args[0] not in ('audio','check','animatic','preview','preflight','render','publish','verify'):
+        raise SystemExit('Use doctor, audio, check, animatic, preview, preflight, render, publish or verify')
+    mode=args[0]
+    if mode=='audio':
+        cmd_audio()
+        return
+    if mode=='animatic':
+        cmd_animatic(cards_only='--cards' in args[1:])
+        return
+    if mode=='preview':
+        j0=read('story.json')
+        brief=read('brief.json')
+        has_dialogue=bool(j0.get('dialogue'))
+        if has_dialogue:
+            validate_dialogue(j0,brief,assign_ids=False,check_bounds=False)
+            if uses_anchors(j0.get('shots',[])):
+                run(sys.executable,'audio.py','--dialogue-only')
+                run('node','captions.js')
+            job=prepare(use_levels=False)
+            run(sys.executable,'audio.py')
+            run('node','captions.js')
+            if uses_anchors(job.get('shots',[])):
+                job=prepare(use_levels=True)
+            proof(job,audio_ready=True)
+        else:
+            job=prepare(use_levels=False)
+            proof(job,audio_ready=False)
+        return
+    job=prepare(use_levels=True)
+    if mode=='preflight':preflight(job)
     elif mode=='render':render(job)
     elif mode=='publish':publish(job)
     elif mode=='verify':
         preflight(job)
         require(read('delivery.json')['sha256']==filehash('final.mp4'),'Final file changed after publish')
         print(verify(job,'final.mp4'))
-    elif mode=='check':print('Timeline OK',job['frames'])
-    else:raise ValueError('Use check, preview, preflight, render, publish or verify')
+    elif mode=='check':
+        cues=read('dialogue.json') if (job.get('dialogue') and P('dialogue.json').exists()) else None
+        print('Timeline OK',job['frames'],'frames,',len(job['shots']),'shots')
+        tips=lint_editing(job,cues)
+        if tips:print('Edit tips:',tips)
+    else:raise ValueError('Use audio, check, animatic, preview, preflight, render, publish or verify')
 
 
 if __name__=='__main__':

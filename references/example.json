@@ -4,105 +4,106 @@
   "bpm": 80,
   "dialogue": [
     {
+      "id": "d01",
       "speaker": "boy",
       "voice": "male",
+      "pitch": 1.8,
       "phones": "siaŋ↗ ʔa↓.raj→ na↑",
-      "text": "เสียงอะไรนะ",
+      "text": "เสียง [turn] อะไรนะ",
       "start": 40
     },
     {
+      "id": "d02",
       "speaker": "granny",
       "voice": "female",
       "phones": "jaːj→ ʔeːŋ→ luːk↘",
       "text": "ยายเองลูก",
-      "start": 162
+      "gap": 42
     }
   ],
   "shots": [
     {
-      "beat": "เสียงดังใต้สะพาน ปั้นหันหาแสง",
-      "frames": 180,
+      "beat": "ภาพกว้างริมบ่อ ปั้นสะดุ้งกับแสงแดงสะท้อนในน้ำ",
+      "shotSize": "WS",
+      "cut": "normal",
+      "fadeIn": 18,
+      "to": "d01@turn",
       "set": "pond",
       "prop": "reflection",
       "actors": [
         {
           "kind": "boy",
-          "at": [
-            313,
-            456,
-            1.36
-          ],
-          "shock": true
+          "at": [313, 456, 1.36],
+          "mood": "curious"
         }
       ],
-      "camera": [
-        480,
-        270,
-        1,
-        480,
-        264,
-        1.27
-      ],
+      "camera": [480, 270, 1, 480, 266, 1.12],
       "voice": "none",
       "text": "",
       "fx": [
-        [
-          "drop",
-          0.1,
-          0.55
-        ]
+        ["drop", 0.1, 0.55]
       ]
     },
     {
+      "beat": "ตัดเข้าใกล้หน้าปั้นตกใจขณะพูดต่อ เสียงยายนำมาก่อนคัต (J-cut)",
+      "shotSize": "CU",
+      "cut": "action",
+      "from": "d01@turn",
+      "to": "d02.start+18",
+      "set": "pond",
+      "prop": "reflection",
+      "actors": [
+        {
+          "kind": "boy",
+          "at": [313, 456, 1.36],
+          "mood": "shock"
+        }
+      ],
+      "camera": [335, 250, 1.62, 330, 245, 1.72],
+      "voice": "none",
+      "text": "",
+      "fx": []
+    },
+    {
       "beat": "ยายเห็นเงาคุ้นตาจากห้อง (เสียงยายนำมาก่อนคัตเป็น J-cut)",
-      "frames": 180,
+      "shotSize": "MS",
+      "cut": "J",
+      "from": {
+        "dialogue": "d02",
+        "at": "start",
+        "offset": 18
+      },
+      "to": "d02.end+48",
       "set": "room",
       "actors": [
         {
           "kind": "granny",
-          "at": [
-            324,
-            260,
-            1.41
-          ]
+          "at": [324, 260, 1.41],
+          "mood": "happy"
         }
       ],
-      "camera": [
-        354,
-        246,
-        1.63
-      ],
+      "camera": [354, 246, 1.63],
       "voice": "none",
       "text": "",
       "fx": [
-        [
-          "knock",
-          0.1,
-          -0.3
-        ]
+        ["knock", 0.1, -0.3]
       ]
     },
     {
-      "beat": "กลับไปมอง แสงหาย เหลือชื่อเรื่อง",
-      "frames": 180,
+      "beat": "กลับไปมองบ่อน้ำ แสงหาย เหลือชื่อเรื่องสองบรรทัด",
+      "shotSize": "WS",
+      "cut": "silent",
+      "dissolve": 18,
+      "fadeOut": 24,
+      "to": "end",
       "set": "pond",
       "actors": [],
-      "camera": [
-        480,
-        270,
-        1
-      ],
+      "camera": [480, 270, 1],
       "voice": "none",
       "text": "",
-      "title": [
-        "เงาน้ำ",
-        ""
-      ],
+      "title": ["เงา", "น้ำ"],
       "fx": [
-        [
-          "sting",
-          0.2
-        ]
+        ["bell", 0.25, 0.2]
       ]
     }
   ],
@@ -113,7 +114,7 @@
   },
   "plan": {
     "hook": "ใครส่งเสียงที่บ่อ",
-    "cause": "ปั้นเห็นเงาน้ำแล้วถาม",
+    "cause": "ปั้นเห็นเงาน้ำแล้วหันถาม",
     "payoff": "ยายตอบจากห้อง แต่แสงหายไป"
   }
 }
