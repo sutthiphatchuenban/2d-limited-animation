@@ -169,23 +169,25 @@ exports.draw=(kit,a,speaking)=>{
   for(let j=0;j<4;j++){let x=d*(52+j*2+sin(t*3-j*.4)*j),y=8+j*13;o(x,y,12-j,12,hair,ink,1.6);p('M'+(x-7)+' '+(y-5)+'q5 6 13 5',null,'#d68d783d',1.5)}
   o(60*d,42,11,4,trim,ink)
  }
+ // Open cheek seam. Anchor jewellery to the lobe before drawing the headset.
+ function ear(x,y,d,stud=false){
+  at(x,y);c.scale(d,1)
+  p('M-5 -6C0 -13 10 -10 10 -2C10 6 5 12 0 11Q-4 10 -5 6',skin,ink,1.65)
+  p('M-1 -2C2 -7 7 -4 6 0Q3 -2 2 4',null,'#a05b49',1.3)
+  if(stud)o(1,9,2.8,2.8,trim,ink,1)
+  end()
+ }
  if(rear){
   const turn=view==='rearThreeQuarter'
   if(turn)o(43,9,22,35,skin,ink,2)
   o(-3,turn?-9:-6,62,65,sky(-73,125,hair,hair,'#1c1929'),ink,2.6)
   for(let j=-2;j<=2;j++)p('M'+(j*8)+' -59Q'+(j*34)+' -31 '+(j*21)+' 31',null,'#ffe5ba31',2)
   p('M-47 -34Q-27 -69 12 -62',null,'#ffedbd66',3)
-  if(turn)o(44,12,10,15,skin,ink,2)
+  if(turn)ear(53,8,1)
   end();end();return
  }
- if(!quarter)for(let d of [-1,1])o(d*55,6,14,18,skin,ink,2)
  const chin={taper:'Q55 43 9 58Q-35 48 -52 22',broad:'Q70 58 9 54Q-53 58 -52 22'}[id.jaw]||'Q69 55 9 55Q-47 57 -52 22'
  p('M-52 4Q-53 -56 6 -56Q57 -56 60 7'+chin,sky(-46,51,'#944f47',skin),ink,2.5)
- for(let d of [-1,1]){
-  if(quarter)continue
-  at(55*d,6);c.scale(d,1);p('M1 0Q11 -6 9 7Q6 4 3 10',null,'#984d46',1.5);end()
- }
- if(!quarter)p('M-49 9Q-61 1 -58 15Q-53 10 -51 21',null,'#a05248',1.4)
  p('M49 -23Q59 -7 58 12',null,'#ffe5b4',1.6)
  p('M-51 7Q-38 -13 -32 -11Q12 -6 24 -28L52 -5L31 -45L-53 -29Z','#50243e30',null)
  if(id.profile){
@@ -205,21 +207,16 @@ exports.draw=(kit,a,speaking)=>{
  }else{
   p(child?'M-60 2Q-70 -68 0 -68Q69 -68 59 1L43 -20L20 -15L15 -33L7 -16L-32 -18L-42 -28Z':'M-61 11Q-76 -73 4 -70Q70 -74 59 8Q42 -4 27 -42Q6 -14 -37 -15Z',sky(-68,12,'#845647',hair),ink,2)
   for(let j=0;j<4;j++)p('M'+(27-2*j)+' '+(-54-j)+'Q-11 '+(-19-4*j)+' -49 '+(-12-4*j)+'Q-6 '+(-23-4*j)+' '+(27-2*j)+' '+(-54-j),'#ffcf9b39',null)
-  if(!child){rod(-49,-19,-31,-27,4,trim);o(-58,18,5,6,trim,ink)}
+  if(!child){rod(-49,-19,-31,-27,4,trim);}
  }
  if(!id.profile)p("M-54 -29Q-40 -65 3 -66",null,"#ffe7ba78",2)
+ ear(-51,7,-1,!child&&!elder&&!curl&&!id.profile&&!id.headset)
+ if(!quarter)ear(59,7,1)
  if(id.headset){
   p('M-57 -14Q-62 -70 0 -71Q58 -71 63 -13',null,ink,5)
   o(58,6,10,17,'#344153',ink,2)
   p('M60 15Q56 42 20 38',null,ink,3)
   o(18,38,5,3,trim,ink,1)
- }
- if(quarter){
-  const ex=-49
-
-  o(ex,7,10,14,skin,ink,1.8)
-  p('M'+(ex-6)+' 9q4 -16 11 -5l-5 7',null,'#944f47',1.8)
-
  }
  at(quarter?20:elder?0:12,pitch*8)
  face(quarter?18:elder?23:20,elder?6:5);end()
