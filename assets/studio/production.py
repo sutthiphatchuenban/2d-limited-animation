@@ -96,6 +96,10 @@ def validate_identities(job,brief,cast):
                 require(sum(abs(x-y) for x,y in zip(v,w))>=22,f'{name} repeats {other} {field}. Redraw the contour')
             seen.setdefault(field,[]).append((name,v))
         if human:
+            # Compare the two study silhouettes regardless of renamed IDs or palette.
+            for head,collar in (([0,8,19,16,2],[2,8,21,8,2]),([5,22,11,5,1],[18,15,8,2,1])):
+                distance=sum(abs(x-y) for x,y in zip(d['profile']+d['panel'],head+collar))
+                require(distance>=22,name+' resembles a study character. Redesign hair and clothing from the story')
             require(d.get('back') in ('bun','flow','plaits','short'),name+' choose back hair silhouette')
             require(d.get('jaw') in ('round','taper','broad'), name+' choose jaw')
             require(d.get('part') in ('left','center','right'),name+' choose hair part')
