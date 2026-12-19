@@ -1,5 +1,7 @@
 # AGENTS.md — ดูแล Repo 2D Limited Animation
 
+เมื่อแก้ตัววาดหรือชุดฝึก ให้สร้าง [แกลเลอรี](references/gallery.md) ใหม่ด้วย `py -X utf8 scripts/render_examples.py ..` จากราก Repo อาร์กิวเมนต์แรกคือโฟลเดอร์รวมต้นฉบับที่มี Vent/Grandmas-Vent.mp4 และโปรเจกต์พร้อม story.json, dialogue.json, levels.json ใน v8-check/voice, v9-check/repro และ siam-magic-5m ระบุชื่อชุดต่อท้ายเพื่อแยกรัน เช่น `motion titles cast` เก็บ scripts/gallery ไว้เฉพาะสร้างภาพ ห้ามนำตัววาดไปใส่โปรเจกต์ใหม่ ตรวจภาพจริงและคง station/draft.jpg ไว้เปรียบเทียบ
+
 **V13.0 [ท่าทางและจุดสัมผัส](references/motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
 
 [กำกับการกระทำ](references/action-direction.md) แยกคำกริยาในบทเป็นท่าเตรียม ลงมือ และผล วาดข้อต่อกับจุดจับตามเวลา ตรวจ draft ปิดเสียงและซับ แล้วบันทึก motion, contact และ continuity จากภาพจริง

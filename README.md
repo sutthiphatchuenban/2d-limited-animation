@@ -2,6 +2,10 @@
 
 # 2D Limited Animation
 
+[แกลเลอรีตัวอย่าง V13](references/gallery.md) · [ดูการยก ส่ง วาง และซ้อมมวย 18 วินาที](references/examples/motion.webp)
+
+![ท่าทางและจุดสัมผัส](references/examples/motion.jpg)
+
 **V13.0 [ท่าทางและจุดสัมผัส](references/motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
 
 [กำกับการกระทำ](references/action-direction.md) แยกคำกริยาในบทเป็นท่าเตรียม ลงมือ และผล วาดข้อต่อกับจุดจับตามเวลา ตรวจ draft ปิดเสียงและซับ แล้วบันทึก motion, contact และ continuity จากภาพจริง

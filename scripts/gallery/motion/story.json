@@ -1,0 +1,551 @@
+{
+  "title": "ส่งของก่อนระฆัง",
+  "frames": 1080,
+  "aspect": "16:9",
+  "plan": {
+    "opening": {
+      "set": "gymnasium",
+      "action": "กล้าเดินเข้าหาลังนวม",
+      "reason": "นำของมาส่งก่อนเริ่มฝึกมวย",
+      "landmarks": [
+        "กระสอบทรายแขวนจากคาน",
+        "เชือกเวทีมวย"
+      ]
+    },
+    "hook": "ลังใบนี้มีไว้ทำอะไร",
+    "cause": "ส่งลังให้ครูแล้วเริ่มซ้อม",
+    "payoff": "กล้าหลบหมัดได้ก่อนยกแขนป้องกัน",
+    "ventSets": {},
+    "musicIntent": "none"
+  },
+  "score": [],
+  "locations": {
+    "gymnasium": "ค่ายมวยใต้หลังคาไม้ มีเชือกเวที กระสอบทราย และแสงเย็นริมแม่น้ำ"
+  },
+  "dialogue": [],
+  "actions": [
+    {
+      "id": "walk0",
+      "type": "walk",
+      "by": "kla",
+      "start": 0,
+      "end": 120
+    },
+    {
+      "id": "lift2",
+      "type": "lift",
+      "by": "kla",
+      "start": 120,
+      "end": 300,
+      "prop": "crate",
+      "size": [
+        68,
+        60
+      ],
+      "weight": 0.8
+    },
+    {
+      "id": "carry5",
+      "type": "carry",
+      "by": "kla",
+      "start": 300,
+      "end": 480,
+      "prop": "crate",
+      "size": [
+        68,
+        60
+      ],
+      "weight": 0.8
+    },
+    {
+      "id": "pass8",
+      "type": "pass",
+      "by": "kla",
+      "start": 480,
+      "end": 600,
+      "target": "mali",
+      "prop": "crate",
+      "size": [
+        68,
+        60
+      ],
+      "weight": 0.8
+    },
+    {
+      "id": "place10",
+      "type": "place",
+      "by": "mali",
+      "start": 600,
+      "end": 720,
+      "prop": "crate",
+      "size": [
+        68,
+        60
+      ],
+      "weight": 0.8
+    },
+    {
+      "id": "fight12",
+      "type": "fight",
+      "by": "mali",
+      "start": 720,
+      "end": 900,
+      "target": "kla",
+      "outcome": "miss"
+    },
+    {
+      "id": "fight15",
+      "type": "fight",
+      "by": "mali",
+      "start": 900,
+      "end": 1080,
+      "target": "kla",
+      "outcome": "block"
+    }
+  ],
+  "shots": [
+    {
+      "set": "gymnasium",
+      "beat": "กล้าเดินเข้าหาลังนวม",
+      "actors": [
+        {
+          "kind": "kla",
+          "at": [
+            180,
+            445,
+            1
+          ],
+          "view": "threeQuarter",
+          "flip": false,
+          "to": [
+            326,
+            445,
+            1
+          ],
+          "walk": true
+        }
+      ],
+      "camera": [
+        480,
+        290,
+        1,
+        480,
+        290,
+        1
+      ],
+      "frames": 120,
+      "text": "",
+      "voice": "none",
+      "fx": [
+        [
+          "step",
+          0.4
+        ],
+        [
+          "step",
+          1.2
+        ]
+      ],
+      "start": 0,
+      "previewFrames": [
+        11,
+        60,
+        108,
+        0,
+        14,
+        20,
+        23,
+        24,
+        25,
+        28,
+        32,
+        42,
+        51,
+        59,
+        68,
+        71,
+        72,
+        73,
+        76,
+        88,
+        104,
+        119
+      ]
+    },
+    {
+      "set": "gymnasium",
+      "beat": "ย่อเข่าแล้วใช้สองมือยกลังนวม",
+      "actors": [
+        {
+          "kind": "kla",
+          "at": [
+            326,
+            445,
+            1
+          ],
+          "view": "threeQuarter",
+          "flip": false
+        }
+      ],
+      "camera": [
+        365,
+        290,
+        1.36,
+        365,
+        290,
+        1.36
+      ],
+      "frames": 180,
+      "text": "",
+      "voice": "none",
+      "fx": [
+        [
+          "rustle",
+          0.84
+        ]
+      ],
+      "start": 120,
+      "previewFrames": [
+        16,
+        90,
+        163,
+        0,
+        21,
+        46,
+        48,
+        49,
+        50,
+        51,
+        54,
+        63,
+        77,
+        89,
+        107,
+        132,
+        156,
+        179
+      ]
+    },
+    {
+      "set": "gymnasium",
+      "beat": "หิ้วลังนวมเข้าหาครูมะลิ",
+      "actors": [
+        {
+          "kind": "kla",
+          "at": [
+            326,
+            445,
+            1
+          ],
+          "view": "threeQuarter",
+          "flip": false,
+          "to": [
+            535,
+            445,
+            1
+          ],
+          "walk": true
+        },
+        {
+          "kind": "mali",
+          "at": [
+            685,
+            445,
+            1
+          ],
+          "view": "threeQuarter",
+          "flip": true
+        }
+      ],
+      "camera": [
+        480,
+        290,
+        1,
+        480,
+        290,
+        1
+      ],
+      "frames": 180,
+      "text": "",
+      "voice": "none",
+      "fx": [],
+      "start": 300,
+      "previewFrames": [
+        16,
+        90,
+        163,
+        0,
+        21,
+        48,
+        63,
+        77,
+        89,
+        107,
+        132,
+        156,
+        179
+      ]
+    },
+    {
+      "set": "gymnasium",
+      "beat": "กล้าส่งลังให้ครูที่ยื่นมือมารับ",
+      "actors": [
+        {
+          "kind": "kla",
+          "at": [
+            535,
+            445,
+            1
+          ],
+          "view": "threeQuarter",
+          "flip": false
+        },
+        {
+          "kind": "mali",
+          "at": [
+            685,
+            445,
+            1
+          ],
+          "view": "threeQuarter",
+          "flip": true
+        }
+      ],
+      "camera": [
+        610,
+        290,
+        1.45,
+        610,
+        290,
+        1.45
+      ],
+      "frames": 120,
+      "text": "",
+      "voice": "none",
+      "fx": [
+        [
+          "rustle",
+          0.96
+        ]
+      ],
+      "start": 480,
+      "previewFrames": [
+        11,
+        60,
+        108,
+        0,
+        14,
+        32,
+        42,
+        51,
+        54,
+        57,
+        58,
+        59,
+        62,
+        71,
+        88,
+        104,
+        119
+      ]
+    },
+    {
+      "set": "gymnasium",
+      "beat": "ครูวางลังนวมบนพื้นอย่างระวัง",
+      "actors": [
+        {
+          "kind": "mali",
+          "at": [
+            685,
+            445,
+            1
+          ],
+          "view": "threeQuarter",
+          "flip": true
+        },
+        {
+          "kind": "kla",
+          "at": [
+            535,
+            445,
+            1
+          ],
+          "view": "rearThreeQuarter",
+          "flip": false
+        }
+      ],
+      "camera": [
+        666,
+        300,
+        1.38,
+        666,
+        300,
+        1.38
+      ],
+      "frames": 120,
+      "text": "",
+      "voice": "none",
+      "fx": [
+        [
+          "knock",
+          1.45
+        ]
+      ],
+      "start": 600,
+      "previewFrames": [
+        11,
+        60,
+        108,
+        0,
+        14,
+        32,
+        42,
+        51,
+        59,
+        71,
+        83,
+        86,
+        87,
+        88,
+        91,
+        104,
+        119
+      ]
+    },
+    {
+      "set": "gymnasium",
+      "beat": "ครูปล่อยหมัด กล้าเอนหลังหลบพ้น",
+      "actors": [
+        {
+          "kind": "kla",
+          "at": [
+            395,
+            445,
+            1
+          ],
+          "view": "threeQuarter",
+          "flip": false
+        },
+        {
+          "kind": "mali",
+          "at": [
+            559,
+            445,
+            1
+          ],
+          "view": "threeQuarter",
+          "flip": true
+        }
+      ],
+      "camera": [
+        480,
+        270,
+        1,
+        480,
+        270,
+        1
+      ],
+      "frames": 180,
+      "text": "",
+      "voice": "none",
+      "fx": [
+        [
+          "whoosh",
+          1.05
+        ]
+      ],
+      "start": 720,
+      "previewFrames": [
+        16,
+        90,
+        163,
+        0,
+        21,
+        48,
+        59,
+        62,
+        63,
+        64,
+        67,
+        77,
+        89,
+        107,
+        132,
+        156,
+        179
+      ]
+    },
+    {
+      "set": "gymnasium",
+      "beat": "ครูปล่อยหมัดอีกครั้ง กล้ายกแขนกันทัน",
+      "actors": [
+        {
+          "kind": "kla",
+          "at": [
+            395,
+            445,
+            1
+          ],
+          "view": "threeQuarter",
+          "flip": false
+        },
+        {
+          "kind": "mali",
+          "at": [
+            559,
+            445,
+            1
+          ],
+          "view": "threeQuarter",
+          "flip": true
+        }
+      ],
+      "camera": [
+        480,
+        290,
+        1.47,
+        480,
+        290,
+        1.47
+      ],
+      "frames": 180,
+      "text": "",
+      "voice": "none",
+      "fx": [
+        [
+          "whoosh",
+          0.94
+        ],
+        [
+          "knock",
+          1.21
+        ]
+      ],
+      "start": 900,
+      "previewFrames": [
+        16,
+        90,
+        163,
+        0,
+        21,
+        48,
+        52,
+        55,
+        56,
+        57,
+        60,
+        63,
+        69,
+        72,
+        73,
+        74,
+        77,
+        89,
+        107,
+        132,
+        156,
+        179
+      ]
+    }
+  ]
+}
