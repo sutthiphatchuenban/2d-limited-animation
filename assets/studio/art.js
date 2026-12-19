@@ -1030,7 +1030,11 @@ function renderScene(index, n, targetCanvas) {
     flower,
     tuft,
   };
-  if (!builtin) custom.sets[shot.set](kit);
+  if (['high','low','top','pov'].includes(shot.angle)){
+    const draw=custom.views?.[shot.set]?.[shot.angle];
+    if(typeof draw!=='function') throw Error('Draw exports.views.'+shot.set+'.'+shot.angle+' for this perspective');
+    draw(kit);
+  } else if (!builtin) custom.sets[shot.set](kit);
   custom.background(kit);
   for (actor of shot.actors) {
     let [a, b, size] = actor.at,

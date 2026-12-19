@@ -2,6 +2,7 @@
 from collections import Counter
 from bisect import bisect_right
 import numpy as np
+import camera as coverage
 from quality import observation
 
 # Local head center and half extents in stage units. Includes hair/hat.
@@ -169,6 +170,7 @@ def analyze(job,cast,cues,levels):
         issues.append(dict(level=level,shot=shot,code=code,frame=frame,end=end,message=message))
     stats=pacing(job,cues,levels,add)
     framing(job,cast,add)
+    shots=coverage.analyze(job,cast,HEADS,add)
     seen={}
     previous={}
     for i,s in enumerate(job['shots']):
@@ -185,4 +187,4 @@ def analyze(job,cast,cues,levels):
                 if (old.get('item')!=new.get('item') or bool(old.get('flip'))!=bool(new.get('flip'))):
                     add('REVIEW',i,'continuity',s['start'],name+' changes facing or held object across cut')
         previous=current
-    return dict(stats=stats,issues=issues,blocks=sum(x['level']=='BLOCK' for x in issues))
+    return dict(camera=shots,stats=stats,issues=issues,blocks=sum(x['level']=='BLOCK' for x in issues))

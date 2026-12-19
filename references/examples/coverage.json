@@ -1,0 +1,234 @@
+{
+  "title": "จดหมายถึงครู",
+  "aspect": "16:9",
+  "frames": 450,
+  "plan": {
+    "opening": {
+      "set": "classroom",
+      "action": "ครูเห็นเด็กกุมอกหน้าห้อง",
+      "reason": "เด็กต้องส่งจดหมายให้ครูก่อนจากกัน",
+      "landmarks": [
+        "กระดาน",
+        "โต๊ะครู"
+      ]
+    },
+    "ventSets": {},
+    "hook": "เด็กซ่อนอะไรไว้",
+    "cause": "อายเกินกว่าจะบอกลา",
+    "payoff": "ยื่นจดหมายแทนคำพูด",
+    "musicIntent": "none"
+  },
+  "locations": {
+    "classroom": "กระดานเขียวและโต๊ะริมหน้าต่าง"
+  },
+  "shots": [
+    {
+      "beat": "ครูเห็นเด็กกุมอกหน้าห้อง",
+      "angle": "eye",
+      "shotSize": "WS",
+      "frames": 90,
+      "text": "",
+      "voice": "none",
+      "set": "classroom",
+      "camera": [
+        480,
+        270,
+        1,
+        480,
+        270,
+        1
+      ],
+      "actors": [
+        {
+          "kind": "mai",
+          "at": [
+            316,
+            445,
+            1
+          ],
+          "view": "threeQuarter",
+          "gesture": "chest",
+          "held": true,
+          "mood": "sad",
+          "lookAt": "rin"
+        },
+        {
+          "kind": "rin",
+          "at": [
+            652,
+            445,
+            1.09
+          ],
+          "view": "side",
+          "flip": true,
+          "lookAt": "mai"
+        }
+      ],
+      "fx": []
+    },
+    {
+      "beat": "ครูโน้มตัวฟังผ่านไหล่นักเรียน",
+      "angle": "ots",
+      "shotSize": "MCU",
+      "frames": 90,
+      "text": "",
+      "voice": "none",
+      "set": "classroom",
+      "camera": [
+        514,
+        278,
+        1.12,
+        514,
+        278,
+        1.12
+      ],
+      "actors": [
+        {
+          "kind": "rin",
+          "at": [
+            602,
+            515,
+            1.43
+          ],
+          "view": "threeQuarter",
+          "flip": true,
+          "lookAt": "mai",
+          "pitch": 0.5
+        },
+        {
+          "kind": "mai",
+          "at": [
+            274,
+            654,
+            2.04
+          ],
+          "view": "rearThreeQuarter"
+        }
+      ],
+      "fx": []
+    },
+    {
+      "beat": "เด็กหลบตาก่อนตัดสินใจ",
+      "angle": "ots",
+      "shotSize": "MCU",
+      "frames": 90,
+      "text": "",
+      "voice": "none",
+      "set": "classroom",
+      "camera": [
+        448,
+        277,
+        1.11,
+        448,
+        277,
+        1.11
+      ],
+      "actors": [
+        {
+          "kind": "mai",
+          "at": [
+            359,
+            525,
+            1.55
+          ],
+          "view": "threeQuarter",
+          "pitch": 0.8,
+          "lookY": 1,
+          "mood": "sad"
+        },
+        {
+          "kind": "rin",
+          "at": [
+            684,
+            703,
+            2.06
+          ],
+          "view": "rear",
+          "flip": true
+        }
+      ],
+      "fx": []
+    },
+    {
+      "beat": "เด็กยื่นซองไปทางครู",
+      "angle": "side",
+      "shotSize": "MS",
+      "frames": 90,
+      "text": "",
+      "voice": "none",
+      "set": "classroom",
+      "camera": [
+        477,
+        279,
+        1.16,
+        477,
+        279,
+        1.16
+      ],
+      "actors": [
+        {
+          "kind": "mai",
+          "at": [
+            377,
+            475,
+            1.25
+          ],
+          "view": "side",
+          "gesture": "offer",
+          "item": "letter",
+          "lookAt": "rin"
+        },
+        {
+          "kind": "rin",
+          "at": [
+            620,
+            478,
+            1.25
+          ],
+          "view": "threeQuarter",
+          "flip": true,
+          "lookAt": "mai"
+        }
+      ],
+      "fx": [],
+      "contacts": [
+        {
+          "by": "mai",
+          "target": "letter"
+        }
+      ]
+    },
+    {
+      "beat": "ครูยิ้มตอบรับคำลา",
+      "angle": "eye",
+      "shotSize": "CU",
+      "frames": 90,
+      "text": "",
+      "voice": "none",
+      "set": "classroom",
+      "camera": [
+        502,
+        265,
+        1.09,
+        502,
+        265,
+        1.09
+      ],
+      "actors": [
+        {
+          "kind": "rin",
+          "at": [
+            512,
+            724,
+            2.35
+          ],
+          "view": "threeQuarter",
+          "flip": true,
+          "mood": "happy"
+        }
+      ],
+      "fx": []
+    }
+  ],
+  "score": []
+}

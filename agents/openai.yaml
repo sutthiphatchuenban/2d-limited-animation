@@ -1,4 +1,4 @@
 interface:
   display_name: "2D Limited Animation"
   short_description: "เขียนบท วาดให้ตรงเรื่อง ตรวจภาพก่อนเรนเดอร์ทุกช็อต"
-  default_prompt: "Use $2d-limited-animation. อ่าน SKILL.md วางฉากเปิดตามเรื่อง ใช้ Vent เทียบฝีมือ สร้างตัวละครใหม่จากบท ห้ามนำคนตัวอย่างมาเปลี่ยนสีหรือชื่อ ทำ design และตรวจรูปทรง Vent เขียน acting กับ score แยกรายช่วง วางเสียงก่อนตัด ห้ามถ่วงเวลาด้วย gap ตรวจ proof/direction.json ก่อนวาดครบเรื่อง เลือก endStyle และชื่อไทยอังกฤษตามตอนจบ ตรวจ preview และ draft จากไฟล์จริง ทำตาม references/quality.md ใช้ scripts/audit.py ตรวจ preflight และ verify ก่อนส่งงาน"
+  default_prompt: "Use $2d-limited-animation. อ่าน SKILL.md วางฉากเปิดตามเรื่อง ใช้ Vent เทียบฝีมือ สร้างตัวละครใหม่จากบท ห้ามนำคนตัวอย่างมาเปลี่ยนสีหรือชื่อ ทำ design และตรวจรูปทรง Vent เขียน acting กับ score แยกรายช่วง วางเสียงก่อนตัด ห้ามถ่วงเวลาด้วย gap อ่าน cinematography.md ตรวจมุมซ้ำและ camera-contact-sheet ทุกหน้า ตรวจ proof/direction.json ก่อนวาดครบเรื่อง เลือก endStyle และชื่อไทยอังกฤษตามตอนจบ ตรวจ preview และ draft จากไฟล์จริง ทำตาม references/quality.md ใช้ scripts/audit.py ตรวจ preflight และ verify ก่อนส่งงาน"

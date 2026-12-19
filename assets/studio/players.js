@@ -24,13 +24,16 @@ exports.draw=(kit,a,speaking)=>{
   o(0,-1,3,3,coat,ink,1.2);end()
  }
  const mood=a.mood||'calm', surprise=mood==='shock', sad=mood==='sad', angry=mood==='angry', happy=mood==='joy'||mood==='happy'
+ const view=a.view||'front', side=view==='side', quarter=view==='threeQuarter'
+ const rear=view==='rear'||view==='rearThreeQuarter', pitch=a.pitch||0
  const phase=a.kind.charCodeAt(1)*.49, blink=(t+phase)%3.7<.115||a.sleep
  const gaze=a.look??1, breath=sin(t*2.8+phase), step=a.walk?sin(local*9):0
  const hand=a.gesture||'rest', reach=Math.min(1,u*4), bob=breath*1.4-4*Math.abs(step)
  function rod(x,y,X,Y,w,f){c.lineCap='round';let d='M'+x+' '+y+'L'+X+' '+Y;p(d,null,ink,w+4);p(d,null,f,w)}
  function face(width,cy){
   for(let d of [-1,1]){
-   at(d*width,cy);c.scale(d,1)
+   if(side&&d<0)continue
+   at(side?0:d*width,cy);c.scale(d*(quarter&&d===1?.72:1),1)
    if(blink||happy)p('M-8 0q8 '+(happy?-11:8)+' 16 0',null,ink,3)
    else{
     if(surprise)o(0,0,14,18,'#fff7e7',ink)
@@ -40,7 +43,7 @@ exports.draw=(kit,a,speaking)=>{
    glow(4,17,18,'#ef654870')
    end()
   }
-  at(0,cy+24)
+  at(side?12:0,cy+24)
   if(surprise&&!speaking)o(0,2,5,7,ink)
   else if(speaking){o(0,1,5+4*level,4+7*level,ink);o(0,3,3+3*level,2,'#f19a96')}
   else if(happy)p('M-9 -2Q0 11 9 -2Z','#fff8df',ink,2)
@@ -80,7 +83,7 @@ exports.draw=(kit,a,speaking)=>{
   end();return
  }
  const child=rig==='braids',elder=rig==='elder',curl=rig==='curl'
- const ht=child?174:elder?201:curl?195:196,wide=child?46:elder?52:curl?49:45
+ const ht=child?174:elder?201:curl?195:196,wide=side?34:quarter?41:child?46:elder?52:curl?49:45
  for(let d of [-1,1]){
   at(20*d,-34,1,step*d*.56)
   box(-7,0,14,31,child?'#eab285':'#292639',ink,1.8)
@@ -124,7 +127,7 @@ exports.draw=(kit,a,speaking)=>{
    box(-7,shoulder+47,14,4,'#f5c56a')
   }
  }
- if(id.panel){
+ if(id.panel&&!rear){
   at(0,shoulder-1)
   const w=wide-10
   const seam=contour(id.panel,w,10,.78)
@@ -149,6 +152,10 @@ exports.draw=(kit,a,speaking)=>{
    at(x,y,1,a.down?.95:0);p('M-6 2Q-7 -8 2 -6L15 -6Q20 -3 14 -1L7 0Q6 9 -6 2Z',skin,ink,1.8);end()
   }else o(x,y,6,6,skin,ink,2)
  }
+ if(rear){
+  p('M-'+wide+' -45Q-'+wide+' '+(-ht+29)+' 0 '+(-ht+29)+'Q'+wide+' '+(-ht+29)+' '+wide+' -45Q0 -36 -'+wide+' -45Z',sky(shoulder-23,-38,coat,coat,'#462638'),ink,3)
+  p('M-29 '+shoulder+'q29 16 58 0',null,trim,3)
+ }
  at(0,-ht,child?1.19:1.16,(sad?.09:angry?-.09:0)+.026*breath+(a.tilt||0))
  if(id.profile&&id.back==='bun'){
   o(-36,-56,31,27,sky(-84,-33,hair,'#251b31'),ink,2.5)
@@ -162,13 +169,23 @@ exports.draw=(kit,a,speaking)=>{
   for(let j=0;j<4;j++){let x=d*(52+j*2+sin(t*3-j*.4)*j),y=8+j*13;o(x,y,12-j,12,hair,ink,1.6);p('M'+(x-7)+' '+(y-5)+'q5 6 13 5',null,'#d68d783d',1.5)}
   o(60*d,42,11,4,trim,ink)
  }
- for(let d of [-1,1])o(d*55,6,14,18,skin,ink,2)
+ if(rear){
+  const turn=view==='rearThreeQuarter'
+  if(turn)o(43,9,22,35,skin,ink,2)
+  o(-3,turn?-9:-6,62,65,sky(-73,125,hair,hair,'#1c1929'),ink,2.6)
+  for(let j=-2;j<=2;j++)p('M'+(j*8)+' -59Q'+(j*34)+' -31 '+(j*21)+' 31',null,'#ffe5ba31',2)
+  p('M-47 -34Q-27 -69 12 -62',null,'#ffedbd66',3)
+  if(turn)o(44,12,10,15,skin,ink,2)
+  end();end();return
+ }
+ if(!side&&!quarter)for(let d of [-1,1])o(d*55,6,14,18,skin,ink,2)
  const chin={taper:'Q55 43 9 58Q-35 48 -52 22',broad:'Q70 58 9 54Q-53 58 -52 22'}[id.jaw]||'Q69 55 9 55Q-47 57 -52 22'
- p('M-52 4Q-53 -56 6 -56Q57 -56 60 7'+chin,sky(-46,51,'#944f47',skin),ink,2.5)
+ p(side?'M-52 4Q-50 -57 7 -56Q54 -53 54 0L65 12Q66 16 54 17Q56 56 12 55Q-47 57 -52 22':'M-52 4Q-53 -56 6 -56Q57 -56 60 7'+chin,sky(-46,51,'#944f47',skin),ink,2.5)
  for(let d of [-1,1]){
+  if(side||quarter)continue
   at(55*d,6);c.scale(d,1);p('M1 0Q11 -6 9 7Q6 4 3 10',null,'#984d46',1.5);end()
  }
- p('M-49 9Q-61 1 -58 15Q-53 10 -51 21',null,'#a05248',1.4)
+ if(!side&&!quarter)p('M-49 9Q-61 1 -58 15Q-53 10 -51 21',null,'#a05248',1.4)
  p('M49 -23Q59 -7 58 12',null,'#ffe5b4',1.6)
  p('M-51 7Q-38 -13 -32 -11Q12 -6 24 -28L52 -5L31 -45L-53 -29Z','#50243e30',null)
  if(id.profile){
@@ -188,7 +205,7 @@ exports.draw=(kit,a,speaking)=>{
  }else{
   p(child?'M-60 2Q-70 -68 0 -68Q69 -68 59 1L43 -20L20 -15L15 -33L7 -16L-32 -18L-42 -28Z':'M-61 11Q-76 -73 4 -70Q70 -74 59 8Q42 -4 27 -42Q6 -14 -37 -15Z',sky(-68,12,'#845647',hair),ink,2)
   for(let j=0;j<4;j++)p('M'+(27-2*j)+' '+(-54-j)+'Q-11 '+(-19-4*j)+' -49 '+(-12-4*j)+'Q-6 '+(-23-4*j)+' '+(27-2*j)+' '+(-54-j),'#ffcf9b39',null)
-  if(!child){rod(-49,-19,-31,-27,4,trim);o(-58,18,5,6,trim,ink)}
+  if(!child&&!side){rod(-49,-19,-31,-27,4,trim);o(-58,18,5,6,trim,ink)}
  }
  if(!id.profile)p("M-54 -29Q-40 -65 3 -66",null,"#ffe7ba78",2)
  if(id.headset){
@@ -197,8 +214,16 @@ exports.draw=(kit,a,speaking)=>{
   p('M60 15Q56 42 20 38',null,ink,3)
   o(18,38,5,3,trim,ink,1)
  }
- at(elder?0:12,0);face(elder?23:20,elder?6:5);end()
- if(child)for(let d of [-1,1])for(let j=0;j<3;j++)o(12+d*(18+j*5),18+j%2*3,1.4,1.4,'#974c3c')
+ if(side||quarter){
+  const ex=side?-22:-49
+  if(side)p('M-53 -20Q-39 -42 -16 -31L-22 5Q-35 9 -40 33L-52 14Z',hair,ink,1.6)
+  o(ex,7,10,14,skin,ink,1.8)
+  p('M'+(ex-6)+' 9q4 -16 11 -5l-5 7',null,'#944f47',1.8)
+  if(quarter)p('M29 9q10 5 1 8',null,'#944f47',1.8)
+ }
+ at(side?35:quarter?23:elder?0:12,pitch*8)
+ face(side?0:quarter?16:elder?23:20,elder?6:5);end()
+ if(child&&!side)for(let d of [-1,1])for(let j=0;j<3;j++)o(12+d*(18+j*5),18+j%2*3,1.4,1.4,'#974c3c')
  end();end()
 }
 

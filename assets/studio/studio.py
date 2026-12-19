@@ -11,13 +11,14 @@ if __name__=='__main__' and sys.argv[1:]==['doctor']:
 import wave, tempfile
 import quality
 import direction
+import camera as coverage
 import production
 import score
 import sys,json,hashlib,subprocess as sp,os,shutil,math,re
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 VALID_CUTS=('normal','J','L','action','match','cutaway','insert','reaction','crosscut','smash','montage','jump','hold','offscreen','silent','continuous')
-VALID_SHOT_SIZES=('EWS','WS','MS','CU','ECU')
+VALID_SHOT_SIZES=('EWS','WS','FS','MS','MCU','CU','ECU')
 VALID_SFX=('knock','slide','drop','step','sting','bell','door','creak','thunder','whoosh','pop','clock','wind','heart','rustle','rail','ceramic','simmer')
 VALID_PRESETS=('room','voiceover','memory','distant')
 VALID_MOODS=('calm','joy','happy','curious','shock','sad','angry')
@@ -363,6 +364,19 @@ def validate_opening(j,brief):
         require(key in ('room','pond') and key in j['locations'] and meaningful(reason)
                 and j['aspect']=='16:9','Explain each reused Vent location in plan.ventSets (landscape only)')
 
+def camera_proof(report,write=False):
+    matches=coverage.proof(report['camera'],write)
+    for m in matches:
+        r=report['camera'][m['shot']]
+        report['issues'].append(dict(level='REVIEW',shot=m['shot'],code='visual-repeat',
+            frame=sum(x['frames'] for x in report['camera'][:m['shot']])+r['frames']//2,
+            end=None,message='Near-identical preview to '+str(m['similar'])))
+    sheets=['proof/camera-contact-sheet'+(f'-{n//60+1}' if n else '')+'.jpg' for n in range(0,len(report['camera']),60)]
+    data=dict(shots=report['camera'],similar=matches,sheets={p:filehash(p) for p in sheets})
+    report['cameraSheets']=data['sheets']
+    if write:save('proof/camera-report.json',data)
+    else:require(read('proof/camera-report.json')==data,'Changed camera proof')
+
 def inspect_direction(j,cues=None,levels=None):
     report=direction.analyze(j,read('cast.json'),cues or [],levels)
     P('proof').mkdir(exist_ok=True)
@@ -504,7 +518,7 @@ def prepare(use_levels=True,check_sets=True):
     return j
 def digest(j):
     h=hashlib.sha256()
-    for f in ['production.py','score.py','endcard.js','signature.py','direction.py','quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
+    for f in ['production.py','score.py','endcard.js','signature.py','direction.py','camera.py','quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
         h.update(json.dumps([f,filehash(f)],ensure_ascii=False).encode())
     for line in j.get('dialogue',[]):
         if 'wav' in line:
@@ -591,8 +605,9 @@ def lint_editing(j,cues=None):
             if prev['set']==s['set'] and cut_tag not in ('jump','match','montage','hold') and not s.get('title') and not prev.get('title'):
                 cx0,cy0,z0=prev['camera'][:3]
                 cx1,cy1,z1=s['camera'][:3]
-                if abs(z1-z0)<0.12 and math.hypot(cx1-cx0,cy1-cy0)<45:
-                    tips.append(f"{i} similar camera framing to Shot {i-1} in same set '{s['set']}'; vary shotSize/zoom or mark cut='jump'")
+                same_views=lambda shot:sorted((a['kind'],a.get('view','front'),a.get('flip',False)) for a in shot['actors'])
+                if same_views(prev)==same_views(s) and abs(z1-z0)<0.12 and math.hypot(cx1-cx0,cy1-cy0)<45:
+                    tips.append(f"{i} similar camera framing to Shot {i-1} in same set '{s['set']}'; re-stage the subject or explain the repeated framing")
             # 6. Basic 180-degree / eyeline check for alternating single-actor dialogue
             if len(prev.get('actors',[]))==1 and len(s.get('actors',[]))==1 and prev['set']==s['set'] and cut_tag not in ('jump','match','montage'):
                 a0,a1=prev['actors'][0],s['actors'][0]
@@ -648,6 +663,8 @@ def proof(j,audio_ready=False):
     if cues is not None:
         write_xsheet(j,cues,include_shots=True)
     run('node','art.js','preview')
+    camera_proof(editorial,True)
+    save('proof/direction.json',editorial)
     font=load_font(max(11,round(th*0.044)))
     cast=read('cast.json')
     known_speakers={'narrator','boy','granny','ghost'}|set(cast.keys())|{a.get('speaker') or a.get('kind') for s in j['shots'] for a in s.get('actors',[])}
@@ -773,6 +790,7 @@ def preflight(j):
     report=read('proof/report.json')
     cues=read('dialogue.json') if j.get('dialogue') else []
     editorial=inspect_direction(j,cues,read('levels.json'))
+    camera_proof(editorial)
     require(report.get('direction')==editorial,'Changed direction checks. Rebuild preview and draft.')
     require(report['hash']==digest(j),'Stale proof. Rebuild preview and inspect.')
     check_audio(j)
