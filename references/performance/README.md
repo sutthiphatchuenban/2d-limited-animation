@@ -11,7 +11,7 @@
 ```powershell
 $skill = (Get-Location).Path
 $project = Join-Path (Split-Path $skill -Parent) 'performance-demo'
-py scripts/new.py $project "คำสั่งสุดท้าย" 30.916667s --opening-set command_bunker
+py scripts/new.py --study $project "คำสั่งสุดท้าย" 30.916667s --opening-set command_bunker
 Set-Location -LiteralPath $project
 Copy-Item guide/performance/story.json story.json
 Copy-Item guide/performance/cast.json cast.json

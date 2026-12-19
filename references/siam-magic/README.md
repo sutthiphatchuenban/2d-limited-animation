@@ -27,7 +27,7 @@
 ## วิธีรันสร้างวิดีโอเต็มจากตัวอย่างนี้ (PowerShell)
 
 ```powershell
-py scripts/new.py siam-magic "โรงเรียนเวทสยาม" 5
+py scripts/new.py --study siam-magic "โรงเรียนเวทสยาม" 5
 Set-Location siam-magic
 Copy-Item guide/siam-magic/story.json story.json
 Copy-Item guide/siam-magic/cast.json cast.json

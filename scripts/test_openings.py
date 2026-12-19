@@ -18,7 +18,7 @@ def exercise(base,name):
     target=base/name
     key=j["plan"]["opening"]["set"]
     options=["--portrait"] if j["aspect"]=="9:16" else []
-    run(root,sys.executable,"scripts/new.py",target,j["title"],"7.5s","--no-speech","--opening-set",key,*options)
+    run(root,sys.executable,"scripts/new.py",target,j["title"],"7.5s","--no-speech","--study","--opening-set",key,*options)
     f=target/"story.json"
     assert not json.loads(f.read_text(encoding="utf8"))["shots"][0]["set"]
     f.write_text(story,encoding="utf8")

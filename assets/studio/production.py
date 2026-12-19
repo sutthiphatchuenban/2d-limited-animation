@@ -59,6 +59,48 @@ def validate_voice(line):
         require((f.getframerate(), f.getnchannels(), f.getsampwidth()) == (24000, 1, 2), 'Need mono PCM16 24kHz voice')
 
 
+STUDIES = {
+    'จดหมายถึงครู': {'mai','rin'}, 'เพื่อนใหม่หลังเลิกเรียน': {'mai','pip'},
+    'ลูกค้าสี่ขา': {'chai','krit','som'}, 'เงาน้ำ': {'boy','granny'},
+    'โรงเรียนเวทสยาม': {'boy','chai','granny','krit','mai','som'},
+    'คำสั่งสุดท้าย': {'decha','fah','prab','ton'},
+}
+
+
+def validate_identities(job,brief,cast):
+    visible={a['kind'] for s in job.get('shots',[]) for a in s.get('actors',[])}
+    if brief.get('study') is True:
+        title=brief.get('title')
+        require(title in STUDIES and job.get('title')==title and visible<=STUDIES[title], 'Study restricted to the original example title and actors')
+        return
+    require(isinstance(brief.get('returningCast',{}),dict),'returningCast must map IDs to user requests')
+    seen={}
+    for name in sorted(visible):
+        if name in brief.get('returningCast',{}):
+            observation(brief['returningCast'][name],name+' quote the user request for this returning character')
+            continue
+        require(name not in set().union(*STUDIES.values()) | {'ghost'},name+' is a stock drawing. Create a new cast ID')
+        d=cast[name]
+        require(len(name)>=2,name+' needs a stable ID of at least two characters')
+        observation(d.get('roleDesign'),name+' roleDesign explain the visible design choices from the story')
+        if brief.get('visualStyle')=='custom':continue
+        human=d['rig'] not in ('cat','bot')
+        for k in (['skin','hair','coat','trim'] if human else ['coat','trim']):
+            require(re.fullmatch('#[0-9a-fA-F]{6}',str(d.get(k))),name+' missing color '+k)
+        # Heights in local drawing units, left to right. Compare geometry independent of palette.
+        for field,low,high in [('profile',0,24),('panel',0,22)]:
+            v=d.get(field)
+            require(isinstance(v,list) and len(v)==5 and all(type(x) is int and low<=x<=high for x in v)
+                    and max(v)-min(v)>=10,name+' draw five distinct contour heights for '+field)
+            for other,w in seen.get(field,[]):
+                require(sum(abs(x-y) for x,y in zip(v,w))>=22,f'{name} repeats {other} {field}. Redraw the contour')
+            seen.setdefault(field,[]).append((name,v))
+        if human:
+            require(d.get('back') in ('bun','flow','plaits','short'),name+' choose back hair silhouette')
+            require(d.get('jaw') in ('round','taper','broad'), name+' choose jaw')
+            require(d.get('part') in ('left','center','right'),name+' choose hair part')
+
+
 def validate_registry(job, brief, cast):
     style = brief.get('visualStyle', 'vent')
     require(style in ('vent', 'custom'), 'Unknown visualStyle')
@@ -68,6 +110,7 @@ def validate_registry(job, brief, cast):
         for a in s.get('actors', []):
             name = a['kind']
             require(name in cast or name in ('boy', 'granny', 'ghost'), f'Unregistered actor {name}. Register the actual character before drawing.')
+    validate_identities(job,brief,cast)
     for line in job.get('dialogue', []):
         require(line['speaker'] in cast or line['speaker'] in ('boy', 'granny', 'ghost', 'narrator') or line.get('offscreen') is True,
                 f"Unregistered speaker {line['speaker']}; register or explicitly mark offscreen")

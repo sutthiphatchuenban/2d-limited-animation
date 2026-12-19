@@ -12,6 +12,7 @@ p.add_argument('--premise',default='')
 p.add_argument('--visual-style',choices=('vent','custom'),default='vent')
 p.add_argument('--style-request',default='',help='Record the user request authorizing a custom visual style')
 p.add_argument('--opening-set',default='',help='First location ID if specified by the brief')
+p.add_argument('--study',action='store_true',help='Reproduce a bundled example only')
 a=p.parse_args()
 if a.visual_style=='custom' and not a.style_request.strip():p.error('Custom visual style requires --style-request')
 frames=round(float(a.duration[:-1])*60 if a.duration.endswith('s') else float(a.duration)*3600)
@@ -24,7 +25,9 @@ shots=[dict(frames=round((i+1)*frames/n)-round(i*frames/n),beat='',text='',voice
 root=Path(__file__).resolve().parents[1]
 shutil.copytree(root/'assets'/'studio',a.folder)
 shutil.copytree(root/'references',a.folder/'guide')
-brief=dict(title=a.title,frames=frames,aspect=aspect,premise=a.premise,noSpeech=silent,scenePlan=True,visualStyle=a.visual_style,styleRequest=a.style_request,openingSet=a.opening_set.strip())
+if not a.study:
+    (a.folder/'cast.json').write_text('{}\n',encoding='utf8')
+brief=dict(study=a.study,title=a.title,frames=frames,aspect=aspect,premise=a.premise,noSpeech=silent,scenePlan=True,visualStyle=a.visual_style,styleRequest=a.style_request,openingSet=a.opening_set.strip())
 story=dict(title=a.title,frames=frames,aspect=aspect,plan=dict(hook='',cause='',payoff='',opening=dict(set=brief['openingSet'],action='',reason='',landmarks=[]),ventSets={},musicIntent='none' if silent else 'score'),score=[],locations={},dialogue=[],shots=shots)
 for name,obj in [('brief',brief),('story',story)]:
     (a.folder/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf8')

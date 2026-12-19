@@ -15,6 +15,8 @@
 
 </div>
 
+**งานใหม่ต้องสร้างตัวละครใหม่จากบท** เริ่ม cast.json ว่าง ใช้ Vent เทียบลายเส้นและสัดส่วน ห้ามยกตัวอย่างมาเปลี่ยนชื่อ สี หรือสุ่มค่ารูปทรง อ่าน [วิธีออกแบบตัวละคร](references/characters.md) ก่อนเขียน cast และตรวจบอร์ด design เทียบตัวอย่าง โหมด --study ใช้ซ้อมตัวอย่างเดิมเท่านั้น
+
 [![สิบสองภาพจากโรงเรียนเวทสยาม ตั้งแต่ซองใบตองถึงหอคอย](references/siam-magic/contact.jpg)](references/siam-magic/README.md)
 
 [โรงเรียนเวทสยาม](references/siam-magic/README.md) · ตัวอย่าง 5 นาที 93 ช็อต มีบท ลำดับภาพ ตัววาด และวิธีสร้างหนังใหม่จากต้นฉบับขนาดเล็ก
@@ -89,7 +91,7 @@ git clone https://github.com/sutthiphatchuenban/2d-limited-animation.git "$HOME/
 ```powershell
 $skill = (Get-Location).Path
 $project = Join-Path (Split-Path $skill -Parent) 'demo-letter'
-py scripts/new.py $project "จดหมายถึงครู" 7.5s --no-speech --opening-set classroom
+py scripts/new.py --study $project "จดหมายถึงครู" 7.5s --no-speech --opening-set classroom
 Set-Location -LiteralPath $project
 Copy-Item guide/examples/classroom.json story.json
 npm.cmd ci
