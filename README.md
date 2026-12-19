@@ -2,7 +2,8 @@
 
 # 2D Limited Animation
 
-**วาดตัวละคร** งานใหม่เขียน cast.json และ actors ใน story.json ใช้ players.js อัตโนมัติ profile เป็นข้อมูลรูปทรง ห้ามเลือกตัววาดเอง ตรวจ proof/design/renderers.json หลัง design งานมาตรฐานต้องเป็น vent
+**V12.0 [วาดใหม่ทั้งตัว](references/original-art.md)** งานใหม่ต้องเขียน `characters/<id>.js` รายตัว ตรวจ proof/design/renderers.json ตัวอย่างมีไว้ศึกษาวิธีลงเส้น แสงเงา และรายละเอียดเท่านั้น ห้ามยกแบบมาใช้ เปลี่ยนสี หรือใช้ --study ส่งงาน
+
 
 **V11.0 [มาตรฐานสร้างและแก้ตัวละคร](references/character-standard.md)** ทุกครั้งที่วาดหรือแก้ รัน py studio.py design ตรวจทุกตัวหลายมุม เทียบ Vent และบอร์ดก่อนแก้ บันทึก views และ accessories ใน design-review.json ก่อนส่งงาน
 
@@ -12,7 +13,7 @@
 
 **จากพล็อตสั้น ๆ สู่การ์ตูนเล่าเรื่องด้วยโค้ด พร้อมเสียงไทยและภาพตรวจรายช็อต**
 
-![Version](https://img.shields.io/badge/Version-11.0-805b9e?style=flat-square)
+![Version](https://img.shields.io/badge/Version-12.0-805b9e?style=flat-square)
 ![Video](https://img.shields.io/badge/1080p-60_fps-235d65?style=flat-square)
 ![Format](https://img.shields.io/badge/16%3A9-9%3A16-b87443?style=flat-square)
 ![Voice](https://img.shields.io/badge/Thai_voice-MakHamTTS-423959?style=flat-square)
@@ -23,7 +24,7 @@
 
 </div>
 
-**งานใหม่ต้องสร้างตัวละครใหม่จากบท** เปิดและดัดแปลง [โค้ดฝึกวาด](references/examples/draw_cast.py) ได้ ใช้วิธีสร้างเส้นและประกอบรูปทรงร่วมกัน แต่ห้ามคัดลอกหน้าตา ชุด หรือค่าตัวอย่างไปใช้ตรง ๆ เริ่ม cast.json ว่าง ใช้ Vent เทียบลายเส้นและสัดส่วน ห้ามยกตัวอย่างมาเปลี่ยนชื่อ สี หรือสุ่มค่ารูปทรง อ่าน [วิธีออกแบบตัวละคร](references/characters.md) ก่อนเขียน cast และตรวจบอร์ด design เทียบตัวอย่าง โหมด --study ใช้ซ้อมตัวอย่างเดิมเท่านั้น
+**งานใหม่ต้องสร้างตัวละครใหม่จากบท** ศึกษาเทคนิคจาก [โค้ดฝึกวาด](references/examples/draw_cast.py) ได้ ใช้วิธีสร้างเส้นและประกอบรูปทรงร่วมกัน แต่ห้ามคัดลอกหน้าตา ชุด หรือค่าตัวอย่างไปใช้ตรง ๆ เริ่ม cast.json ว่าง ใช้ Vent เทียบลายเส้นและสัดส่วน ห้ามยกตัวอย่างมาเปลี่ยนชื่อ สี หรือสุ่มค่ารูปทรง อ่าน [วิธีออกแบบตัวละคร](references/characters.md) ก่อนเขียน cast และตรวจบอร์ด design เทียบตัวอย่าง โหมด --study ใช้ซ้อมตัวอย่างเดิมเท่านั้น
 
 [![สิบสองภาพจากโรงเรียนเวทสยาม ตั้งแต่ซองใบตองถึงหอคอย](references/siam-magic/contact.jpg)](references/siam-magic/README.md)
 
@@ -110,7 +111,7 @@ py studio.py design
 py studio.py animatic
 ```
 
-เปิด proof/design และกรอก design-review.json ตามภาพจริง เปิด `animatic.mp4` ตรวจจังหวะก่อนทำภาพ ตัวอย่างนี้มีตัววาดพร้อมแล้ว สำหรับเรื่องใหม่ให้อ่าน `TASK.md` และ `AGENTS.md` ในงาน เขียนบทเองใน `story.json` และวาดใน `custom.js` งานมีบทพูดให้รัน `py studio.py audio` หลังเขียนบทและก่อนตัดช็อต ตรวจ `voice.wav` กับ `xsheet.md` ก่อนทำขั้นถัดไป
+เปิด proof/design และกรอก design-review.json ตามภาพจริง เปิด `animatic.mp4` ตรวจจังหวะก่อนทำภาพ ตัวอย่างนี้มีตัววาดพร้อมแล้ว สำหรับเรื่องใหม่ให้อ่าน `TASK.md` และ `AGENTS.md` ในงาน เขียนบทเองใน `story.json`  วาดคนใน `characters/<id>.js` และฉากใน `custom.js` งานมีบทพูดให้รัน `py studio.py audio` หลังเขียนบทและก่อนตัดช็อต ตรวจ `voice.wav` กับ `xsheet.md` ก่อนทำขั้นถัดไป
 
 ```powershell
 py studio.py preview
@@ -122,6 +123,8 @@ py studio.py draft
 <a id="delivery"></a>
 
 ## ตรวจและส่งงาน
+
+จบตัวอย่าง --study ที่ draft เท่านั้น คำสั่งต่อไปใช้กับโปรเจกต์จริงที่สร้างโดยไม่ใส่ --study เปลี่ยน $project ให้ชี้ไปยังงานจริงก่อน
 
 ยังอยู่ในโฟลเดอร์หนัง ใช้สคริปต์จากสกิลต้นฉบับรุ่นเดียวกับที่สร้างโปรเจกต์ รันคำสั่งถัดไปเมื่อขั้นก่อนหน้าผ่านเท่านั้น
 

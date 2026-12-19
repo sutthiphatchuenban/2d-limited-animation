@@ -908,7 +908,7 @@ const characters=registered.createRenderer(brief,{
   boy:(kit,a)=>boy(0,0,1,a.walk,a.shock,a.back,kit),
   granny:(kit,a)=>granny(0,0,1,a.sleep),
   ghost:()=>ghost(0,0,1)
-},custom);
+});
 for(const item of job.shots)for(const a of item.actors)characters.route(a.kind);
 // New projects opt into a Vent backdrop explicitly. Legacy stories keep their original sets.
 function usesVentSet(name){

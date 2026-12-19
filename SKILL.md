@@ -4,7 +4,8 @@ description: สร้างหรือแก้การ์ตูนเล่�
 ---
 # 2D Limited Animation
 
-**วาดตัวละคร** งานใหม่เขียน cast.json และ actors ใน story.json ใช้ players.js อัตโนมัติ profile เป็นข้อมูลรูปทรง ห้ามเลือกตัววาดเอง ตรวจ proof/design/renderers.json หลัง design งานมาตรฐานต้องเป็น vent
+**V12.0 [วาดใหม่ทั้งตัว](references/original-art.md)** งานใหม่ต้องเขียน `characters/<id>.js` รายตัว ตรวจ proof/design/renderers.json ตัวอย่างมีไว้ศึกษาวิธีลงเส้น แสงเงา และรายละเอียดเท่านั้น ห้ามยกแบบมาใช้ เปลี่ยนสี หรือใช้ --study ส่งงาน
+
 
 **V11.0 [มาตรฐานสร้างและแก้ตัวละคร](references/character-standard.md)** ทุกครั้งที่วาดหรือแก้ รัน py studio.py design ตรวจทุกตัวหลายมุม เทียบ Vent และบอร์ดก่อนแก้ บันทึก views และ accessories ใน design-review.json ก่อนส่งงาน
 
@@ -12,7 +13,7 @@ description: สร้างหรือแก้การ์ตูนเล่�
 
 **V10.0 [กำกับภาพตามบท](references/cinematography.md)** วางแกนกับทิศคนก่อนวาด ตรวจ proof/camera-report.json และ proof/camera-contact-sheet.jpg ทุกหน้าหลัง preview แล้วเปิด draft เทียบการกระทำกับบท ห้ามเปลี่ยนแค่ชื่อมุมหรือซูมเพื่อหลบตัวตรวจ
 
-**งานใหม่ต้องสร้างตัวละครใหม่จากบท** เปิดและดัดแปลง [โค้ดฝึกวาด](references/examples/draw_cast.py) ได้ ใช้วิธีสร้างเส้นและประกอบรูปทรงร่วมกัน แต่ห้ามคัดลอกหน้าตา ชุด หรือค่าตัวอย่างไปใช้ตรง ๆ เริ่ม cast.json ว่าง ใช้ Vent เทียบลายเส้นและสัดส่วน ห้ามยกตัวอย่างมาเปลี่ยนชื่อ สี หรือสุ่มค่ารูปทรง อ่าน [วิธีออกแบบตัวละคร](references/characters.md) ก่อนเขียน cast และตรวจบอร์ด design เทียบตัวอย่าง โหมด --study ใช้ซ้อมตัวอย่างเดิมเท่านั้น
+**งานใหม่ต้องสร้างตัวละครใหม่จากบท** ศึกษาเทคนิคจาก [โค้ดฝึกวาด](references/examples/draw_cast.py) ได้ ใช้วิธีสร้างเส้นและประกอบรูปทรงร่วมกัน แต่ห้ามคัดลอกหน้าตา ชุด หรือค่าตัวอย่างไปใช้ตรง ๆ เริ่ม cast.json ว่าง ใช้ Vent เทียบลายเส้นและสัดส่วน ห้ามยกตัวอย่างมาเปลี่ยนชื่อ สี หรือสุ่มค่ารูปทรง อ่าน [วิธีออกแบบตัวละคร](references/characters.md) ก่อนเขียน cast และตรวจบอร์ด design เทียบตัวอย่าง โหมด --study ใช้ซ้อมตัวอย่างเดิมเท่านั้น
 
 **V9.0 ล็อกคน การแสดง และดนตรี** อ่าน [ข้อกำหนดตัวละครและเสียง](references/style-performance-music.md) ลงทะเบียนคนจริงใน cast.json ค่าเริ่มต้นใช้ตัววาด Vent โดยตรง ทำ `py studio.py design` และตรวจ design-review.json ก่อนวาดครบเรื่อง เขียน acting แยกรายคิวและ score ตามช่วงเรื่อง ตรวจแทร็กแยกและ performance-review.json หลัง preview ห้ามยืนยันอารมณ์เสียงจาก metadata หรือติ๊กผ่านจากแม่แบบ ดู [ต้นแบบคำสั่งสุดท้าย](references/performance/README.md)
 
@@ -32,7 +33,7 @@ description: สร้างหรือแก้การ์ตูนเล่�
 
 1. **Story & Voice Lock:** ออกแบบบทตาม [storytelling.md](references/storytelling.md) เขียน `story.plan`, `story.locations`, `story.dialogue` (ใส่ `id`, `[marker]`, `pitch`, `voicePreset`) → `python studio.py doctor` → `python studio.py audio` → ฟัง `voice.wav` และตรวจ `xsheet.md` + ตาราง G2P *(ข้ามขั้นนี้ได้ถ้าใช้ `--no-speech`)*
 2. **Multi-Shot Cut & Picture Lock (Animatic):** วาง `story.shots` ตาม [editing.md](references/editing.md) (ใช้ `@marker`, `%`, `start`/`end`, `shotSize`, `cut`, `fadeIn`/`fadeOut`/`dissolve`/`flash`; วาง [ไตเติลจบไทยและอังกฤษ](references/endcard.md) หลังบทสุดท้าย เลือก endStyle จากอารมณ์บทสรุป) → `python studio.py check` → `python studio.py animatic` → แก้ตาม `Edit tips` จาก Editing Linter และ**เปิดดู/ฟัง `animatic.mp4` จริง** (ใช้เครื่องมืออ่านวิดีโอถ้ามี) ก่อนวาด `custom.js`
-3. **วาด & พรีวิว:** วาดฉาก/ตัวละครใน `custom.js` (ใช้ `kit.cues`, `kit.markers`, `kit.cueProgressOf`, `kit.floorGlow`, `kit.contactShadow`, `kit.parallax` และ `actor.mood`) → `python studio.py preview` → `python studio.py draft` → เปิด `proof/review-cut.mp4`, `proof/report.json`, `sheet-*.jpg`, `event-*.jpg` และ `mix.wav` → บันทึกผลใน `review.json` (โฟกัสเฉพาะคีย์เฟรมสำคัญ)
+3. **วาด & พรีวิว:** วาดฉากใน `custom.js` และวาดตัวละครใน `characters/<id>.js` (ใช้ `kit.cues`, `kit.markers`, `kit.cueProgressOf`, `kit.floorGlow`, `kit.contactShadow`, `kit.parallax` และ `actor.mood`) → `python studio.py preview` → `python studio.py draft` → เปิด `proof/review-cut.mp4`, `proof/report.json`, `sheet-*.jpg`, `event-*.jpg` และ `mix.wav` → บันทึกผลใน `review.json` (โฟกัสเฉพาะคีย์เฟรมสำคัญ)
 4. **เรนเดอร์ & ดูจริง:** `py scripts/audit.py PROJECT preflight` จากรากสกิล → `py studio.py render` ในงาน → ตรวจ `delivery/delivery.json` และ**เปิดดู/ฟัง `delivery/final.mp4` จริง** *(เรนเดอร์ขนานอัตโนมัติ `WORKERS=min(6, cpu-1)` หาก RAM แน่นเช่น 16 GB ให้ลดด้วย `$env:WORKERS=3; py studio.py render`, ปรับ `CHUNK_FRAMES` / `PIX_FMT` ได้ตาม [คู่มือโปรเจกต์](references/project.md))*
 5. **ยืนยัน:** ใช้ `python studio.py publish` เฉพาะเมื่อผลเรนเดอร์รอตรวจ `flags.json` ตรวจภาพจริงก่อนยืนยัน ห้ามรัน `render` ซ้ำเพื่อปลดสถานะ หลังส่งออกตรวจด้วย `py scripts/audit.py PROJECT verify` จากรากสกิล
 
@@ -50,7 +51,7 @@ description: สร้างหรือแก้การ์ตูนเล่�
 - ในพรีวิว สามช่องแรกเป็นงานใหม่ ช่องขวาสุดคือ Vent บันทึก comparison รายช็อตก่อน preflight ภาพอ้างอิงใช้ตรวจเท่านั้น ห้ามวางลงในหนัง
 
 1. **ล็อกโจทย์** อ่าน [วิธีสร้างโปรเจกต์](references/project.md) และ [งานภาพ](references/direction.md) อ่าน [กรณีศึกษาช่องลมของยาย 36 ช็อต](references/vent.md) เปิดดู [ตัวอย่างมาตรฐานภาพ](references/style.jpg) จริง ตั้งชื่อ ความยาว สัดส่วน บทพูดบังคับ และสิ่งที่ห้ามเปลี่ยน เริ่มด้วยเหตุการณ์ชวนติดตาม วางเหตุ เบาะแส และผลลัพธ์ก่อนวาด ถ้ามีสตอรีบอร์ดให้จับคู่ทุกช่องกับช็อต
-2. **สร้างงาน** ใช้ scripts/new.py แล้วทำตาม AGENTS.md ที่สร้างในงาน เขียนเรื่องใน story.json วาดฉากและตัวละครให้ตรงเรื่องใน custom.js ห้ามเปลี่ยนแค่ชื่อกับซับบนภาพเดโม ใช้เฉพาะภาพต้นฉบับที่สร้างเองหรือมีสิทธิ์ใช้ ใช้เสียงไทย PyThaiNLP MakHamTTS เป็นค่าเริ่มต้น
+2. **สร้างงาน** ใช้ scripts/new.py แล้วทำตาม AGENTS.md ที่สร้างในงาน เขียนเรื่องใน story.json วาดฉากใน custom.js และวาดตัวละครใน `characters/<id>.js` ห้ามเปลี่ยนแค่ชื่อกับซับบนภาพเดโม ใช้เฉพาะภาพต้นฉบับที่สร้างเองหรือมีสิทธิ์ใช้ ใช้เสียงไทย PyThaiNLP MakHamTTS เป็นค่าเริ่มต้น
 3. **ตรวจงาน** อ่าน [เกณฑ์ตรวจ](references/qa.md) รัน doctor, check และ preview เทียบ [ร่าง](references/station/draft.jpg) กับ [ภาพหลังแก้](references/station/revised.jpg) เปิดภาพทุกแผ่นใน proof/report.json รวมจังหวะจาก inspect และ fx ตรวจท่าทาง จุดสัมผัส ทรงผม ซับ ฉาก และเสียง แก้แล้วตรวจซ้ำ บันทึกผลตามที่เห็นจริงใน review.json ห้ามใส่ผ่านอัตโนมัติ หากดูภาพไม่ได้ให้แจ้งข้อจำกัดและส่งภาพตรวจที่รอตรวจ
 4. **ส่งงาน** รัน preflight ผ่าน scripts/audit.py แล้ว render ผ่าน studio.py เท่านั้นสำหรับแม่แบบนี้ ห้ามตัดตัวตรวจทิ้งเพื่อให้ผ่าน ใช้ GPU ถ้ามี เข้ารหัสไฟล์ขนาดเล็กรอบเดียว ตรวจไฟล์ที่ถอดรหัสและ delivery/delivery.json ก่อนส่ง MP4 ภาพตรวจ และต้นฉบับแก้ไขได้ แจ้งสิ่งที่ตรวจไม่ได้
 

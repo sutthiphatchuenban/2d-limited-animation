@@ -1,6 +1,7 @@
 # Editable project
 
-**วาดตัวละคร** งานใหม่เขียน cast.json และ actors ใน story.json ใช้ players.js อัตโนมัติ profile เป็นข้อมูลรูปทรง ห้ามเลือกตัววาดเอง ตรวจ proof/design/renderers.json หลัง design งานมาตรฐานต้องเป็น vent
+**V12.0 [วาดใหม่ทั้งตัว](original-art.md)** งานใหม่ต้องเขียน `characters/<id>.js` รายตัว ตรวจ proof/design/renderers.json ตัวอย่างมีไว้ศึกษาวิธีลงเส้น แสงเงา และรายละเอียดเท่านั้น ห้ามยกแบบมาใช้ เปลี่ยนสี หรือใช้ --study ส่งงาน
+
 
 **V11.0 [มาตรฐานสร้างและแก้ตัวละคร](character-standard.md)** ทุกครั้งที่วาดหรือแก้ รัน py studio.py design ตรวจทุกตัวหลายมุม เทียบ Vent และบอร์ดก่อนแก้ บันทึก views และ accessories ใน design-review.json ก่อนส่งงาน
 
@@ -48,7 +49,7 @@ exports.sets.office = ({W,H,box,sky,oval}) => {
 }
 ~~~
 
-This is a minimal API example, not finished art. Use cast.json and shot actors for character acting. Reserve custom.foreground for occlusion and props. Only implement custom.character for an explicitly requested custom style. kit.level is the current speech amplitude. If no actors are declared for an insert, the set function must still draw the subject. shot.caption may split portrait text into one or two lines preserving its words. To use another ratio or a different renderer adapt both the renderer and verification dimensions before producing the proof.
+This is a minimal API example, not finished art. Use cast.json and shot actors for character acting. Reserve custom.foreground for occlusion and props. All new actors require characters/<id>.js, including custom styles. kit.level is the current speech amplitude. If no actors are declared for an insert, the set function must still draw the subject. shot.caption may split portrait text into one or two lines preserving its words. To use another ratio or a different renderer adapt both the renderer and verification dimensions before producing the proof.
 
 ## Voices
 

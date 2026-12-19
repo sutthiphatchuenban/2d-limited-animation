@@ -22,16 +22,20 @@ teacher = dict(rig='bob', back='bun', jaw='taper', part='right',
 
 def preview():
     root = Path.cwd()
+    if not (Path(__file__).resolve().parents[1]/'study-rigs.js').is_file():
+        raise SystemExit('Use the skill repository or a separate --study project for the demonstration')
     example = Path(__file__).with_name('classroom.json')
     # Isolate all inputs. The renderer reads cast.json from its working directory.
     with tempfile.TemporaryDirectory(dir=root) as folder:
         work = Path(folder)
         for name in ('art.js','players.js','custom.js','locations.js','Mitr-Medium.ttf','Srisakdi-Bold.ttf'):
             shutil.copy(root/name, work/name)
+        (work/'guide').mkdir()
+        shutil.copy(Path(__file__).resolve().parents[1]/'study-rigs.js',work/'guide')
         story = json.loads(example.read_text(encoding='utf8'))
         for shot in story['shots']:
             shot.setdefault('start',0)
-        for name, data in [('story',story),('brief',dict(visualStyle='vent')),('cast',dict(mai=student,rin=teacher))]:
+        for name, data in [('story',story),('brief',dict(visualStyle='vent',study=True)),('cast',dict(mai=student,rin=teacher))]:
             (work/(name+'.json')).write_text(json.dumps(data),encoding='utf8')
         subprocess.run(['node','art.js','still','0','32'],cwd=work,check=True)
         (root/'proof').mkdir(exist_ok=True)

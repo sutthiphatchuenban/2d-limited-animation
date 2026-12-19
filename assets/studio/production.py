@@ -75,6 +75,7 @@ def validate_identities(job,brief,cast):
             require(key not in d or type(d[key]) is bool,name+' '+key+' must be true or false')
             if d.get(key) and brief.get('visualStyle','vent')=='vent':
                 require(d.get('rig') in ('bob','elder','braids','curl'),name+' unsupported accessory '+key)
+    require(type(brief.get('study',False)) is bool,'study must be boolean')
     if brief.get('study') is True:
         title=brief.get('title')
         require(title in STUDIES and job.get('title')==title and visible<=STUDIES[title], 'Study restricted to the original example title and actors')
@@ -93,6 +94,8 @@ def validate_identities(job,brief,cast):
         human=d['rig'] not in ('cat','bot')
         for k in (['skin','hair','coat','trim'] if human else ['coat','trim']):
             require(re.fullmatch('#[0-9a-fA-F]{6}',str(d.get(k))),name+' missing color '+k)
+        # Old palettes may be migrated but cannot generate any geometry.
+        if 'profile' not in d and 'panel' not in d:continue
         # Heights in local drawing units, left to right. Compare geometry independent of palette.
         for field,low,high in [('profile',0,24),('panel',0,22)]:
             v=d.get(field)
@@ -109,6 +112,34 @@ def validate_identities(job,brief,cast):
             require(d.get('back') in ('bun','flow','plaits','short'),name+' choose back hair silhouette')
             require(d.get('jaw') in ('round','taper','broad'), name+' choose jaw')
             require(d.get('part') in ('left','center','right'),name+' choose hair part')
+
+
+def character_files(job,brief):
+    from difflib import SequenceMatcher
+    names=sorted({a['kind'] for s in job['shots'] for a in s['actors']})
+    paths=[]
+    signatures={}
+    for name in names:
+        require(re.fullmatch(r'[\w\u0e00-\u0e7f-]+',name) is not None,'Invalid character ID')
+        if name in ('boy','granny','ghost'):continue
+        p=Path('characters')/(name+'.js')
+        if brief.get('study') is True:
+            if 'guide/study-rigs.js' not in paths:paths.append('guide/study-rigs.js')
+            continue
+        require(p.is_file() and not p.is_symlink(),f'Draw {name} from scratch in {p.as_posix()}')
+        src=p.read_text(encoding='utf-8-sig')
+        code=re.sub(r'/\*.*?\*/|//[^\n]*','',src,flags=re.S)
+        require(not re.search(r'study-rigs|drawVent|players\.draw|\brequire\s*\(|\bimport\b',code),name+' must use original self-contained drawing code')
+        require('exports.createRenderer' not in code,name+' cannot embed an example renderer')
+        for layer in ('body','head','face','details'):
+            require(re.search(r'exports\.'+layer+r'\s*=',code),name+' missing drawing layer '+layer)
+        # Ignore palette, whitespace and comments when comparing silhouettes.
+        signature=re.sub(r'\s+|#[0-9a-fA-F]{3,8}','',code)
+        for other,old in signatures.items():
+            require(SequenceMatcher(None,signature,old,autojunk=False).ratio()<.90,name+' copies drawing code from '+other)
+        signatures[name]=signature
+        paths.append(p.as_posix())
+    return paths
 
 
 def validate_registry(job, brief, cast):

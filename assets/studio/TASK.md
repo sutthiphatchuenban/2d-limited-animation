@@ -1,6 +1,7 @@
 # TASK — {{TITLE}}
 
-- [ ] **วาดตัวละคร** งานใหม่เขียน cast.json และ actors ใน story.json ใช้ players.js อัตโนมัติ profile เป็นข้อมูลรูปทรง ห้ามเลือกตัววาดเอง ตรวจ proof/design/renderers.json หลัง design งานมาตรฐานต้องเป็น vent
+- [ ] **V12.0 [วาดใหม่ทั้งตัว](guide/original-art.md)** งานใหม่ต้องเขียน `characters/<id>.js` รายตัว ตรวจ proof/design/renderers.json ตัวอย่างมีไว้ศึกษาวิธีลงเส้น แสงเงา และรายละเอียดเท่านั้น ห้ามยกแบบมาใช้ เปลี่ยนสี หรือใช้ --study ส่งงาน
+
 
 - [ ] **V11.0 [มาตรฐานสร้างและแก้ตัวละคร](guide/character-standard.md)** ทุกครั้งที่วาดหรือแก้ รัน py studio.py design ตรวจทุกตัวหลายมุม เทียบ Vent และบอร์ดก่อนแก้ บันทึก views และ accessories ใน design-review.json ก่อนส่งงาน
 
@@ -8,7 +9,7 @@
 
 - [ ] **V10.0 [กำกับภาพตามบท](guide/cinematography.md)** วางแกนกับทิศคนก่อนวาด ตรวจ proof/camera-report.json และ proof/camera-contact-sheet.jpg ทุกหน้าหลัง preview แล้วเปิด draft เทียบการกระทำกับบท ห้ามเปลี่ยนแค่ชื่อมุมหรือซูมเพื่อหลบตัวตรวจ
 
-- [ ] **งานใหม่ต้องสร้างตัวละครใหม่จากบท** เปิดและดัดแปลง [โค้ดฝึกวาด](guide/examples/draw_cast.py) ได้ ใช้วิธีสร้างเส้นและประกอบรูปทรงร่วมกัน แต่ห้ามคัดลอกหน้าตา ชุด หรือค่าตัวอย่างไปใช้ตรง ๆ เริ่ม cast.json ว่าง ใช้ Vent เทียบลายเส้นและสัดส่วน ห้ามยกตัวอย่างมาเปลี่ยนชื่อ สี หรือสุ่มค่ารูปทรง อ่าน [วิธีออกแบบตัวละคร](guide/characters.md) ก่อนเขียน cast และตรวจบอร์ด design เทียบตัวอย่าง โหมด --study ใช้ซ้อมตัวอย่างเดิมเท่านั้น
+- [ ] **งานใหม่ต้องสร้างตัวละครใหม่จากบท** ศึกษาเทคนิคจาก [โค้ดฝึกวาด](guide/examples/draw_cast.py) ได้ ใช้วิธีสร้างเส้นและประกอบรูปทรงร่วมกัน แต่ห้ามคัดลอกหน้าตา ชุด หรือค่าตัวอย่างไปใช้ตรง ๆ เริ่ม cast.json ว่าง ใช้ Vent เทียบลายเส้นและสัดส่วน ห้ามยกตัวอย่างมาเปลี่ยนชื่อ สี หรือสุ่มค่ารูปทรง อ่าน [วิธีออกแบบตัวละคร](guide/characters.md) ก่อนเขียน cast และตรวจบอร์ด design เทียบตัวอย่าง โหมด --study ใช้ซ้อมตัวอย่างเดิมเท่านั้น
 
 > **สำหรับ AI ที่มารับช่วงต่อ:** อ่านไฟล์นี้เป็นอันดับแรก ดู `ขั้นปัจจุบัน` และ `ข้อผิดพลาดล่าสุด` แล้วทำต่อจากช่อง `[ ]` ถัดไปทันที ห้ามเริ่มใหม่หรือเขียนทับงานที่ผ่านแล้ว (ไฟล์นี้ไม่อยู่ใน `digest` ของ `studio.py` จึงอัปเดตได้โดยไม่ทำให้ `proof` หมดอายุ)
 
@@ -29,7 +30,7 @@
 - [ ] 1. อ่าน guide/quality.md และ guide/scene-design.md ล็อกเหตุเปิดเรื่อง plan.opening และแผนสถานที่ตามบทก่อนเลือกภาพอ้างอิง (`brief.json`, `AGENTS.md`, `guide/storytelling.md`, `guide/editing.md`, `guide/dialogue.md`, `guide/style.jpg`, ภาพ Vent)
 - [ ] 2. **Story & Voice Lock:** เขียนบท (`plan`, `locations`, `bpm`, `dialogue` พร้อม `id`, `[marker]`, `pitch`, `voicePreset`) → `py studio.py doctor` → `py studio.py audio` → ฟัง `voice.wav` และตรวจ `xsheet.md` + G2P
 - [ ] 3. **Multi-Shot Cut & Picture Lock:** เขียน `story.shots` (1 เสียงยาวตัดหลายช็อตด้วย `@marker`/`%`, ใส่ `shotSize`, `cut`, `transition`, แยก `title` 2 บรรทัด) → `py studio.py check` → `py studio.py animatic` → แก้ตาม `Edit tips` และดู/ฟัง `animatic.mp4` จริง
-- [ ] 4. วาดฉากและตัวละคร (`cast.json`, `custom.js` — ใช้ `kit.cues`, `kit.markers`, `kit.floorGlow`, `kit.contactShadow`, `kit.parallax`, `actor.mood`)
+- [ ] 4. วาดฉากและตัวละคร (`cast.json`, `characters/<id>.js`, `custom.js` — ใช้ `kit.cues`, `kit.markers`, `kit.floorGlow`, `kit.contactShadow`, `kit.parallax`, `actor.mood`)
 - [ ] 5. สร้างพรีวิวและตรวจเสียง (`py studio.py preview` + `py studio.py draft` → ตรวจ `xsheet.md`, `proof/report.json`, `sheet-*.jpg`, `event-*.jpg`, `mix.wav`)
 - [ ] 6. ตรวจ scene, contact, materials และกรอก `review.json` เฉพาะคีย์เฟรมสำคัญและตั้ง `checked: true`
 - [ ] 7. ตรวจความพร้อมก่อนเรนเดอร์ จากสกิลต้นฉบับ (`py scripts/audit.py PROJECT preflight`)

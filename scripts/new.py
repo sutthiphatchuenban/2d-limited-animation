@@ -24,7 +24,9 @@ silent=a.no_speech or any(w in a.premise.lower() for w in ("ไม่มีเ�
 shots=[dict(frames=round((i+1)*frames/n)-round(i*frames/n),beat='',text='',voice='none',set='',camera=center,actors=[],fx=[]) for i in range(n)] if silent else []
 root=Path(__file__).resolve().parents[1]
 shutil.copytree(root/'assets'/'studio',a.folder)
-shutil.copytree(root/'references',a.folder/'guide')
+shutil.copytree(root/'references',a.folder/'guide',
+                ignore=None if a.study else shutil.ignore_patterns('study-rigs.js','cast.json'))
+(a.folder/'characters').mkdir(exist_ok=True)
 if not a.study:
     (a.folder/'cast.json').write_text('{}\n',encoding='utf8')
 brief=dict(study=a.study,title=a.title,frames=frames,aspect=aspect,premise=a.premise,noSpeech=silent,scenePlan=True,visualStyle=a.visual_style,styleRequest=a.style_request,openingSet=a.opening_set.strip())

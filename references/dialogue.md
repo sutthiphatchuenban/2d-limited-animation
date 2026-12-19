@@ -9,7 +9,7 @@
 1. **Radio Play (Voice Lock):** เขียน `story.dialogue` (ใส่ `id` เช่น `d01`, `d02` และปัก `[marker]` ตรงจุดที่อยากตัดภาพกลางประโยคได้) แล้วรัน `python studio.py audio` (ใช้ `py` บน Windows)
 2. **X-Sheet & G2P Audit:** เปิด `xsheet.md` / `xsheet.json` และฟัง `voice.wav` โดยปิดภาพ ดูเฟรมเริ่ม–จบจริง, ตำแหน่ง `@marker`, และตาราง **Thai Pronunciation Audit** (ระบบช่วยแก้อัตโนมัติสำหรับคำ `อ นำ ย` ที่ FastThaiG2P มักอ่านเพี้ยน เช่น `อยู่` → `juː↓`, `อย่าง` → `jaːŋ↓`)
 3. **Multi-Shot Cut & Animatic (Picture Lock):** เขียน `story.shots` โดยผูก anchor (`from` / `to` / `cue`) เข้ากับ `dialogue.id`, `@marker`, หรือ `%` (1 ประโยคยาวควรตัด **2–4 ช็อต** เช่น WS → Insert → Reaction!) แล้วรัน `python studio.py animatic` เปิดดูและฟัง `animatic.mp4` จริงๆ พร้อมดู `Edit tips` จาก Editing Linter ก่อนลงมือวาด `custom.js`
-4. **Production & Sync:** วาดฉาก/ตัวละครใน `custom.js` ใช้ `kit.cues`, `kit.markers`, `kit.cueProgressOf(id, offset, span, '@marker')`, `kit.floorGlow`, `kit.contactShadow`, `kit.parallax` เพื่อผูกภาพกับเสียงจริง
+4. **Production & Sync:** วาดฉากใน `custom.js` และวาดตัวละครใน `characters/<id>.js` ใช้ `kit.cues`, `kit.markers`, `kit.cueProgressOf(id, offset, span, '@marker')`, `kit.floorGlow`, `kit.contactShadow`, `kit.parallax` เพื่อผูกภาพกับเสียงจริง
 
 ## วิธีใช้ `dialogue` ใน `story.json`
 

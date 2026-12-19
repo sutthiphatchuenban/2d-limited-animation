@@ -404,6 +404,7 @@ def prepare(use_levels=True,check_sets=True):
     require(j.get('locations'),'Name each location and visible landmarks in story.locations')
     cast=read('cast.json')
     production.validate_registry(j,brief,cast)
+    production.character_files(j,brief)
     production.validate_score(j)
     for who,d in cast.items():
         require(d.get('rig') in ('braids','bob','curl','elder','cat','bot'),who+' unknown rig in cast.json')
@@ -518,7 +519,7 @@ def prepare(use_levels=True,check_sets=True):
     return j
 def digest(j):
     h=hashlib.sha256()
-    for f in ['production.py','score.py','endcard.js','signature.py','direction.py','camera.py','quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
+    for f in production.character_files(j,read('brief.json'))+['production.py','score.py','endcard.js','signature.py','direction.py','camera.py','quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
         h.update(json.dumps([f,filehash(f)],ensure_ascii=False).encode())
     for line in j.get('dialogue',[]):
         if 'wav' in line:
@@ -787,6 +788,7 @@ def encoder(size):
         if sp.run(['ffmpeg','-v','error','-f','lavfi','-i','color=s='+size+':r=60','-frames:v','4',*args,'-f','null','-'],stderr=sp.DEVNULL).returncode==0:return args
     raise RuntimeError('No working encoder')
 def preflight(j):
+    require(not read('brief.json').get('study'),'Study projects are for preview only. Draw original characters for delivery.')
     report=read('proof/report.json')
     cues=read('dialogue.json') if j.get('dialogue') else []
     editorial=inspect_direction(j,cues,read('levels.json'))
@@ -946,12 +948,16 @@ def review_stamp():
     return quality.fingerprint({p:filehash(p) for p in ['review.json','design-review.json','performance-review.json']})
 
 def design_hash(j):
-    paths=['cast.json','players.js','custom.js','art.js','brief.json']+j.get('assets',[])
+    paths=production.character_files(j,read('brief.json'))+['cast.json','players.js','custom.js','art.js','brief.json']+j.get('assets',[])
     return quality.fingerprint({p:filehash(p) for p in paths})
 
 def check_renderers(j):
     brief=read('brief.json')
-    expected={a['kind']:('original' if a['kind'] in ('boy','granny','ghost') else brief.get('visualStyle','vent'))
+    def route(name):
+        if name in ('boy','granny','ghost'):return 'original'
+        if brief.get('study') is True:return 'study'
+        return brief.get('visualStyle','vent')
+    expected={a['kind']:route(a['kind'])
               for shot in j['shots'] for a in shot['actors']}
     require(read('proof/design/renderers.json')==expected,'Character renderer mismatch. Rebuild design proof')
     return expected

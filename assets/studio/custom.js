@@ -22,10 +22,8 @@ exports.background = ({ shot, oval, glow, u }) => {
     glow(594, 351, 112, "#ff6644aa");
   }
 };
-exports.character = (kit, actor, talking) => {
-  // Only for an explicitly requested custom visual style.
-  throw Error("Draw character " + actor.kind + " in custom.js");
-};
+// Draw actors only in characters/<id>.js.
+
 exports.foreground = kit => {
   const {shot,hand,local}=kit
   if (shot.prop === 'give') return require('./players').give(kit)

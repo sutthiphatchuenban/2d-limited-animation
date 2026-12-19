@@ -13,7 +13,7 @@ def read(p):
     return json.loads(p.read_text(encoding='utf-8-sig'))
 
 def test(folder):
-    subprocess.run([sys.executable,root/'scripts/new.py',folder,'Cast QA','3s','--no-speech'],check=True)
+    subprocess.run([sys.executable,root/'scripts/new.py','--study',folder,'Cast QA','3s','--no-speech'],check=True)
     def save(name,value):
         (folder/name).write_text(json.dumps(value),encoding='utf8')
     cast={}
@@ -34,7 +34,7 @@ def test(folder):
     save('story.json',job)
     subprocess.run(['node','art.js','design'],cwd=folder,check=True)
     routes=read(folder/'proof/design/renderers.json')
-    assert routes=={name:('vent' if name in cast else 'original') for name in names}
+    assert routes=={name:('study' if name in cast else 'original') for name in names}
     count=0
     for name in names:
         human=cast.get(name,{}).get('rig') in ('braids','bob','curl','elder')
