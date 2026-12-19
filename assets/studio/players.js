@@ -26,7 +26,7 @@ exports.draw=(kit,a,speaking)=>{
  const mood=a.mood||'calm', surprise=mood==='shock', sad=mood==='sad', angry=mood==='angry', happy=mood==='joy'||mood==='happy'
  const view=a.view||'front', side=view==='side', quarter=side||view==='threeQuarter'
  const rear=view==='rear'||view==='rearThreeQuarter', pitch=a.pitch||0
- const phase=a.kind.charCodeAt(1)*.49, blink=(t+phase)%3.7<.115||a.sleep
+ const phase=a.kind.charCodeAt(Math.min(1,a.kind.length-1))*.49, blink=(t+phase)%3.7<.115||a.sleep
  const gaze=a.look??1, breath=sin(t*2.8+phase), step=a.walk?sin(local*9):0
  const hand=a.gesture||'rest', reach=Math.min(1,u*4), bob=breath*1.4-4*Math.abs(step)
  function rod(x,y,X,Y,w,f){c.lineCap='round';let d='M'+x+' '+y+'L'+X+' '+Y;p(d,null,ink,w+4);p(d,null,f,w)}
@@ -95,7 +95,7 @@ exports.draw=(kit,a,speaking)=>{
  }
  at(0,bob)
  let shoulder=-ht+72
- if(curl)o(-43,shoulder+31,23,39,'#975330',ink,3)
+ if(curl&&!id.costume)o(-43,shoulder+31,23,39,'#975330',ink,3)
  if(child||elder){
   p('M-35 -66L-47 -24Q0 -19 47 -24L35 -66Z',child?'#5e3440':'#2b3145',ink,2)
   for(let y of [-34,-30])box(-41,y,82,1.6,trim)
@@ -155,6 +155,13 @@ exports.draw=(kit,a,speaking)=>{
  if(rear){
   p('M-'+wide+' -45Q-'+wide+' '+(-ht+29)+' 0 '+(-ht+29)+'Q'+wide+' '+(-ht+29)+' '+wide+' -45Q0 -36 -'+wide+' -45Z',sky(shoulder-23,-38,coat,coat,'#462638'),ink,3)
   p('M-29 '+shoulder+'q29 16 58 0',null,trim,3)
+  p('M0 '+(shoulder+10)+'V-48',null,'#22192c48',1.5)
+  if(curl&&!id.costume)p('M32 -132L-32 -44',null,'#45273c',8)
+  if(elder&&!id.costume)for(let y of [-94,-80,-66])for(let x=-30;x<=30;x+=15)o(x,y,2.3,3.6,'#e6cc9666')
+  if(id.costume)for(const d of [-1,1]){
+   box(d>0?wide-26:-wide+2,shoulder+8,24,7,trim,ink,1.5)
+   if(id.costume==='pilot')p('M'+d*24+' '+(shoulder+9)+'L'+d*32+' -45',null,trim,7)
+  }
  }
  at(0,-ht,child?1.19:1.16,(sad?.09:angry?-.09:0)+.026*breath+(a.tilt||0))
  if(id.profile&&id.back==='bun'){
@@ -177,13 +184,44 @@ exports.draw=(kit,a,speaking)=>{
   if(stud)o(1,9,2.8,2.8,trim,ink,1)
   end()
  }
+ // Eyes, glasses, mouth and microphone share a head-local coordinate system.
+ const fx=quarter?(elder?14:20):elder?0:12, fy=pitch*8
+ const eyeGap=quarter?18:elder?23:20, eyeY=elder?6:5
+ function headset(){
+  if(!id.headset)return
+  p('M-57 6Q-67 -77 0 -76Q64 -76 59 6',null,ink,5)
+  p('M-50 -37Q-32 -75 5 -73',null,'#8394a8',1.8)
+  for(const x of rear?[-56,56]:[-53]){
+   o(x,7,11,17,'#344153',ink,2)
+   o(x,7,6,11,'#202e41',ink,1)
+   if(!rear){
+    const mx=fx+Math.sign(x)*20,my=fy+eyeY+31
+    p('M'+x+' 18Q'+(x*.8)+' 40 '+mx+' '+my,null,ink,3)
+    o(mx,my,5,3,trim,ink,1)
+   }
+  }
+ }
  if(rear){
   const turn=view==='rearThreeQuarter'
   if(turn)o(43,9,22,35,skin,ink,2)
   o(-3,turn?-9:-6,62,65,sky(-73,125,hair,hair,'#1c1929'),ink,2.6)
   for(let j=-2;j<=2;j++)p('M'+(j*8)+' -59Q'+(j*34)+' -31 '+(j*21)+' 31',null,'#ffe5ba31',2)
   p('M-47 -34Q-27 -69 12 -62',null,'#ffedbd66',3)
-  if(turn)ear(53,8,1)
+  if(id.profile){
+   const ridge=contour(id.profile.slice().reverse().map((v,i)=>v-[17,3,0,3,17][i]),48,-62,-1)
+   p(ridge+'Q62 -41 58 -15Q0 -40 -58 -15Q-62 -41 -48 '+(-45-id.profile[4]),hair,null)
+   p(ridge,null,ink,2)
+  }else if(curl){
+   for(let j=0;j<=12;j++){
+    let r=j*.23+.2
+    o(55*cos(r),-47*sin(r)-13,15+2*sin(j),17,sky(-70,3,'#684348',hair))
+    o(56*cos(r),-48*sin(r)-19,9,6,'#e0b48720')
+   }
+  }else if(elder){
+   p('M-54 -20Q-47 -72 0 -71Q45 -71 55 -19Q10 -50 -54 -20',sky(-66,70,'#f8dfbd',hair),ink,1.4)
+  }
+  if(turn)ear(53,8,1,!child&&!elder&&!curl&&!id.profile&&!id.headset)
+  headset()
   end();end();return
  }
  const chin={taper:'Q55 43 9 58Q-35 48 -52 22',broad:'Q70 58 9 54Q-53 58 -52 22'}[id.jaw]||'Q69 55 9 55Q-47 57 -52 22'
@@ -202,25 +240,33 @@ exports.draw=(kit,a,speaking)=>{
   for(let j=0;j<=12;j++){let r=j*.23+.2;o(55*cos(r),-47*sin(r)-13,15+2*sin(j),17,sky(-70,3,"#684348",hair));o(56*cos(r),-48*sin(r)-19,9,6,'#e0b48720')}
  }else if(elder){
   p('M-58 4Q-74 -62 -3 -65Q68 -62 57 3L44 -8Q32 -51 0 -43Q-34 -49 -43 -9Z',sky(-66,70,'#f8dfbd',hair),ink,2)
-  for(let d of [-1,1]){o(23*d,6,20,17,'#fdf2d820',ink,2);p('M'+(d*28)+' 26l'+d*9+' 7',null,'#8a4e46',1.3)}
-  box(-4,4,8,2,ink);p('M0 18Q-19 13 -29 30L-4 24L0 22L4 24L29 30Q19 13 0 18',hair,ink,1.3)
  }else{
   p(child?'M-60 2Q-70 -68 0 -68Q69 -68 59 1L43 -20L20 -15L15 -33L7 -16L-32 -18L-42 -28Z':'M-61 11Q-76 -73 4 -70Q70 -74 59 8Q42 -4 27 -42Q6 -14 -37 -15Z',sky(-68,12,'#845647',hair),ink,2)
   for(let j=0;j<4;j++)p('M'+(27-2*j)+' '+(-54-j)+'Q-11 '+(-19-4*j)+' -49 '+(-12-4*j)+'Q-6 '+(-23-4*j)+' '+(27-2*j)+' '+(-54-j),'#ffcf9b39',null)
-  if(!child){rod(-49,-19,-31,-27,4,trim);}
+  if(!child&&!id.headset)rod(-49,-19,-31,-27,4,trim)
  }
  if(!id.profile)p("M-54 -29Q-40 -65 3 -66",null,"#ffe7ba78",2)
  ear(-51,7,-1,!child&&!elder&&!curl&&!id.profile&&!id.headset)
  if(!quarter)ear(59,7,1)
- if(id.headset){
-  p('M-57 -14Q-62 -70 0 -71Q58 -71 63 -13',null,ink,5)
-  o(58,6,10,17,'#344153',ink,2)
-  p('M60 15Q56 42 20 38',null,ink,3)
-  o(18,38,5,3,trim,ink,1)
+ at(fx,fy)
+ face(eyeGap,eyeY)
+ if(id.glasses??elder){
+  for(const d of [-1,1]){
+   const x=d*eyeGap,rx=eyeGap-2
+   o(x,eyeY,rx,16,'#fdf2d820',ink,1.8)
+   p('M'+(x-rx*.6)+' '+(eyeY-7)+'l6 -4',null,'#fffdf697',1.6)
+   if(!quarter||d<0)p('M'+(x+d*rx)+' '+eyeY+'L'+((d<0?-48:56)-fx)+' '+(4-fy),null,ink,1.6)
+  }
+  box(-3,eyeY-1,6,2,ink)
  }
- at(quarter?20:elder?0:12,pitch*8)
- face(quarter?18:elder?23:20,elder?6:5);end()
- if(child)for(let d of [-1,1])for(let j=0;j<3;j++)o(12+d*(18+j*5),18+j%2*3,1.4,1.4,'#974c3c')
+ if(id.moustache??elder){
+  at(0,eyeY+15,quarter?.81:.92)
+  p('M0 -3Q-18 -8 -29 9L-4 3L0 1L4 3L29 9Q18 -8 0 -3',hair,ink,1.3)
+  end()
+ }
+ end()
+ headset()
+ if(child)for(let d of [-1,1])for(let j=0;j<3;j++)o(fx+d*(eyeGap-3+j*5),fy+18+j%2*3,1.4,1.4,'#974c3c')
  end();end()
 }
 

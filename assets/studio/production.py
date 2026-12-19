@@ -69,6 +69,12 @@ STUDIES = {
 
 def validate_identities(job,brief,cast):
     visible={a['kind'] for s in job.get('shots',[]) for a in s.get('actors',[])}
+    for name in visible:
+        for key in ('glasses','moustache','headset'):
+            d=cast.get(name,{})
+            require(key not in d or type(d[key]) is bool,name+' '+key+' must be true or false')
+            if d.get(key) and brief.get('visualStyle','vent')=='vent':
+                require(d.get('rig') in ('bob','elder','braids','curl'),name+' unsupported accessory '+key)
     if brief.get('study') is True:
         title=brief.get('title')
         require(title in STUDIES and job.get('title')==title and visible<=STUDIES[title], 'Study restricted to the original example title and actors')

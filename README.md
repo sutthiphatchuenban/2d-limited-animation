@@ -2,13 +2,15 @@
 
 # 2D Limited Animation
 
+**V11.0 [มาตรฐานสร้างและแก้ตัวละคร](references/character-standard.md)** ทุกครั้งที่วาดหรือแก้ รัน py studio.py design ตรวจทุกตัวหลายมุม เทียบ Vent และบอร์ดก่อนแก้ บันทึก views และ accessories ใน design-review.json ก่อนส่งงาน
+
 **มุมข้างแบบ Vent** หันลำตัวตามคู่สนทนา รักษาหน้าเฉียง แก้มมนและตำแหน่งตาทั้งสองข้าง ห้ามวาดหน้าตัดตาเดียวหรือจมูกแหลมยื่น ใช้ side เมื่อต้องจัดลำตัวด้านข้างเท่านั้น ตรวจหูทั้งซ้ายและขวาในภาพใกล้ เปิดเส้นขอบหูเข้าหาแก้ม ยึดต่างหูที่ติ่งหู ตรวจผมและหูฟังไม่ซ้อนผิดชั้น
 
 **V10.0 [กำกับภาพตามบท](references/cinematography.md)** วางแกนกับทิศคนก่อนวาด ตรวจ proof/camera-report.json และ proof/camera-contact-sheet.jpg ทุกหน้าหลัง preview แล้วเปิด draft เทียบการกระทำกับบท ห้ามเปลี่ยนแค่ชื่อมุมหรือซูมเพื่อหลบตัวตรวจ
 
 **จากพล็อตสั้น ๆ สู่การ์ตูนเล่าเรื่องด้วยโค้ด พร้อมเสียงไทยและภาพตรวจรายช็อต**
 
-![Version](https://img.shields.io/badge/Version-10.0-805b9e?style=flat-square)
+![Version](https://img.shields.io/badge/Version-11.0-805b9e?style=flat-square)
 ![Video](https://img.shields.io/badge/1080p-60_fps-235d65?style=flat-square)
 ![Format](https://img.shields.io/badge/16%3A9-9%3A16-b87443?style=flat-square)
 ![Voice](https://img.shields.io/badge/Thai_voice-MakHamTTS-423959?style=flat-square)

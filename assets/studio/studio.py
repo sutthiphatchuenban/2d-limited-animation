@@ -952,9 +952,9 @@ def design_hash(j):
 def cmd_design():
     j=prepare(use_levels=False)
     run('node','art.js','design')
-    files=sorted(str(p).replace('\\','/') for p in P('proof/design').glob('*.png'))
+    files=sorted({f"proof/design/{a['kind']}.png" for s in j['shots'] for a in s['actors']})
     save('proof/design/report.json',dict(hash=design_hash(j),files={f:filehash(f) for f in files}))
-    save('design-review.json',[dict(file=f,checked=False,shape='',face='',materials='',comparison='') for f in files])
+    save('design-review.json',[dict(file=f,checked=False,shape='',face='',materials='',comparison='',views='',accessories='') for f in files])
     print('Inspect model boards and references, then fill design-review.json')
 
 def validate_design(j):
@@ -966,10 +966,21 @@ def validate_design(j):
     require(set(report['files'])==expected,'Design inventory differs from cast')
     rows=read('design-review.json')
     require([r['file'] for r in rows]==sorted(expected),'Missing design reviews')
+    cast=read('cast.json')
+    seen=set()
     for r in rows:
+        rig=cast.get(P(r['file']).stem,{}).get('rig')
+        human=rig in ('elder','braids','bob','curl')
+        with Image.open(r['file']) as board:
+            require(board.size==(960,1560 if human else 1130),'Incomplete character views '+r['file'])
+            if human:
+                poses=[board.crop((x,y,x+240,y+390)).tobytes() for x,y in ((0,0),(0,430),(240,430),(480,860))]
+                require(len(set(poses))==4,'Duplicate front, left, right or rear drawing '+r['file'])
         require(r.get('checked') is True and filehash(r['file'])==report['files'][r['file']],'Inspect character board '+r['file'])
-        for field in ('shape','face','materials','comparison'):
-            quality.observation(r.get(field),'Character '+field)
+        for field in ('shape','face','materials','comparison','views','accessories'):
+            key=quality.observation(r.get(field),r['file']+' '+field)
+            require(key not in seen,'Repeated character observation '+r['file']+' '+field)
+            seen.add(key)
 
 def cmd_voice_requests():
     j=read('story.json')

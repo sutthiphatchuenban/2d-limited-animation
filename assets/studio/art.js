@@ -1311,22 +1311,36 @@ if (!isMainThread) {
       fs.mkdirSync('proof/design',{recursive:true});
       const saved=job.shots[0];
       for(const id of ids){
-        const board=createCanvas(960,700),dc=board.getContext('2d');
-        for(let col=0;col<4;col++){
-          const mood=['calm','happy','sad','shock'][col];
-          const isGranny=id==='granny';
+        const human=['braids','bob','elder','curl'].includes(registered.cast[id]?.rig);
+        const samples=['calm','happy','sad','shock'].map(mood=>({mood}));
+        if(human){
+          for(const view of ['threeQuarter','side','rearThreeQuarter','rear']){
+            for(const flip of [false,true])samples.push({view,flip,mood:'calm',pitch:view==='threeQuarter'?(flip?-.55:.55):0});
+          }
+        }else{
+          for(const flip of [false,true])for(const alt of [false,true])
+            samples.push({flip,back:id==='boy'&&alt,walk:alt&&id!=='granny',sleep:id==='granny'&&alt,mood:alt?'curious':'calm'});
+        }
+        const refY=samples.length/4*430;
+        const board=createCanvas(960,refY+270),dc=board.getContext('2d');
+        for(const [index,sample] of samples.entries()){
+          const col=index%4,row=Math.floor(index/4);
+          const center=id==='granny'?.43:id==='ghost'?.48:.82;
           job.shots[0]={start:0,frames:120,set:'__design',camera:[sw/2,sh/2,1,sw/2,sh/2,1],actors:[
-            {kind:id,at:[sw/2,isGranny?sh*.43:sh*.82,sh/540*1.1],mood}],fx:[],text:''};
+            {kind:id,at:[sw/2,sh*center,sh/540*1.1],...sample}],fx:[],text:''};
           renderScene(0,60,out);
-          dc.fillStyle='#d9c7ad';dc.fillRect(col*240,0,240,430);
+          dc.save();dc.translate(col*240,row*430);
+          dc.fillStyle='#d9c7ad';dc.fillRect(0,0,240,430);
           const sourceW=Math.min(sw,sh*240/390),width=390*sourceW/sh;
-          dc.drawImage(out,(sw-sourceW)/2*res,0,sourceW*res,sh*res,col*240+(240-width)/2,0,width,390);
-          dc.fillStyle='#1d2231';dc.font='16px sans-serif';dc.fillText(id+' '+mood,col*240+8,413);
+          dc.drawImage(out,(sw-sourceW)/2*res,0,sourceW*res,sh*res,(240-width)/2,0,width,390);
+          const label=sample.view|| (sample.back?'back':sample.sleep?'sleep':sample.mood);
+          dc.fillStyle='#1d2231';dc.font='15px sans-serif';dc.fillText(id+' '+label+(sample.flip?' L':''),8,413,224);
+          dc.restore();
         }
         for(const [col,ref] of ['guide/vent/shot-6.jpg','guide/vent/shot-21.jpg'].entries()){
           const b=fs.readFileSync(ref);
           const im=await require('@napi-rs/canvas').loadImage(b);
-          dc.drawImage(im,col*480,430,480,270);
+          dc.drawImage(im,col*480,refY,480,270);
         }
         fs.writeFileSync('proof/design/'+id+'.png',board.toBuffer('image/png'));
       }
