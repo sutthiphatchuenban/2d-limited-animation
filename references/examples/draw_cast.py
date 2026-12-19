@@ -28,7 +28,7 @@ def preview():
     # Isolate all inputs. The renderer reads cast.json from its working directory.
     with tempfile.TemporaryDirectory(dir=root) as folder:
         work = Path(folder)
-        for name in ('art.js','players.js','custom.js','locations.js','Mitr-Medium.ttf','Srisakdi-Bold.ttf'):
+        for name in ('art.js','motion.js','players.js','custom.js','locations.js','Mitr-Medium.ttf','Srisakdi-Bold.ttf'):
             shutil.copy(root/name, work/name)
         (work/'guide').mkdir()
         shutil.copy(Path(__file__).resolve().parents[1]/'study-rigs.js',work/'guide')

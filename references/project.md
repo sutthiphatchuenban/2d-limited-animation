@@ -1,5 +1,7 @@
 # Editable project
 
+**V13.0 [ท่าทางและจุดสัมผัส](motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
+
 **V12.0 [วาดใหม่ทั้งตัว](original-art.md)** งานใหม่ต้องเขียน `characters/<id>.js` รายตัว ตรวจ proof/design/renderers.json ตัวอย่างมีไว้ศึกษาวิธีลงเส้น แสงเงา และรายละเอียดเท่านั้น ห้ามยกแบบมาใช้ เปลี่ยนสี หรือใช้ --study ส่งงาน
 
 

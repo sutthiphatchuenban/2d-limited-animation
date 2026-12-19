@@ -11,6 +11,7 @@ if __name__=='__main__' and sys.argv[1:]==['doctor']:
 import wave, tempfile
 import quality
 import direction
+import motion_review
 import camera as coverage
 import production
 import score
@@ -379,6 +380,7 @@ def camera_proof(report,write=False):
 
 def inspect_direction(j,cues=None,levels=None):
     report=direction.analyze(j,read('cast.json'),cues or [],levels)
+    motion_review.attach(j,report)
     P('proof').mkdir(exist_ok=True)
     save('proof/direction.json',report)
     blocks=[v for v in report['issues'] if v['level']=='BLOCK']
@@ -507,6 +509,7 @@ def prepare(use_levels=True,check_sets=True):
         existing=read('levels.json')
         if len(existing)==cursor:mark_speech(j,existing,strict=False)
     if use_levels:inspect_direction(j,cues,existing)
+    if not use_levels:motion_review.plan(j)
     save('story.json',j)
     if cues is not None:
         write_xsheet(j,cues,include_shots=True)
@@ -519,7 +522,7 @@ def prepare(use_levels=True,check_sets=True):
     return j
 def digest(j):
     h=hashlib.sha256()
-    for f in production.character_files(j,read('brief.json'))+['production.py','score.py','endcard.js','signature.py','direction.py','camera.py','quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
+    for f in production.character_files(j,read('brief.json'))+['production.py','score.py','endcard.js','signature.py','direction.py','camera.py','motion.js','motion_review.py','quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
         h.update(json.dumps([f,filehash(f)],ensure_ascii=False).encode())
     for line in j.get('dialogue',[]):
         if 'wav' in line:
@@ -664,6 +667,7 @@ def proof(j,audio_ready=False):
     if cues is not None:
         write_xsheet(j,cues,include_shots=True)
     run('node','art.js','preview')
+    motion_review.verify(editorial,True)
     camera_proof(editorial,True)
     save('proof/direction.json',editorial)
     font=load_font(max(11,round(th*0.044)))
@@ -792,6 +796,7 @@ def preflight(j):
     report=read('proof/report.json')
     cues=read('dialogue.json') if j.get('dialogue') else []
     editorial=inspect_direction(j,cues,read('levels.json'))
+    motion_review.verify(editorial,False)
     camera_proof(editorial)
     require(report.get('direction')==editorial,'Changed direction checks. Rebuild preview and draft.')
     require(report['hash']==digest(j),'Stale proof. Rebuild preview and inspect.')

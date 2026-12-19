@@ -2,6 +2,8 @@
 
 # 2D Limited Animation
 
+**V13.0 [ท่าทางและจุดสัมผัส](references/motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
+
 [กำกับการกระทำ](references/action-direction.md) แยกคำกริยาในบทเป็นท่าเตรียม ลงมือ และผล วาดข้อต่อกับจุดจับตามเวลา ตรวจ draft ปิดเสียงและซับ แล้วบันทึก motion, contact และ continuity จากภาพจริง
 
 **V12.0 [วาดใหม่ทั้งตัว](references/original-art.md)** งานใหม่ต้องเขียน `characters/<id>.js` รายตัว ตรวจ proof/design/renderers.json ตัวอย่างมีไว้ศึกษาวิธีลงเส้น แสงเงา และรายละเอียดเท่านั้น ห้ามยกแบบมาใช้ เปลี่ยนสี หรือใช้ --study ส่งงาน
@@ -15,7 +17,7 @@
 
 **จากพล็อตสั้น ๆ สู่การ์ตูนเล่าเรื่องด้วยโค้ด พร้อมเสียงไทยและภาพตรวจรายช็อต**
 
-![Version](https://img.shields.io/badge/Version-12.0-805b9e?style=flat-square)
+![Version](https://img.shields.io/badge/Version-13.0-805b9e?style=flat-square)
 ![Video](https://img.shields.io/badge/1080p-60_fps-235d65?style=flat-square)
 ![Format](https://img.shields.io/badge/16%3A9-9%3A16-b87443?style=flat-square)
 ![Voice](https://img.shields.io/badge/Thai_voice-MakHamTTS-423959?style=flat-square)

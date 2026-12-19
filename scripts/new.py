@@ -30,7 +30,7 @@ shutil.copytree(root/'references',a.folder/'guide',
 if not a.study:
     (a.folder/'cast.json').write_text('{}\n',encoding='utf8')
 brief=dict(study=a.study,title=a.title,frames=frames,aspect=aspect,premise=a.premise,noSpeech=silent,scenePlan=True,visualStyle=a.visual_style,styleRequest=a.style_request,openingSet=a.opening_set.strip())
-story=dict(title=a.title,frames=frames,aspect=aspect,plan=dict(hook='',cause='',payoff='',opening=dict(set=brief['openingSet'],action='',reason='',landmarks=[]),ventSets={},musicIntent='none' if silent else 'score'),score=[],locations={},dialogue=[],shots=shots)
+story=dict(title=a.title,frames=frames,aspect=aspect,plan=dict(hook='',cause='',payoff='',opening=dict(set=brief['openingSet'],action='',reason='',landmarks=[]),ventSets={},musicIntent='none' if silent else 'score'),score=[],locations={},dialogue=[],actions=[],shots=shots)
 for name,obj in [('brief',brief),('story',story)]:
     (a.folder/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf8')
 task_file=a.folder/'TASK.md'

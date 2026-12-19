@@ -1,6 +1,6 @@
 # แผน V13 การแสดงด้วยร่างกาย
 
-สถานะเป็นข้อเสนอสำหรับพัฒนาระบบ ยังไม่ใช่คำสั่งที่ใช้ได้ใน V12 คู่มือใช้งานปัจจุบันอยู่ใน [action-direction.md](references/action-direction.md)
+เอกสารเก็บแผนเดิม รายละเอียดที่ใช้ได้จริงและข้อจำกัดอยู่ใน [คู่มือ V13](references/motion.md) ทดสอบด้วย node scripts/test_motion.js และ py scripts/test_motion_render.py ก่อนแก้ตัววาดหลัก
 
 ## 1. แปลงบทเป็นเหตุการณ์
 

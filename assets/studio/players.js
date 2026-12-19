@@ -38,7 +38,7 @@ exports.createRenderer=(brief,originals)=>{
   else if(mode==='study')require('./guide/study-rigs')(kit,a,talking)
   else {
    const drawing=load(a.kind)
-   const state={...a,design:cast[a.kind],talking,view:a.view||'front',
+   const state={...a,pose:kit.motion?.poses[a.kind],design:cast[a.kind],talking,view:a.view||'front',
     rear:['rear','rearThreeQuarter'].includes(a.view),mood:a.mood||'calm',
     blink:kit.t%3.7<.11||!!a.sleep,step:a.walk?sin(kit.local*9):0}
    for(const part of ['body','head','face','details']){
@@ -60,7 +60,12 @@ exports.createRenderer=(brief,originals)=>{
   }
   used.set(a.kind,mode)
  }
- return {route,draw,report:()=>Object.fromEntries(used)}
+ function grip(kit,a,pose){
+  const drawGrip=load(a.kind).grip
+  if(typeof drawGrip!=='function')throw Error(a.kind+' must draw exports.grip over held props')
+  drawGrip(kit,{...a,pose,design:cast[a.kind]})
+ }
+ return {route,draw,grip,report:()=>Object.fromEntries(used)}
 }
 function letter({at,end,path:p,oval:o},x,y,z){
  at(x,y,z)

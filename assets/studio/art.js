@@ -1,7 +1,7 @@
 const { Worker, isMainThread, workerData, parentPort } = require("worker_threads");
 const os = require("os");
 const mode = process.argv[2];
-const res = ['preview','sets','draft'].includes(mode) ? .5 : 2;
+const res = ['preview','sets','draft','motion'].includes(mode) ? .5 : 2;
 if (mode==='stream' || mode==='draft' || !isMainThread) console.log=console.error;
 const { createCanvas, Path2D } = require("@napi-rs/canvas"),
   fs = require("fs");
@@ -903,6 +903,45 @@ function camEase(x, mode) {
 }
 const custom = require("./custom");
 const brief=JSON.parse(fs.readFileSync('brief.json','utf8').replace(/^\uFEFF/,''));
+const actionEngine=require('./motion')
+const stageMotion=actionEngine.engine(job)
+let witness=null
+// Repaint the same actor without stage translation or camera. A controlled
+// change of just the limb endpoints exposes a renderer ignoring the pose.
+function verifyMark(draw,what){
+ if(!witness){draw();return}
+ const snapshot=()=>c.getImageData(0,0,c.canvas.width,c.canvas.height).data
+ const before=snapshot()
+ draw()
+ const after=snapshot()
+ for(let i=0;i<after.length;i++)if(Math.abs(after[i]-before[i])>8)return
+ throw Error('Action BLOCK: missing visible '+what)
+}
+function witnessPose(kit,a,pose,talking){
+ const world=c,oldSeed=seed
+ const tile=createCanvas(240,240)
+ function paint(q){
+  c=tile.getContext('2d')
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,240,240)
+  c.setTransform(.5,0,0,.5,120,205)
+  seed=oldSeed
+  characters.draw({...kit,c,motion:{...kit.motion,poses:{...kit.motion.poses,[a.kind]:q}}},a,talking)
+  return Buffer.from(tile.data())
+ }
+ try{
+  const real=paint(pose)
+  const file='proof/actions/'+pose.event+'-'+kit.frame+'-'+a.kind+'.png'
+  fs.writeFileSync(file,tile.toBuffer('image/png'))
+  const delta={}
+  for(const key of ['hands','feet']){
+   const alt=paint({...pose,[key]:pose[key].map(([x,y])=>[x+16,y-17])})
+   let pixels=0
+   for(let j=0;j<real.length;j+=4)if(Math.abs(real[j+3]-alt[j+3])>16||Math.abs(real[j]-alt[j])>16)pixels++
+   delta[key]=pixels
+  }
+  witness.push({id:pose.event,frame:kit.frame,name:a.kind,file,delta,pose})
+ }finally{c=world;seed=oldSeed}
+}
 const registered=require('./players');
 const characters=registered.createRenderer(brief,{
   boy:(kit,a)=>boy(0,0,1,a.walk,a.shock,a.back,kit),
@@ -1010,7 +1049,8 @@ function renderScene(index, n, targetCanvas) {
     }
     return clamp((idx - (base + offset)) / Math.max(1, span));
   };
-  const kit = {W,H,rain,grip:custom.grip,speaker:cue?.speaker,level:smoothEnv[idx]||0,
+  const motion=shot.set==='__design'?{poses:{},objects:[],active:[]}:stageMotion(shot,idx)
+  const kit = {motion,W,H,rain,grip:custom.grip,speaker:cue?.speaker,level:smoothEnv[idx]||0,
     frame:idx,localFrame:n,cue:cue||null,cueId:cue?.id||null,cueProgress,cues:cuesById,cueProgressOf,
     markers:cue?.markers||{},parallax,floorGlow,contactShadow,
     c,
@@ -1047,8 +1087,24 @@ function renderScene(index, n, targetCanvas) {
     voiceLevel = kit.level;
     speaking = cue ? cue.speaker !== 'narrator' && cue.speaker === (actor.speaker || actor.kind) : !!actor.speak;
     talking = speaking && (mouthOpen[idx] ?? voiceLevel > 0.14);
+    const pose=motion.poses[actor.kind]
+    if(witness&&pose)witnessPose(kit,actor,pose,talking)
     characters.draw(kit,actor,talking);
     end();
+  }
+  for(const obj of motion.objects){
+    if(typeof custom.props?.[obj.id]!=='function')throw Error('Draw exports.props.'+obj.id+' in custom.js')
+    at(...obj.center)
+    verifyMark(()=>custom.props[obj.id](kit,obj),'prop '+obj.id+' f'+idx)
+    end()
+    for(const event of motion.active)if(event.prop===obj)for(const person of event.people){
+      const pose=motion.poses[person.name]
+      if(pose.grip<.98)continue
+      at(person.x,person.y,person.z)
+      if(person.dir<0)c.scale(-1,1)
+      verifyMark(()=>characters.grip(kit,shot.actors.find(a=>a.kind===person.name),pose),'grip '+person.name+' f'+idx)
+      end()
+    }
   }
   custom.foreground(kit);
   if (builtin && !indoor) c.drawImage(front, 0, 0, W, H);
@@ -1370,6 +1426,20 @@ if (!isMainThread) {
         }
       }
       return;
+    }
+    if(mode==='motion'){
+      build(needsBuiltin(0,job.frames))
+      fs.mkdirSync('proof/actions',{recursive:true})
+      const plan=actionEngine.inspect(job)
+      const frames=new Set()
+      witness=[]
+      for(const row of plan.samples){
+        if(frames.has(row.frame))continue
+        frames.add(row.frame)
+        renderScene(row.shot,row.frame-job.shots[row.shot].start,out)
+      }
+      fs.writeFileSync('proof/actions/poses.json',JSON.stringify(witness))
+      return
     }
     if (mode === "still") {
       const i = Number(process.argv[3]), n = Number(process.argv[4]);
