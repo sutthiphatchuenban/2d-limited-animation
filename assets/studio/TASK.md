@@ -29,6 +29,7 @@
 ## เช็กลิสต์งานหลัก
 - [ ] 1. อ่าน guide/quality.md และ guide/scene-design.md ล็อกเหตุเปิดเรื่อง plan.opening และแผนสถานที่ตามบทก่อนเลือกภาพอ้างอิง (`brief.json`, `AGENTS.md`, `guide/storytelling.md`, `guide/editing.md`, `guide/dialogue.md`, `guide/style.jpg`, ภาพ Vent)
 - [ ] 2. **Story & Voice Lock:** เขียนบท (`plan`, `locations`, `bpm`, `dialogue` พร้อม `id`, `[marker]`, `pitch`, `voicePreset`) → `py studio.py doctor` → `py studio.py audio` → ฟัง `voice.wav` และตรวจ `xsheet.md` + G2P
+- [ ] [กำกับการกระทำ](guide/action-direction.md) แยกคำกริยาในบทเป็นท่าเตรียม ลงมือ และผล วาดข้อต่อกับจุดจับตามเวลา ตรวจ draft ปิดเสียงและซับ แล้วบันทึก motion, contact และ continuity จากภาพจริง
 - [ ] 3. **Multi-Shot Cut & Picture Lock:** เขียน `story.shots` (1 เสียงยาวตัดหลายช็อตด้วย `@marker`/`%`, ใส่ `shotSize`, `cut`, `transition`, แยก `title` 2 บรรทัด) → `py studio.py check` → `py studio.py animatic` → แก้ตาม `Edit tips` และดู/ฟัง `animatic.mp4` จริง
 - [ ] 4. วาดฉากและตัวละคร (`cast.json`, `characters/<id>.js`, `custom.js` — ใช้ `kit.cues`, `kit.markers`, `kit.floorGlow`, `kit.contactShadow`, `kit.parallax`, `actor.mood`)
 - [ ] 5. สร้างพรีวิวและตรวจเสียง (`py studio.py preview` + `py studio.py draft` → ตรวจ `xsheet.md`, `proof/report.json`, `sheet-*.jpg`, `event-*.jpg`, `mix.wav`)
