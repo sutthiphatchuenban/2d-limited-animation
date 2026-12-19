@@ -28,9 +28,13 @@ def test(folder):
     names=list(cast)+['boy','granny','ghost']
     job=read(folder/'story.json')
     job['shots'][0]['actors']=[dict(kind=k) for k in names]
+    # Explicit isolated regression fixture, never set this flag on a film.
+    save('brief.json',dict(read(folder/'brief.json'),study=True))
     save('cast.json',cast)
     save('story.json',job)
     subprocess.run(['node','art.js','design'],cwd=folder,check=True)
+    routes=read(folder/'proof/design/renderers.json')
+    assert routes=={name:('vent' if name in cast else 'original') for name in names}
     count=0
     for name in names:
         human=cast.get(name,{}).get('rig') in ('braids','bob','curl','elder')

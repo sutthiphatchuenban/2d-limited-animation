@@ -2,7 +2,36 @@
 const cast=JSON.parse(require('fs').readFileSync('cast.json','utf8').replace(/^\uFEFF/,''))
 const ink='#282334', {sin,cos}=Math
 exports.cast=cast
-exports.draw=(kit,a,speaking)=>{
+// Every shot and model board goes through this factory. Legacy artwork
+// stays in art.js because it shares the stage's animation state.
+exports.createRenderer=(brief,originals,custom)=>{
+ const style=brief.visualStyle??'vent'
+ if(!['vent','custom'].includes(style))throw Error('Unknown visualStyle')
+ if(style==='custom'&&!(typeof brief.styleRequest==='string'&&brief.styleRequest.trim()))
+  throw Error('Record the user request authorizing custom style')
+ const used=new Map()
+ function route(kind){
+  if(Object.hasOwn(originals,kind)){
+   if(!brief.study&&!brief.returningCast?.[kind]?.trim())throw Error('Original requires a returningCast request: '+kind)
+   return 'original'
+  }
+  if(!Object.hasOwn(cast,kind))throw Error('Unregistered actor '+kind)
+  if(style==='custom')return 'custom'
+  if(!['braids','bob','curl','elder','cat','bot'].includes(cast[kind].rig))throw Error('Unknown rig '+kind)
+  return 'vent'
+ }
+ function draw(kit,a,talking){
+  const mode=route(a.kind)
+  if(mode==='original')originals[a.kind](kit,a,talking)
+  else if(mode==='custom')custom.character(kit,a,talking)
+  else drawVent(kit,a,talking)
+  used.set(a.kind,mode)
+ }
+ return {route,draw,report:()=>Object.fromEntries(used)}
+}
+// Compatibility helper for older custom styles delegating to the native rig.
+exports.draw=drawVent
+function drawVent(kit,a,speaking){
  const {c,glow,at,end,path:p,oval:o,sky,box,t,local,u,level}=kit
  const id=cast[a.kind],{rig,coat,trim,skin,hair}=id
  // Artist-authored control points, shared stroke grammar and facial rig.

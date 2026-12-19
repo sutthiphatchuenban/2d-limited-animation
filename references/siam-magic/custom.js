@@ -5,8 +5,7 @@ exports.sets = Object.assign({}, require("./locations"), magic.sets);
 exports.background = () => {};
 
 exports.character = (kit, actor, talking) => {
-  const players = require("./players");
-  if (Object.hasOwn(players.cast, actor.kind)) return players.draw(kit, actor, talking);
+  // Only for an explicitly requested custom visual style.
   throw Error("Draw character " + actor.kind + " in custom.js");
 };
 

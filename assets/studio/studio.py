@@ -949,17 +949,25 @@ def design_hash(j):
     paths=['cast.json','players.js','custom.js','art.js','brief.json']+j.get('assets',[])
     return quality.fingerprint({p:filehash(p) for p in paths})
 
+def check_renderers(j):
+    brief=read('brief.json')
+    expected={a['kind']:('original' if a['kind'] in ('boy','granny','ghost') else brief.get('visualStyle','vent'))
+              for shot in j['shots'] for a in shot['actors']}
+    require(read('proof/design/renderers.json')==expected,'Character renderer mismatch. Rebuild design proof')
+    return expected
+
 def cmd_design():
     j=prepare(use_levels=False)
     run('node','art.js','design')
     files=sorted({f"proof/design/{a['kind']}.png" for s in j['shots'] for a in s['actors']})
-    save('proof/design/report.json',dict(hash=design_hash(j),files={f:filehash(f) for f in files}))
+    save('proof/design/report.json',dict(hash=design_hash(j),renderers=check_renderers(j),files={f:filehash(f) for f in files}))
     save('design-review.json',[dict(file=f,checked=False,shape='',face='',materials='',comparison='',views='',accessories='') for f in files])
     print('Inspect model boards and references, then fill design-review.json')
 
 def validate_design(j):
     require(P('proof/design/report.json').is_file() and P('design-review.json').is_file(),'Run studio.py design and inspect the model boards')
     report=read('proof/design/report.json')
+    require(report.get('renderers')==check_renderers(j),'Renderer inventory changed. Rebuild design proof')
     require(report['hash']==design_hash(j),'Character artwork changed. Rebuild design proof')
     ids=sorted({a['kind'] for s in j['shots'] for a in s['actors']})
     expected={f'proof/design/{name}.png' for name in ids}

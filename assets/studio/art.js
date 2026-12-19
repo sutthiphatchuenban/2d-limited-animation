@@ -904,11 +904,12 @@ function camEase(x, mode) {
 const custom = require("./custom");
 const brief=JSON.parse(fs.readFileSync('brief.json','utf8').replace(/^\uFEFF/,''));
 const registered=require('./players');
-const ventStyle=(brief.visualStyle||'vent')==='vent';
-for(const item of job.shots)for(const a of item.actors){
-  if(!['boy','granny','ghost'].includes(a.kind)&&!Object.hasOwn(registered.cast,a.kind))
-    throw Error('Unregistered actor '+a.kind);
-}
+const characters=registered.createRenderer(brief,{
+  boy:(kit,a)=>boy(0,0,1,a.walk,a.shock,a.back,kit),
+  granny:(kit,a)=>granny(0,0,1,a.sleep),
+  ghost:()=>ghost(0,0,1)
+},custom);
+for(const item of job.shots)for(const a of item.actors)characters.route(a.kind);
 // New projects opt into a Vent backdrop explicitly. Legacy stories keep their original sets.
 function usesVentSet(name){
   return !portrait && (name==='room'||name==='pond') &&
@@ -1046,20 +1047,7 @@ function renderScene(index, n, targetCanvas) {
     voiceLevel = kit.level;
     speaking = cue ? cue.speaker !== 'narrator' && cue.speaker === (actor.speaker || actor.kind) : !!actor.speak;
     talking = speaking && (mouthOpen[idx] ?? voiceLevel > 0.14);
-    switch (actor.kind) {
-      case "boy":
-        boy(0, 0, 1, actor.walk, actor.shock, actor.back, kit);
-        break;
-      case "granny":
-        granny(0, 0, 1, actor.sleep);
-        break;
-      case "ghost":
-        ghost(0, 0, 1);
-        break;
-      default:
-        if(ventStyle)registered.draw(kit,actor,talking);
-        else custom.character(kit, actor, talking);
-    }
+    characters.draw(kit,actor,talking);
     end();
   }
   custom.foreground(kit);
@@ -1344,6 +1332,7 @@ if (!isMainThread) {
         }
         fs.writeFileSync('proof/design/'+id+'.png',board.toBuffer('image/png'));
       }
+      fs.writeFileSync('proof/design/renderers.json',JSON.stringify(characters.report(),null,2));
       job.shots[0]=saved;
       return;
     }
