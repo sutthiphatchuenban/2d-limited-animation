@@ -26,6 +26,13 @@ class Camera(unittest.TestCase):
     def test_fake_angles(self):
         for a in ('ots','side','rear','tracking'):
             self.assertTrue(any(k=='BLOCK' for k,_ in self.codes([dict(self.s,angle=a)])))
+    def test_lateral_body_keeps_three_quarter_face(self):
+        self.s['actors'][0]['view']='threeQuarter'
+        lateral=copy.deepcopy(self.s)
+        lateral['actors'][0]['view']='side'
+        lateral['angle']='side'
+        self.assertIn(('BLOCK','same-composition'),self.codes([self.s,lateral,self.s]))
+        self.assertNotIn(('BLOCK','false-view'),self.codes([lateral]))
     def test_gaze(self):
         self.s['actors'][1]['lookAt']='red'
         self.assertIn(('BLOCK','eyeline'),self.codes([self.s]))

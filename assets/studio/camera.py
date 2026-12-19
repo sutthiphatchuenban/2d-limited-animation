@@ -39,6 +39,8 @@ def analyze(job,cast,heads,add):
         points=[layout(s,cast,heads,w,h,u) for u in (.12,.5,.88)]
         mid=points[1]
         views={a['kind']:a.get('view','front') for a in actors}
+        lateral='side' in views.values()
+        views={k:('threeQuarter' if v=='side' else v) for k,v in views.items()}
         angle=s.get('angle','eye')
         if angle not in ANGLES:issue('camera-angle','Unknown angle',True)
         if len(actors)>=2 and any(a.get('lookAt') for a in actors) and angle=='eye':
@@ -53,7 +55,7 @@ def analyze(job,cast,heads,add):
         if angle=='ots' and not (len(actors)>=2 and actors[-1].get('view') in ('rear','rearThreeQuarter') and
                 mid[actors[-1]['kind']][2]>1.12*min(p[2] for p in mid.values())):
             issue('false-ots','Draw the larger foreground shoulder last, facing away',True)
-        if angle in ('rear','side') and not any(v.startswith(angle) for v in views.values()):
+        if (angle=='side' and not lateral) or (angle=='rear' and not any(v.startswith('rear') for v in views.values())):
             issue('false-view','Declared angle missing corresponding actor view',True)
         if angle=='tracking' and not (len(s['camera'])==6 and s['camera'][:2]!=s['camera'][3:5] and any(a.get('to') for a in actors)):
             issue('false-track','Tracking needs camera travel and a moving subject',True)
