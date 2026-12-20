@@ -4,9 +4,9 @@ description: สร้างหรือแก้การ์ตูนเล่�
 ---
 # 2D Limited Animation
 
-เปิด [แกลเลอรีตัวอย่าง V14](references/gallery.md) และ [ตัวอย่างมาตรฐานภาพ](references/style.jpg) หลังวางบท เลือกดูเฉพาะเทคนิคที่ใช้ ห้ามคัดลอกตัวละคร หากมีการจับของหรือปะทะให้เทียบ [ลำดับท่า](references/examples/motion.jpg) กับการเคลื่อนไหวจริง
+เปิด [แกลเลอรีตัวอย่าง V15.0](references/gallery.md) และ [ตัวอย่างมาตรฐานภาพ](references/style.jpg) หลังวางบท เลือกดูเฉพาะเทคนิคที่ใช้ ห้ามคัดลอกตัวละคร หากมีการจับของหรือปะทะให้เทียบ [ลำดับท่า](references/examples/motion.jpg) กับการเคลื่อนไหวจริง
 
-**V14.1** ทำตามขั้นด้านล่างตามลำดับ หากรับช่วงงานให้อ่าน `TASK.md` ก่อน เลือกขั้นที่ค้างอยู่และตรวจหลักฐานของขั้นก่อนหน้า
+**V15.0** ทำตามขั้นด้านล่างตามลำดับ หากรับช่วงงานให้อ่าน `TASK.md` ก่อน เลือกขั้นที่ค้างอยู่และตรวจหลักฐานของขั้นก่อนหน้า
 
 ## 1. ล็อกโจทย์และเริ่มงาน
 
@@ -30,8 +30,8 @@ description: สร้างหรือแก้การ์ตูนเล่�
 
 ## 3. ออกแบบตัวละครและการกระทำก่อนตัดภาพ
 
-**มาตรฐานตัวละคร V14 (`visualStyle: "storybook"`):**
-- **แขนขาข้อต่อเต็มรูป:** วาดแขนเสื้อมีปริมาตร ขอบแขนเสื้อ ข้อศอกงอตาม `state.pose` และมือกลม/ถุงมือที่จับพร็อพได้จริง (`exports.grip`) พร้อมขาและรองเท้า/บูตยืนมั่นคงที่พื้น (`y = 0`) ห้ามวาดแขนเส้นลวดหรือมือจุดเล็ก
+**มาตรฐานตัวละคร V15.0 (`visualStyle: "storybook"` Painterly Chibi):**
+- **แขนขาข้อต่อเต็มรูป + ใบหน้า/ผม 6 ชั้น:** วาดแขนเสื้อมีปริมาตร ขอบแขนเสื้อ ข้อศอกงอตาม `state.pose` และมือกลม/ถุงมือที่จับพร็อพได้จริง (`exports.grip`) พร้อมขาและรองเท้า/บูตยืนมั่นคงที่พื้น (`y = 0`) ใช้ `kit.ear`, `kit.blush`, `kit.eye`, `kit.mouth`, `kit.hairSheen`, เงาใต้หน้าม้า/ปีกหมวก และ `kit.rim` ตาม [characters.md](references/characters.md) ห้ามวาดพื้นสีเรียบแบน แขนเส้นลวด หรือหัวลอย
 - **วาดใหม่ทั้งตัว ([original-art.md](references/original-art.md)):** งานใหม่เริ่ม `cast.json` ว่าง ใช้ `rig` เป็น `human`, `animal` หรือ `bot` เขียน `characters/<id>.js` รายตัวครบ 4 ชั้น (`body`, `head`, `face`, `details` + `grip`) ตรวจ `proof/design/renderers.json` ตัวอย่างมีไว้ศึกษาวิธีลงเส้น แสงเงา และรายละเอียดเท่านั้น ห้ามคัดลอกหน้าตาหรือชุดไปใช้ตรงๆ
 - **ก่อนเขียนตัววาด:** เปิดดู [ตัวอย่างมาตรฐานภาพ V14](references/style.jpg), [บอร์ดตัวละคร](references/examples/cast.jpg), [ลำดับท่า](references/examples/motion.jpg) และอ่าน [ออกแบบตัวละครและแขนขา](references/characters.md) กับ [วิธีปรับตามเรื่อง](references/genres.md)
 - **[มาตรฐานสร้างและแก้ตัวละคร](references/character-standard.md):** ทุกครั้งที่วาดหรือแก้ รัน `py studio.py design` ตรวจทุกตัวหลายมุม (`front`, `threeQuarter`, `side`, `rearThreeQuarter`, `rear`) เทียบ [style.jpg](references/style.jpg) และบอร์ดก่อนแก้ บันทึก `views` และ `accessories` ใน `design-review.json` ก่อนส่งงาน
@@ -52,7 +52,7 @@ description: สร้างหรือแก้การ์ตูนเล่�
 
 ## 5. ลงรายละเอียดและตรวจภาพเคลื่อนไหว
 
-**วาด & พรีวิว:** อ่าน [มาตรฐานงานภาพและวัสดุ](references/craft.md) วาดฉากใน `custom.js` และตัวละครใน `characters/<id>.js` (ใช้ `kit.cues`, `kit.markers`, `kit.cueProgressOf`, `kit.floorGlow`, `kit.contactShadow`, `kit.parallax` และ `actor.mood`) → `py studio.py preview` → `py studio.py draft` → เปิด `proof/review-cut.mp4`, `proof/report.json`, `sheet-*.jpg`, `event-*.jpg` และ `mix.wav` → บันทึกผลใน `review.json`
+**วาด & พรีวิว:** อ่าน [มาตรฐานงานภาพและวัสดุ V15.0](references/craft.md) วาดฉาก 5 ชั้นใน `custom.js` และตัวละครใน `characters/<id>.js` (ใช้ `kit.wood`, `kit.bevel`, `kit.brickWall`, `kit.mist`, `kit.sunbeam`, `kit.rim`, `kit.blush`, `kit.ear`, `kit.hairSheen`, `kit.eye`, `kit.mouth`, `kit.floorGlow`, `kit.contactShadow`, `kit.parallax`, `kit.cues`, `kit.markers`, `kit.cueProgressOf` และ `actor.mood`) → `py studio.py preview` → `py studio.py draft` → เปิด `proof/review-cut.mp4`, `proof/report.json`, `sheet-*.jpg`, `event-*.jpg` และ `mix.wav` → บันทึกผลใน `review.json`
 
 **อ่าน [กฎตรวจภาพและเรนเดอร์](references/inspection.md) และ [เกณฑ์ตรวจ](references/qa.md):** ดูภาพจริงทุกช็อต เปิดทุก sheet และ event ใน `proof/report.json` กับ PNG ใน `review.json` ทีละชุด กรอก `samples[].observation` ตามสิ่งที่เห็นทุกเฟรมตัวอย่าง รวม `scene`, `anatomy`, `contact`, `materials`, `continuity`, `sound`, `typography`, `visual`, `motion`, `comparison` ตรวจเสียงจากไฟล์จริง ห้ามกรอกผ่านอัตโนมัติ
 

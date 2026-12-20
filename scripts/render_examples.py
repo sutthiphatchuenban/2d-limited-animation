@@ -1,4 +1,4 @@
-"""Rebuild ALL published V14 examples and study boards from the current studio engine (100% self-contained)."""
+"""Rebuild ALL published V15 examples and study boards from the current studio engine (100% self-contained)."""
 import argparse
 import hashlib
 import json

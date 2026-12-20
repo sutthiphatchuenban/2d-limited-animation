@@ -117,17 +117,175 @@ function initCanvases() {
   }
 }
 function wood(x, y, w, h, f = "#553846") {
+  const prevSeed = seed;
+  seed = (Math.abs(Math.floor(x * 31 + y * 17 + w * 7 + h * 13)) % 2147483640) || 92;
   box(x, y, w, h, f);
-  box(x, y, w, 1.4, "#f3b48852");
-  box(x, y + h - 3, w, 3, "#180f2377");
-  for (let i = 0; i < Math.min(60, w / 3); i++)
+  box(x, y, w, 1.6, "#f6c99950");
+  box(x, y + h - 3, w, 3, "#140b1d78");
+  const n = Math.min(60, Math.max(4, Math.floor(w / 3)));
+  for (let i = 0; i < n; i++)
     box(
       x + R() * w * 0.78,
       y + R() * h,
       R() * w * 0.21,
-      R() * 2,
-      i % 2 ? "#130c1a36" : "#efbe8a18",
+      0.7 + R() * 1.6,
+      i % 2 ? "#130c1a36" : "#efbe8a1c",
     );
+  seed = prevSeed;
+}
+function bevel(x, y, w, h, fill, stroke = ink, lw = 2.6, rivets = false) {
+  box(x, y, w, h, fill);
+  box(x + 1, y + 1, Math.max(0, w - 2), Math.min(4, h * 0.18), "rgba(255,232,188,0.28)");
+  box(x + 1, y + 1, Math.min(3, w * 0.08), Math.max(0, h - 2), "rgba(255,232,188,0.12)");
+  box(x + 1, y + h - Math.min(5, h * 0.22), Math.max(0, w - 2), Math.min(5, h * 0.22), "rgba(12,7,22,0.34)");
+  if (stroke) {
+    c.strokeStyle = stroke;
+    c.lineWidth = lw;
+    c.strokeRect(x, y, w, h);
+  }
+  if (rivets && w >= 24 && h >= 24) {
+    const pad = Math.min(9, w * 0.14, h * 0.14);
+    for (const [rx, ry] of [[x + pad, y + pad], [x + w - pad, y + pad], [x + pad, y + h - pad], [x + w - pad, y + h - pad]]) {
+      oval(rx, ry, 3.2, 3.2, "#c68944", stroke || ink, 1.3);
+      oval(rx - 0.9, ry - 0.9, 1.1, 1.1, "#fff1ca");
+    }
+  }
+}
+function brickWall(x, y, w, h, base = "#8a3f38", mortar = "#2d161b", rows = 5, cols = 3) {
+  box(x, y, w, h, mortar);
+  const rh = h / rows;
+  const cw = w / cols;
+  const gap = Math.max(1.6, Math.min(3, rh * 0.12));
+  c.save();
+  c.beginPath();
+  c.rect(x, y, w, h);
+  c.clip();
+  for (let r = 0; r < rows; r++) {
+    const shift = (r % 2) * (cw * 0.5);
+    for (let col = -1; col <= cols; col++) {
+      const bx = x + col * cw + shift + gap * 0.5;
+      const by = y + r * rh + gap * 0.5;
+      const bw = cw - gap;
+      const bh = rh - gap;
+      const hash = ((r * 37 + (col + 5) * 19) % 7) - 3;
+      box(bx, by, bw, bh, base);
+      if (hash > 0) box(bx, by, bw, bh, `rgba(255,214,172,${(hash * 0.032).toFixed(3)})`);
+      else if (hash < 0) box(bx, by, bw, bh, `rgba(18,8,20,${(-hash * 0.045).toFixed(3)})`);
+      box(bx, by, bw, Math.min(2.2, bh * 0.18), "rgba(255,226,188,0.22)");
+      box(bx, by + bh - Math.min(2.8, bh * 0.22), bw, Math.min(2.8, bh * 0.22), "rgba(18,8,20,0.34)");
+    }
+  }
+  c.restore();
+  c.strokeStyle = ink;
+  c.lineWidth = 2.2;
+  c.strokeRect(x, y, w, h);
+}
+function blush(x, y, rx = 13, ry = 7, col = "rgba(241,105,76,0.44)") {
+  floorGlow(x, y, rx, ry, col);
+}
+function ear(x, y, side = -1, skin = "#eba980", stroke = ink, fold = "#a95c4d") {
+  c.save();
+  c.translate(x, y);
+  c.scale(side < 0 ? 1 : -1, 1);
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  path("M3 -10 C-9 -12 -14 -2 -11 7 C-8 14 0 14 4 10 Z", skin);
+  path("M1 -10 C-9 -11 -13 -2 -10 6 C-8 13 -1 13 3 10", null, stroke, 2.3);
+  path("M-2 -5 C-7 -4 -8 2 -4 6", null, fold, 1.7);
+  c.restore();
+}
+function hairSheen(d, col = "rgba(255,228,186,0.36)", w = 5) {
+  c.save();
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  path(d, null, col, w);
+  path(d, null, "rgba(255,248,228,0.28)", Math.max(1.4, w * 0.42));
+  c.restore();
+}
+function rim(d, col = "rgba(255,216,154,0.48)", w = 2.6) {
+  c.save();
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  path(d, null, col, w);
+  c.restore();
+}
+function mist(x, y, w, h, col = "rgba(182,208,242,0.18)") {
+  const tr = transparentOf(col);
+  box(x, y, w, h, grad(c.createLinearGradient(0, y, 0, y + h), tr, col, tr));
+}
+function sunbeam(x1, y1, x2, y2, w1, w2, col = "rgba(255,238,188,0.18)") {
+  c.save();
+  const g = c.createLinearGradient(x1, y1, x2, y2);
+  g.addColorStop(0, col);
+  g.addColorStop(0.65, col);
+  g.addColorStop(1, transparentOf(col));
+  c.fillStyle = g;
+  c.beginPath();
+  c.moveTo(x1 - w1 / 2, y1);
+  c.lineTo(x1 + w1 / 2, y1);
+  c.lineTo(x2 + w2 / 2, y2);
+  c.lineTo(x2 - w2 / 2, y2);
+  c.closePath();
+  c.fill();
+  c.restore();
+}
+function eye(x, y, opts = {}) {
+  const { mood = "calm", blink = false, gaze = 0, lookY = 0, ink: col = ink, size = 1, sclera = "#fff8ea", iris = "#231728" } = opts;
+  c.save();
+  c.translate(x, y);
+  c.scale(size, size);
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  if (blink) {
+    path("M-7 0 Q0 4.5 7 0", null, col, 2.6);
+  } else if (mood === "happy") {
+    path("M-7.5 2 Q0 -6.5 7.5 2", null, col, 2.8);
+  } else if (mood === "shock") {
+    oval(0, 0, 7.6, 8.6, sclera, col, 2.2);
+    oval(gaze * 1.4, lookY * 1.2, 3.1, 3.6, iris);
+    oval(gaze * 1.4 - 1.2, lookY * 1.2 - 1.4, 1.3, 1.3, "#ffffff");
+  } else {
+    oval(0, 0, 6.4, 7.2, sclera, col, 1.9);
+    const px = clamp(gaze + 0.5) * 3 - 1.5;
+    const py = clamp(lookY + 0.5) * 2.4 - 1.2;
+    oval(px, py, 4.0, 4.8, iris);
+    oval(px - 1.5, py - 1.8, 1.7, 1.7, "#ffffff");
+    oval(px + 1.4, py + 1.6, 0.9, 0.9, "rgba(255,244,218,0.85)");
+    if (mood === "tired" || mood === "sad") {
+      path("M-7.5 -2 Q0 -4.5 7.5 -1 L7.5 -8 L-7.5 -8 Z", "rgba(235,169,128,0.88)");
+      path("M-7.5 -2 Q0 -4.5 7.5 -1", null, col, 2.3);
+    } else {
+      path("M-7 -4.6 Q0 -8.4 7 -4.4", null, col, 2.3);
+    }
+  }
+  c.restore();
+}
+function mouth(x, y, opts = {}) {
+  const { mood = "calm", talking = false, level = 0, ink: col = ink, cavity = "#5b1e29", tongue = "#f19892", teeth = "#fff6e8", size = 1 } = opts;
+  c.save();
+  c.translate(x, y);
+  c.scale(size, size);
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  if (talking) {
+    const open = 4.6 + clamp(level) * 5.8;
+    const rx = 6.2 + clamp(level) * 2.4;
+    oval(0, open * 0.28, rx, open, cavity, col, 2.2);
+    path(`M${(-rx * 0.62).toFixed(1)} ${(open * 0.68).toFixed(1)} Q0 ${(open * 0.18).toFixed(1)} ${(rx * 0.62).toFixed(1)} ${(open * 0.68).toFixed(1)} Q0 ${(open * 1.18).toFixed(1)} ${(-rx * 0.62).toFixed(1)} ${(open * 0.68).toFixed(1)} Z`, tongue);
+    if (open > 6.5) path(`M${(-rx * 0.55).toFixed(1)} ${(-open * 0.42).toFixed(1)} Q0 ${(-open * 0.2).toFixed(1)} ${(rx * 0.55).toFixed(1)} ${(-open * 0.42).toFixed(1)}`, null, teeth, 2.0);
+  } else if (mood === "happy") {
+    path("M-9 -1 Q0 10.5 9 -1 Q0 1.2 -9 -1 Z", cavity, col, 2.2);
+    path("M-5 3.6 Q0 1.4 5 3.6 Q0 7.4 -5 3.6 Z", tongue);
+    path("M-6.4 -0.4 Q0 1.2 6.4 -0.4", null, teeth, 2.1);
+  } else if (mood === "shock") {
+    oval(0, 2.5, 5.2, 6.2, cavity, col, 2.2);
+    oval(0, 5.2, 3.0, 2.1, tongue);
+  } else if (mood === "sad" || mood === "worried" || mood === "angry") {
+    path("M-7 3.5 Q0 -2.2 7 3.5", null, col, 2.5);
+  } else {
+    path("M-7.5 0 Q0 5.5 7.5 0", null, col, 2.5);
+  }
+  c.restore();
 }
 function build() {
   initCanvases();
@@ -414,6 +572,7 @@ function renderScene(index, n, targetCanvas) {
   const kit = {motion,W,H,rain,speaker:cue?.speaker,level:smoothEnv[idx]||0,
     frame:idx,localFrame:n,cue:cue||null,cueId:cue?.id||null,cueProgress,cues:cuesById,cueProgressOf,
     markers:cue?.markers||{},parallax,floorGlow,contactShadow,
+    bevel,brickWall,blush,ear,hairSheen,rim,mist,sunbeam,eye,mouth,
     c,
     shot,
     t,
