@@ -8,7 +8,7 @@ GlobalFonts.registerFromPath('Mitr-Medium.ttf', 'Dialog');
 const context = createCanvas(1, 1).getContext('2d');
 context.font = '27px Dialog';
 
-const job = JSON.parse(fs.readFileSync('story.json', 'utf8'));
+const job = JSON.parse(fs.readFileSync('story.json', 'utf8').replace(/^\uFEFF/, ''));
 const style = job.captionStyle || {};
 const isPortrait = job.aspect === '9:16';
 const maxWidth = style.maxWidth ?? (isPortrait ? 404 : 660);

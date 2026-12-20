@@ -1,5 +1,5 @@
 import subprocess as sp, sys, json, os
-total = json.load(open('story.json', encoding='utf8'))['frames']
+total = json.load(open('story.json', encoding='utf-8-sig'))['frames']
 def send(pipe, start=0):
     chunk = max(240, int(os.getenv('CHUNK_FRAMES', '2400')))
     env = os.environ.copy()

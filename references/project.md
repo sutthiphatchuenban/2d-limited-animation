@@ -1,14 +1,14 @@
 # Editable project (V14.0)
 
-**V13.0 [ท่าทางและจุดสัมผัส](motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
+**V14.0 [ท่าทางและจุดสัมผัส](motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
 
-**V10.0 [กำกับภาพตามบท](cinematography.md)** วางแกนกับทิศคนก่อนวาด ตรวจ proof/camera-report.json และ proof/camera-contact-sheet.jpg ทุกหน้าหลัง preview แล้วเปิด draft เทียบการกระทำกับบท ห้ามเปลี่ยนแค่ชื่อมุมหรือซูมเพื่อหลบตัวตรวจ
+**V14.0 [กำกับภาพตามบท](cinematography.md)** วางแกนกับทิศคนก่อนวาด ตรวจ proof/camera-report.json และ proof/camera-contact-sheet.jpg ทุกหน้าหลัง preview แล้วเปิด draft เทียบการกระทำกับบท ห้ามเปลี่ยนแค่ชื่อมุมหรือซูมเพื่อหลบตัวตรวจ
 
-อ่าน [มาตรฐานตัวละคร การแสดง และดนตรี V9.0](style-performance-music.md) เพิ่ม รัน design ก่อนทำภาพครบ และตรวจ stems กับ performance-review.json ก่อนส่ง
+อ่าน [มาตรฐานตัวละคร การแสดง และดนตรี V14.0](style-performance-music.md) เพิ่ม รัน design ก่อนทำภาพครบ และตรวจ stems กับ performance-review.json ก่อนส่ง
 
-**[จังหวะและกล้อง V9.0](pacing-camera.md)** ตรวจกรอบคนหลังกล้องเคลื่อนและจังหวะบทใน proof/direction.json ก่อนตรวจภาพจริง
+**[จังหวะและกล้อง V14.0](pacing-camera.md)** ตรวจกรอบคนหลังกล้องเคลื่อนและจังหวะบทใน proof/direction.json ก่อนตรวจภาพจริง
 
-**V9.0** ทำตาม [กฎป้องกันการข้ามขั้น](quality.md) รัน preview ตามด้วย draft ทุกครั้ง ตรวจผ่าน scripts/audit.py ก่อน render และหลังได้ไฟล์ส่งมอบ
+**V14.0** ทำตาม [กฎป้องกันการข้ามขั้น](quality.md) รัน preview ตามด้วย draft ทุกครั้ง ตรวจผ่าน scripts/audit.py ก่อน render และหลังได้ไฟล์ส่งมอบ
 
 **วางเสียงก่อนตัดภาพ** อ่าน [บทสนทนาและเสียงบรรยายข้ามคัต](./dialogue.md) ใช้ story.dialogue ในงานใหม่ทั้งเรื่อง บันทึกประโยคต่อเนื่องเป็นเทคเดียว กำหนดจังหวะตอบจากท้ายเสียงจริง ตัดภาพไปผู้ฟังได้ระหว่างพูด ฟังข้ามรอยตัดทั้งสองฝั่งก่อนอนุมัติ ใช้คิวเสียงใน dialogue.json ร่วมกับ Thai.srt และเก็บ captions.js ในชุดงาน
 
@@ -20,7 +20,7 @@ Run commands in a terminal. Replace SKILL with the absolute skill directory. On 
     npm ci
     python -m pip install numpy pillow onnxruntime
 
-Use 8s for eight seconds, 1.5 for 90 seconds, or 110s for 1 minute 50 seconds. The generator refuses existing folders. Add --portrait for vertical output and --premise "..." for a synopsis. Use the generated brief.json as the requested title, frame count and aspect. Only change it with an actual revision of the user brief. Read the copied AGENTS.md before editing. New projects require hook, cause, payoff and opening in story.plan. See [opening fields](scene-design.md). story.locations maps every shot.set key to a description of its visible landmarks. Use story.assets for relative paths to extra assets or helper modules so edits invalidate reviews. The blank story file needs actual beats and dialogue before check will pass. Edit in the generated folder only. It proposes about one shot per five seconds. Change the count and lengths to match dramatic beats, keeping the sum exactly equal to story.frames. The generator rounds runtime to 1/60 s. For an isolated smoke test create a different folder named เงาน้ำ with 0.15 minutes and replace its story.json with [example.json](example.json). Never substitute that test for a user film.
+Use 8s for eight seconds, 1.5 for 90 seconds, or 110s for 1 minute 50 seconds. The generator refuses existing folders. Add --portrait for vertical output and --premise "..." for a synopsis. Use the generated brief.json as the requested title, frame count and aspect. Only change it with an actual revision of the user brief. Read the copied AGENTS.md before editing. New projects require hook, cause, payoff and opening in story.plan. See [opening fields](scene-design.md). story.locations maps every shot.set key to a description of its visible landmarks. Use story.assets for relative paths to extra assets or helper modules so edits invalidate reviews. The blank story file needs actual beats and dialogue before check will pass. Edit in the generated folder only. It proposes about one shot per five seconds. Change the count and lengths to match dramatic beats, keeping the sum exactly equal to story.frames. The generator rounds runtime to 1/60 s. For an isolated smoke test create a different folder named ศึกคืนหิมะ with 20s and replace its story.json with [example.json](example.json). Never substitute that test for a user film.
 
 ## Timeline contract
 
@@ -28,7 +28,7 @@ See [example.json](example.json) for complete data. UTF-8 JSON, frame indices st
 
 - frames (integer >=30), beat (what viewers see and why), text (short Thai caption, empty for silent inserts), voice (male, female, none), set (a registered location), camera, actors, fx. The CLI writes start. Use title as [main,sub] for display lettering. Prefer a dedicated title frame without actors. Reserve the center for the title and keep clues and heads clear of it.
 - Every character (`human`, `animal`, `bot`) uses feet at `y = 0` and articulated storybook limbs drawn in `characters/<id>.js`.
-- Optional `shotSize` (`EWS`, `WS`, `MS`, `CU`, `ECU`), `cut` (see [editing.md](editing.md)), transitions (`fadeIn`, `fadeOut`, `dissolve`, `flash`, `fadeColor`), `rain`, `hour`, `bed`, `light` `[x,y,r,"#RRGGBBAA"]`, `ducking` (story-level, default `true`), `ambience`, `prop`. Built-in props `reflection`, `knock` and `give`. Built-in actors (`boy`, `granny`) support `mood` (`calm`, `happy`, `curious`, `sad`, `angry`, `shock`). Custom drawing receives `local`, `t`, `u`, `frame`, `localFrame`, `cue`, `cueId`, `cueProgress`, `cues`, `markers`, `cueProgressOf`, `parallax`, `floorGlow`, `contactShadow`, `shot`, `c` and helpers (`glow` accepts both `#RRGGBBAA` and `rgba(...)`). Keep root positions and random seeds stable. Use `at` then `end` for each transform. Send logs to stderr because stdout carries raw pixels.
+- Every character in `characters/<id>.js` supports `mood` (`calm`, `happy`, `curious`, `sad`, `angry`, `shock`) and articulated limbs driven by `state.pose`.
 - `fx` entries `[kind,seconds,pan]` with `pan` `-1..1`, `kind` one of 18 built-in SFX: `knock`, `slide`, `drop`, `step`, `sting`, `bell`, `door`, `creak`, `thunder`, `whoosh`, `pop`, `clock`, `wind`, `heart`, `rustle`, `rail`, `ceramic`, `simmer`. When adding an effect, update `audio.py` and `VALID_SFX` in `studio.py` together. Use plan.musicIntent and root score for music in V9. Legacy shot music/notes do not drive the V9 score. Music auto-ducks ~4.4 dB during speech by default (`story.ducking: false` disables). Keep effects audible but below speech.
 
 ## Custom set contract
@@ -57,7 +57,7 @@ For automatic Thai pronunciation install FastThaiG2P in the project environment 
 
     python -m pip install https://github.com/awslabs/FastThaiG2P/archive/refs/heads/main.zip
 
-Optional say overrides the spoken text. For offline use supply phones manually with the existing model, as in example.json. Use actual IPA with tone symbols → mid, ↓ low, ↘ falling, ↑ high, ↗ rising, ʨ and ʨʰ, ː for length. Audit names and tonal pairs. speed defaults to 0.96 and delay to 0.11 seconds. For another authorized provider supply each shot's wav as relative path to mono 24 kHz signed PCM16 with voice set to none. Never upload user audio automatically. Cache is per phrase. Invalidate cache after replacing model files at the same path.
+Optional say overrides the spoken text. For offline use supply reviewed `phones` manually per dialogue line if needed. Use actual IPA with tone symbols → mid, ↓ low, ↘ falling, ↑ high, ↗ rising, ʨ and ʨʰ, ː for length. Audit names and tonal pairs. speed defaults to 0.96 and delay to 0.11 seconds. For another authorized provider supply each shot's wav as relative path to mono 24 kHz signed PCM16 with voice set to none. Never upload user audio automatically. Cache is per phrase. Invalidate cache after replacing model files at the same path.
 
 ## Commands
 
@@ -87,21 +87,16 @@ Run node art.js still 0 15 only if the preview is unclear. The still command tak
 
 ## Small project example
 
-For a standalone portrait smoke test, create a 6s project named ไฟดวงสุดท้ายที่สถานีรถไฟ with --portrait --no-speech. Copy guide/examples/portrait.json and guide/examples/portrait.json to the new project root and append the following to custom.js once. The hook runs before the foreground and receives W, H and local seconds.
+For a standalone portrait smoke test, create an 8s project named `ถนนโคมไฟคืนเทศกาล` with `--portrait --no-speech`. Copy `guide/examples/portrait.json` to `story.json` (plus your `cast.json`, `custom.js`, and `characters/<id>.js`) and append the following to custom.js once. The hook runs before the foreground and receives W, H and local seconds.
 
-    Object.assign(exports.sets, require('./station.js').sets)
 
 Use --no-speech when no one speaks. Set voice to none on every shot. This still allows effects and music. For silence also set music and ambience false and fx to []. To request event previews, set inspect to local times in seconds, for example [1.18, 1.39]. The generated previewFrames list includes fx times and adjacent frames. Open all files listed in proof/report.json, including event strips. Compare every location with the reference art. Address any warnings in resolution, including opening landmarks for shot 0. Include guide, brief.json, assets listed in story.assets and chunks.py when packaging editable work.
 
 In PowerShell run one setup command at a time. Verify that the new folder exists and that Get-Location points to the new project before npm ci. If project creation or a directory change fails, stop that command sequence and correct the error. Do not run dependency setup in the parent folder.
 
 
-## ส่วนเพิ่มสำหรับการวาด
+## จุดที่ต้องตรงกันใน V14.0
 
-
-## จุดที่ต้องตรงกันใน V9.0
-
-- วิธีทดลองเร็วหลังติดตั้ง เลือก [ตัวอย่างไม่มีบทพูด](genres.md) หรือสร้างโปรเจกต์ เงาน้ำ 9s แล้วคัดลอก guide/example.json เป็น story.json ในโปรเจกต์ทดลองเท่านั้น รัน doctor หลังตั้งค่าบทจริง แบบหลังใช้ MakHamTTS และ phones ที่ให้ไว้ จึงไม่ต้องติดตั้งตัวแปลงข้อความสำหรับสองประโยคตัวอย่าง
 - ถ้าใช้ข้อความเองและไม่มี phones ให้ติดตั้ง FastThaiG2P ตามหัวข้อ Voices ด้วย Python ตัวเดียวกับที่รัน studio.py ตรวจ import ด้วย doctor อีกครั้ง MAKHAM_DIR กำหนดเองได้ รองรับ HF_HUB_CACHE และ HF_HOME เมื่อไม่มี MAKHAM_DIR หากใช้ wav ให้กำหนด voice เป็น none และอ้างไฟล์ในโปรเจกต์
 - เฉพาะโหมดรายช็อตเดิม voice ระบุแทร็กเสียง ส่วน speak คือคนที่เห็นปากขยับในช็อต ใช้ speak เป็น true กับคนเดียวที่พูดในภาพ ปล่อยว่างสำหรับผู้บรรยายหรือเสียงนอกจอ ห้ามตั้ง speak เมื่อไม่มีเสียง ความดังควบคุมการเปิดปากโดยประมาณ ไม่แยกรูปปากตามหน่วยเสียง
 - preview เขียน proof/report.json พร้อม speechPeakFrames ตามเลขช็อตและเฟรมภายในช็อต โปรเจกต์ที่เคย preview สำเร็จเก็บบันทึกครั้งก่อนใน review.previous.json ใช้ดูประวัติเท่านั้น

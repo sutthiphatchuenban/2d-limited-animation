@@ -1,6 +1,6 @@
 # กำกับการกระทำให้เห็นจริงในภาพ
 
-**V13.0 [ท่าทางและจุดสัมผัส](motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
+**V14.0 [ท่าทางและจุดสัมผัส](motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
 
 ## วางท่าก่อนเขียน actions
 
@@ -45,4 +45,4 @@
 3. ตรวจตอนเข้าจับ ถือ ปล่อย และปฏิกิริยาผู้รับ เปิดภาพระหว่างจุด inspect ด้วย ห้ามอนุมัติเพียงเพราะคีย์เฟรมสวย
 4. เปิดเสียงตรวจซ้ำใน draft หากพบจุดผิด ให้แก้ต้นทาง แล้วสร้าง proof ใหม่
 
-ระบบท่าทาง V13 ใช้ actions แยกจาก gesture gesture มีเฉพาะ rest, point, offer, shrug, wave, chest และมีข้อจำกัดราย rig ห้ามใส่ lift หรือ fight ลง gesture ใช้ state.pose ในโมดูลของเรื่อง ตัวตรวจ contacts แบบเดิมยังรองรับการโต้ตอบระหว่างคนจำกัด จึงห้ามอ้างว่าตรวจการปะทะได้แล้ว
+ระบบท่าทาง V14 ใช้ actions แยกจาก gesture gesture มีเฉพาะ rest, point, offer, shrug, wave, chest และมีข้อจำกัดราย rig ห้ามใส่ lift หรือ fight ลง gesture ใช้ state.pose ในโมดูลของเรื่อง ตัวตรวจ contacts แบบเดิมยังรองรับการโต้ตอบระหว่างคนจำกัด จึงห้ามอ้างว่าตรวจการปะทะได้แล้ว

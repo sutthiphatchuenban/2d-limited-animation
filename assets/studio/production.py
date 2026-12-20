@@ -77,6 +77,7 @@ def validate_identities(job, brief, cast):
         observation(d.get('roleDesign'), name + ' roleDesign explain the visible design choices from the story')
         if brief.get('visualStyle') == 'custom':
             continue
+        require(d.get('rig') in VALID_RIGS, name + ' unknown rig in cast.json (use human, animal, or bot)')
         human = d['rig'] == 'human'
         for k in (['skin', 'hair', 'coat', 'trim'] if human else ['coat', 'trim']):
             require(re.fullmatch('#[0-9a-fA-F]{6}', str(d.get(k))), name + ' missing color ' + k)

@@ -1153,7 +1153,7 @@ def draft(j):
 def main():
     args=sys.argv[1:]
     if not args or args[0] not in ('audio','check','animatic','preview','draft','design','voice-requests','import-voice','preflight','render','publish','verify'):
-        raise SystemExit('Use doctor, audio, check, animatic, preview, draft, preflight, render, publish or verify')
+        raise SystemExit('Use doctor, audio, check, animatic, design, voice-requests, import-voice, preview, draft, preflight, render, publish or verify')
     mode=args[0]
     if mode=='design':
         cmd_design()
@@ -1209,7 +1209,7 @@ def main():
         print('Timeline OK',job['frames'],'frames,',len(job['shots']),'shots')
         tips=lint_editing(job,cues)
         if tips:print('Edit tips:',tips)
-    else:raise ValueError('Use audio, check, animatic, preview, draft, preflight, render, publish or verify')
+    else:raise ValueError('Use audio, check, animatic, design, voice-requests, import-voice, preview, draft, preflight, render, publish or verify')
 
 
 if __name__=='__main__':

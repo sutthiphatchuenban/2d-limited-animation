@@ -1,8 +1,8 @@
 # ตรวจคุณภาพและป้องกันการข้ามขั้น
 
-อ่าน [มาตรฐานตัวละคร การแสดง และดนตรี V9.0](style-performance-music.md) เพิ่ม รัน design ก่อนทำภาพครบ และตรวจ stems กับ performance-review.json ก่อนส่ง
+อ่าน [มาตรฐานตัวละคร การแสดง และดนตรี V14.0](style-performance-music.md) เพิ่ม รัน design ก่อนทำภาพครบ และตรวจ stems กับ performance-review.json ก่อนส่ง
 
-**[จังหวะและกล้อง V9.0](pacing-camera.md)** ตรวจ proof/direction.json แก้ BLOCK และกรอก direction[].finding แยกแต่ละ REVIEW ก่อนอนุมัติ
+**[จังหวะและกล้อง V14.0](pacing-camera.md)** ตรวจ proof/direction.json แก้ BLOCK และกรอก direction[].finding แยกแต่ละ REVIEW ก่อนอนุมัติ
 
 ## กฎที่ต้องทำตลอดงาน
 

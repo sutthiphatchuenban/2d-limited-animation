@@ -27,8 +27,8 @@
 ## ลำดับการทำงานทีละขั้น
 1. เปิด `brief.json` และ [การเขียนบท](guide/storytelling.md) [การตัดต่อ](guide/editing.md) [เสียง](guide/dialogue.md) [สเปก](guide/project.md) [แนวเรื่อง](guide/genres.md) [ภาพ](guide/direction.md) [ตัวละคร](guide/characters.md) [ตรวจภาพ](guide/inspection.md) [QA](guide/qa.md) ดู `guide/style.jpg` และ `guide/gallery.md`
 2. **เฟส 1 (Story & Voice Lock):** เขียน `plan`, `locations`, `dialogue` ลง `story.json` → `py studio.py doctor` → `py studio.py audio` → ฟัง `voice.wav` และตรวจ `xsheet.md` + ตาราง G2P *(ข้ามได้ถ้าเป็น `--no-speech`)*
-3. **เฟส 2 (Multi-Shot Cut & Picture Lock):** เขียน `story.shots`, `story.actions` → `py studio.py check` → `py studio.py animatic` → แก้ตาม `Edit tips` และเปิดดู/ฟัง `animatic.mp4` จริง
-4. **เฟส 3 (วาด & พรีวิว):** วาดตัวละครใน `characters/<id>.js` และฉากใน `custom.js` → `py studio.py design` → `py studio.py preview` → `py studio.py draft` เปิดดูและฟัง `proof/review-cut.mp4` ทั้งเรื่อง
+3. **เฟส 2 (ตัวละคร & Picture Lock):** ลงทะเบียน `cast.json` วาดตัวละครใน `characters/<id>.js` → `py studio.py design` (ตรวจ `proof/design/*.png` + `design-review.json`) → เขียน `story.shots`, `story.actions` → `py studio.py check` → `py studio.py animatic` → แก้ตาม `Edit tips` และเปิดดู/ฟัง `animatic.mp4` จริง
+4. **เฟส 3 (วาดฉาก & พรีวิว):** วาดฉากใน `custom.js` → `py studio.py preview` → `py studio.py draft` เปิดดูและฟัง `proof/review-cut.mp4` ทั้งเรื่อง
 5. อ่าน `proof/report.json` เปิดทุก sheet และ event กรอก `samples[].observation` และทุกช่องใน `review.json` ตามภาพจริง ตั้ง `checked: true` เมื่อผ่านจริงเท่านั้น
 6. จากรากสกิลรัน `py scripts/audit.py PROJECT preflight` → กลับมารัน `py studio.py render` ในโปรเจกต์ → หากมี `flags.json` ตรวจ `pending.mp4` ก่อน `py studio.py publish`
 7. จากรากสกิลรัน `py scripts/audit.py PROJECT verify` ตรวจ `delivery/delivery.json` และเปิดดู/ฟัง `delivery/final.mp4` จริงก่อนส่ง

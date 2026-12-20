@@ -411,7 +411,7 @@ function renderScene(index, n, targetCanvas) {
     return clamp((idx - (base + offset)) / Math.max(1, span));
   };
   const motion=shot.set==='__design'?{poses:{},objects:[],active:[]}:stageMotion(shot,idx)
-  const kit = {motion,W,H,rain,grip:custom.grip,speaker:cue?.speaker,level:smoothEnv[idx]||0,
+  const kit = {motion,W,H,rain,speaker:cue?.speaker,level:smoothEnv[idx]||0,
     frame:idx,localFrame:n,cue:cue||null,cueId:cue?.id||null,cueProgress,cues:cuesById,cueProgressOf,
     markers:cue?.markers||{},parallax,floorGlow,contactShadow,
     c,

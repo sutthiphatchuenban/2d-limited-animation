@@ -22,7 +22,7 @@ center=[270,480,1] if a.portrait else [480,270,1]
 silent=a.no_speech or any(w in a.premise.lower() for w in ("ไม่มีเสียงพูด","ไม่ต้องพากย์","no speech","no dialogue"))
 shots=[dict(frames=round((i+1)*frames/n)-round(i*frames/n),beat='',text='',voice='none',set='',camera=center,actors=[],fx=[]) for i in range(n)] if silent else []
 root=Path(__file__).resolve().parents[1]
-shutil.copytree(root/'assets'/'studio',a.folder)
+shutil.copytree(root/'assets'/'studio',a.folder,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
 shutil.copytree(root/'references',a.folder/'guide')
 (a.folder/'characters').mkdir(exist_ok=True)
 (a.folder/'cast.json').write_text('{}\n',encoding='utf8')
