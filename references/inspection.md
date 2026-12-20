@@ -1,14 +1,14 @@
 # วิธีตรวจภาพและรับมือความผิดพลาดระหว่างผลิต
 
-**V15.0 [ท่าทางและจุดสัมผัส](motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
+**V15.1 [ท่าทางและจุดสัมผัส](motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
 
-**V15.0 [กำกับภาพตามบท](cinematography.md)** วางแกนกับทิศคนก่อนวาด ตรวจ proof/camera-report.json และ proof/camera-contact-sheet.jpg ทุกหน้าหลัง preview แล้วเปิด draft เทียบการกระทำกับบท ห้ามเปลี่ยนแค่ชื่อมุมหรือซูมเพื่อหลบตัวตรวจ
+**V15.1 [กำกับภาพตามบท](cinematography.md)** วางแกนกับทิศคนก่อนวาด ตรวจ proof/camera-report.json และ proof/camera-contact-sheet.jpg ทุกหน้าหลัง preview แล้วเปิด draft เทียบการกระทำกับบท ห้ามเปลี่ยนแค่ชื่อมุมหรือซูมเพื่อหลบตัวตรวจ
 
-อ่าน [มาตรฐานตัวละคร การแสดง และดนตรี V15.0](style-performance-music.md) เพิ่ม รัน design ก่อนทำภาพครบ และตรวจ stems กับ performance-review.json ก่อนส่ง
+อ่าน [มาตรฐานตัวละคร การแสดง และดนตรี V15.1](style-performance-music.md) เพิ่ม รัน design ก่อนทำภาพครบ และตรวจ stems กับ performance-review.json ก่อนส่ง
 
-**[จังหวะและกล้อง V15.0](pacing-camera.md)** ตรวจกรอบคนหลังกล้องเคลื่อนและจังหวะบทใน proof/direction.json ก่อนตรวจภาพจริง
+**[จังหวะและกล้อง V15.1](pacing-camera.md)** ตรวจกรอบคนหลังกล้องเคลื่อนและจังหวะบทใน proof/direction.json ก่อนตรวจภาพจริง
 
-**V15.0** ทำตาม [กฎป้องกันการข้ามขั้น](quality.md) รัน preview ตามด้วย draft ทุกครั้ง ตรวจผ่าน scripts/audit.py ก่อน render และหลังได้ไฟล์ส่งมอบ
+**V15.1** ทำตาม [กฎป้องกันการข้ามขั้น](quality.md) รัน preview ตามด้วย draft ทุกครั้ง ตรวจผ่าน scripts/audit.py ก่อน render และหลังได้ไฟล์ส่งมอบ
 
 **วางเสียงก่อนตัดภาพ** อ่าน [บทสนทนาและเสียงบรรยายข้ามคัต](./dialogue.md) ใช้ story.dialogue ในงานใหม่ทั้งเรื่อง บันทึกประโยคต่อเนื่องเป็นเทคเดียว กำหนดจังหวะตอบจากท้ายเสียงจริง ตัดภาพไปผู้ฟังได้ระหว่างพูด ฟังข้ามรอยตัดทั้งสองฝั่งก่อนอนุมัติ ใช้คิวเสียงใน dialogue.json ร่วมกับ Thai.srt และเก็บ captions.js ในชุดงาน
 

@@ -4,9 +4,9 @@ description: สร้างหรือแก้การ์ตูนเล่�
 ---
 # 2D Limited Animation
 
-เปิด [แกลเลอรีตัวอย่าง V15.0](references/gallery.md) และ [ตัวอย่างมาตรฐานภาพ](references/style.jpg) หลังวางบท เลือกดูเฉพาะเทคนิคที่ใช้ ห้ามคัดลอกตัวละคร หากมีการจับของหรือปะทะให้เทียบ [ลำดับท่า](references/examples/motion.jpg) กับการเคลื่อนไหวจริง
+เปิด [แกลเลอรีตัวอย่าง V15.1](references/gallery.md) และ [ตัวอย่างมาตรฐานภาพ](references/style.jpg) หลังวางบท เลือกดูเฉพาะเทคนิคที่ใช้ ห้ามคัดลอกตัวละคร หากมีการจับของหรือปะทะให้เทียบ [ลำดับท่า](references/examples/motion.jpg) กับการเคลื่อนไหวจริง
 
-**V15.0** ทำตามขั้นด้านล่างตามลำดับ หากรับช่วงงานให้อ่าน `TASK.md` ก่อน เลือกขั้นที่ค้างอยู่และตรวจหลักฐานของขั้นก่อนหน้า
+**V15.1** ทำตามขั้นด้านล่างตามลำดับ หากรับช่วงงานให้อ่าน `TASK.md` ก่อน เลือกขั้นที่ค้างอยู่และตรวจหลักฐานของขั้นก่อนหน้า
 
 ## 1. ล็อกโจทย์และเริ่มงาน
 
@@ -24,7 +24,7 @@ description: สร้างหรือแก้การ์ตูนเล่�
 
 **เริ่มจากเหตุการณ์ในเรื่อง** อ่าน [ออกแบบภาพตามบท](references/scene-design.md) ก่อนเลือกฉาก ตัวละคร หรือเปิดภาพอ้างอิง เขียน `plan.opening` ตามโจทย์และให้ `shots[0].set` ตรงกัน สถานที่ ตัวละคร เวลา และของประกอบต้องมาจากเรื่อง ถ้าไม่มีฉากตรงบทให้วาดใหม่ใน `custom.js` ตรวจทุกช็อตโดยปิดเสียงและซับแล้วบันทึก `scene` ใน `review.json`
 
-**เล่าเรื่องสนุก · 1 เสียงตัดได้หลายฉาก · วางเสียงก่อนตัดภาพ** อ่าน [การเขียนบท](references/storytelling.md), [การตัดต่อ](references/editing.md) และ [เสียงและ X-Sheet](references/dialogue.md) ก่อนเริ่มงานเสมอ — เขียนบทแบบ Story Spine หรือ Kishotenketsu (เชื่อมด้วย *"เพราะฉะนั้น"* ไม่ใช่ *"แล้วก็..."*, อย่าบรรยายซ้ำภาพ), ใส่ `id` และ `[marker]` กลางประโยคใน `story.dialogue` แล้วรัน `python studio.py audio` เพื่อล็อกเสียงจริง (`voice.wav`, `xsheet.md`, G2P audit) **ก่อน**ตัดช็อต — ประโยคยาวควรตัด **2–4 ช็อต** (WS → Insert/Cutaway → Reaction) ด้วย `@marker` หรือ `%` anchor พร้อม `cut` / `shotSize` / `transition` แล้วเปิดดู **`animatic.mp4`** จริงก่อนวาด `custom.js`
+**เล่าเรื่องสนุก · ห้ามติดกับดักละครเวที · 1 เสียงตัดได้หลายฉาก · วางเสียงก่อนตัดภาพ** อ่าน [การเขียนบท](references/storytelling.md), [การตัดต่อ](references/editing.md) และ [เสียงและ X-Sheet](references/dialogue.md) ก่อนเริ่มงานเสมอ — วาง **Scene & Time-Jump Map** (โควต้าสถานที่/ช่วงเวลา) ก่อนเขียนบทพูด ห้ามให้ตัวละครยืนคุยในห้องเดียวติดกันเกิน 20–25 วินาที เมื่อพูดถึงอดีต/แผนการ/เหตุการณ์อื่นให้ตัดออกไปด้วย **Flashback (`grade: "flashback"` + `dissolve`)**, **Imagination (`grade: "dream"`)**, **Cross-Cut**, **Walk-and-Talk** หรือ **Montage** — เขียนบทแบบ Story Spine หรือ Kishotenketsu (เชื่อมด้วย *"เพราะฉะนั้น"* ไม่ใช่ *"แล้วก็..."*), ใส่ `id` และ `[marker]` กลางประโยคใน `story.dialogue` แล้วรัน `python studio.py audio` เพื่อล็อกเสียงจริง (`voice.wav`, `xsheet.md`, G2P audit) **ก่อน**ตัดช็อต — ประโยคยาวควรตัด **2–4 ช็อต** (WS → Insert/Cutaway → Reaction) ด้วย `@marker` หรือ `%` anchor พร้อม `cut` / `shotSize` / `transition` แล้วเปิดดู **`animatic.mp4`** จริงก่อนวาด `custom.js`
 
 **Story & Voice Lock:** ออกแบบบทตาม [storytelling.md](references/storytelling.md) (ผ่านเกณฑ์ **Thai Deslop 3 ชั้น** ล้างสำนวน AI ให้เป็นภาษาพูดธรรมชาติก่อนอัดเสียง) เขียน `story.plan`, `story.locations`, `story.dialogue` (ใส่ `id`, `[marker]`, `pitch`, `voicePreset`) → `python studio.py doctor` → `python studio.py audio` → ฟัง `voice.wav` และตรวจ `xsheet.md` + ตาราง G2P *(ข้ามขั้นนี้ได้ถ้าใช้ `--no-speech`)*
 

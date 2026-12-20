@@ -4,8 +4,8 @@ from diagnose import analyze
 from quality import validate_direction, FIELDS
 
 
-def shot(start=0, length=600, **kw):
-    return dict(set='dock',beat='Turn toward the radio',start=start,frames=length,
+def shot(start=0, length=600, set='dock', **kw):
+    return dict(set=set,beat='Turn toward the radio',start=start,frames=length,
                 camera=[480,270,1],actors=[],**kw)
 
 
@@ -65,6 +65,27 @@ class DirectionTests(unittest.TestCase):
         with self.assertRaises(ValueError):validate_direction([row],report)
         row['direction']=[dict(code='caption-risk',frame=60,finding='')]
         with self.assertRaises(ValueError):validate_direction([row],report)
+
+    def test_scene_variety_flags_single_room_stage_play(self):
+        # 60s talking in one room (6 x 600f) triggers both single-set-stretch and low-scene-variety
+        shots=[shot(i*600,600,set='kitchen') for i in range(6)]
+        report=check(shots)
+        codes=[v['code'] for v in report['issues']]
+        self.assertEqual(report['blocks'],0)
+        self.assertIn('single-set-stretch',codes)
+        self.assertIn('low-scene-variety',codes)
+        self.assertEqual(report['stats']['sceneVariety']['uniqueSets'],1)
+
+    def test_scene_variety_passes_with_flashback_and_locations(self):
+        # 60s across 3 distinct sets + a flashback grade has zero scene-variety warnings
+        plan=[('alley',None),('shop',None),('shop','flashback'),('street',None),('shop',None),('rooftop',None)]
+        shots=[shot(i*600,600,set=loc,**({'grade':g} if g else {})) for i,(loc,g) in enumerate(plan)]
+        report=check(shots)
+        codes=[v['code'] for v in report['issues']]
+        self.assertNotIn('single-set-stretch',codes)
+        self.assertNotIn('low-scene-variety',codes)
+        self.assertEqual(report['stats']['sceneVariety']['uniqueSpaces'],5)
+        self.assertEqual(report['stats']['sceneVariety']['gradedShots'],1)
 
 if __name__=='__main__':
     unittest.main()

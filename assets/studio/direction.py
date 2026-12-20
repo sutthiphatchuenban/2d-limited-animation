@@ -161,11 +161,62 @@ def framing(job, cast, add):
                 add('REVIEW',i,'caption-risk',int(s['start']+(cy+height).argmax()),name+' enters lower caption area')
 
 
+def scene_variety(job, add):
+    story_shots = [(i, s) for i, s in enumerate(job.get('shots', [])) if not s.get('title')]
+    story_frames = sum(s['frames'] for _, s in story_shots)
+    if not story_shots or story_frames <= 0:
+        return dict(uniqueSets=0, uniqueSpaces=0, maxSetRunSec=0.0, maxSetRunShots=0, dominantSetPct=0.0, gradedShots=0)
+    set_totals = Counter()
+    spaces = set()
+    graded = 0
+    runs = []
+    for i, s in story_shots:
+        key = (s['set'], s.get('grade') or 'present')
+        set_totals[s['set']] += s['frames']
+        spaces.add(key)
+        if s.get('grade'):
+            graded += 1
+        if runs and runs[-1]['key'] == key:
+            runs[-1]['frames'] += s['frames']
+            runs[-1]['count'] += 1
+        else:
+            runs.append(dict(key=key, shot=i, start=s['start'], frames=s['frames'], count=1))
+    dom_set, dom_frames = set_totals.most_common(1)[0]
+    dom_pct = dom_frames / story_frames
+    max_run = max(runs, key=lambda r: r['frames'])
+    max_shots = max(r['count'] for r in runs)
+    if story_frames >= 2400:
+        for r in runs:
+            if r['frames'] > 1680 or (r['count'] >= 6 and r['frames'] >= 1200):
+                loc, mode = r['key']
+                add('REVIEW', r['shot'], 'single-set-stretch', r['start'],
+                    f"{r['frames']/60:.1f}s ({r['count']} shots) continuously in '{loc}' ({mode}). "
+                    f"Consider a flashback (grade:'flashback'), imagination cut (grade:'dream'), cross-cut, or location change")
+    if story_frames >= 9000 and len(spaces) < 4:
+        add('REVIEW', 0, 'low-scene-variety', 0,
+            f"Only {len(spaces)} distinct scene/time spaces across {story_frames/60:.0f}s. Aim for 4+ sets/flashbacks")
+    elif story_frames >= 5400 and len(spaces) < 3:
+        add('REVIEW', 0, 'low-scene-variety', 0,
+            f"Only {len(spaces)} distinct scene/time spaces across {story_frames/60:.0f}s. Aim for 3+ sets/flashbacks")
+    elif story_frames >= 3600 and dom_pct > 0.65:
+        add('REVIEW', 0, 'low-scene-variety', 0,
+            f"Set '{dom_set}' occupies {dom_pct*100:.0f}% of the film. Balance with flashbacks, parallel scenes, or new locations")
+    return dict(
+        uniqueSets=len(set_totals),
+        uniqueSpaces=len(spaces),
+        maxSetRunSec=round(max_run['frames'] / 60, 2),
+        maxSetRunShots=max_shots,
+        dominantSetPct=round(dom_pct * 100, 1),
+        gradedShots=graded,
+    )
+
+
 def analyze(job,cast,cues,levels):
     issues=[]
     def add(level,shot,code,frame,message,end=None):
         issues.append(dict(level=level,shot=shot,code=code,frame=frame,end=end,message=message))
     stats=pacing(job,cues,levels,add)
+    stats['sceneVariety']=scene_variety(job,add)
     framing(job,cast,add)
     shots=coverage.analyze(job,cast,HEADS,add)
     seen={}

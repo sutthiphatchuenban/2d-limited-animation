@@ -1,6 +1,6 @@
-# 2D Limited Animation · V15.0
+# 2D Limited Animation · V15.1
 
-**V15.0 สไตล์มาตรฐาน (`visualStyle: "storybook"` Painterly Chibi):** วาดตัวละครจิบิ/นิทานที่มี**แขนขาข้อต่อเต็มรูป** (แขนเสื้อมีปริมาตร ขอบแขนเสื้อ ข้อศอกงอตาม `state.pose` มือกลมจับพร็อพได้ และขา/รองเท้าบูตยืนมั่นคงที่พื้น `y = 0`) พร้อมงานภาพละเอียดระดับหนังสือนิทาน (ฉาก 5 ชั้น, ใบหน้า/ผม 6 ชั้น, ผิวสัมผัสไม้/อิฐ/โลหะ/หิมะ/แสงริมไลต์ผ่าน `kit.*` ตาม `guide/craft.md` และ `guide/characters.md`) ใช้ `rig` 3 หมวด (`human`, `animal`, `bot`)
+**V15.1 สไตล์มาตรฐาน (`visualStyle: "storybook"` Painterly Chibi):** วาดตัวละครจิบิ/นิทานที่มี**แขนขาข้อต่อเต็มรูป** (แขนเสื้อมีปริมาตร ขอบแขนเสื้อ ข้อศอกงอตาม `state.pose` มือกลมจับพร็อพได้ และขา/รองเท้าบูตยืนมั่นคงที่พื้น `y = 0`) พร้อมงานภาพละเอียดระดับหนังสือนิทาน (ฉาก 5 ชั้น, ใบหน้า/ผม 6 ชั้น, ผิวสัมผัสผ่าน `kit.*` ตาม `guide/craft.md` และ `guide/characters.md`) และระบบโทนภาพแยกเวลา `shot.grade` (`flashback`, `dream`, `tense`, `noir`) ใช้ `rig` 3 หมวด (`human`, `animal`, `bot`)
 
 **[ท่าทางและจุดสัมผัส](guide/motion.md):** เมื่อมีการกระทำ ให้เขียน `story.actions` และวาดข้อต่อจาก `state.pose` ตรวจ `proof/action-report.json` และภาพแยกใน `proof/actions/` คู่กับ `draft` ก่อนส่ง
 
@@ -20,7 +20,7 @@
 
 **เริ่มจากเหตุการณ์ในเรื่อง:** อ่าน [ออกแบบภาพตามบท](guide/scene-design.md) และ [มาตรฐานงานภาพและวัสดุ](guide/craft.md) เขียน `plan.opening` ตามโจทย์และให้ `shots[0].set` ตรงกัน วาดฉากใหม่ใน `custom.js` ตรวจทุกช็อตโดยปิดเสียงและซับแล้วบันทึก `scene`, `contact`, `materials` ใน `review.json`
 
-**เล่าเรื่องสนุก · 1 เสียงตัดได้หลายฉาก · วางเสียงก่อนตัดภาพ:** อ่าน [การเขียนบท](guide/storytelling.md), [การตัดต่อ](guide/editing.md) และ [บทสนทนาและ X-Sheet](guide/dialogue.md) ใช้ `story.dialogue` + `[marker]` + `pitch`/`voicePreset` ล็อกเสียงและตรวจ G2P ก่อนตัดภาพ จากนั้นแตกประโยคยาวเป็นหลายช็อตด้วย `@marker`/`%` anchor และเปิดดู `animatic.mp4` จริงก่อนวาด
+**เล่าเรื่องสนุก · ห้ามแช่ฉากเดียว · วางเสียงก่อนตัดภาพ:** อ่าน [การเขียนบท](guide/storytelling.md), [การตัดต่อ](guide/editing.md) และ [บทสนทนาและ X-Sheet](guide/dialogue.md) วาง **Scene & Time-Jump Map** ก่อนเขียนบทพูด ห้ามให้ตัวละครยืนคุยในห้องเดียวติดกันเกิน 20–25 วิ (ใช้ `grade: "flashback"`/`"dream"`, `crosscut`, `montage` หรือย้ายสถานที่) ใช้ `story.dialogue` + `[marker]` + `pitch`/`voicePreset` ล็อกเสียงและตรวจ G2P ก่อนตัดภาพ จากนั้นแตกประโยคยาวเป็นหลายช็อตด้วย `@marker`/`%` anchor และเปิดดู `animatic.mp4` จริงก่อนวาด
 
 **รับช่วงต่อและอัปเดต `TASK.md` เสมอ:** เปิด `TASK.md` เป็นอันดับแรกเมื่อเริ่มหรือกลับมาทำต่อ ทำต่อจากช่อง `[ ]` ถัดไปโดยไม่เขียนทับงานที่ผ่านแล้ว (`TASK.md` ไม่อยู่ใน `digest` ของ `studio.py`)
 

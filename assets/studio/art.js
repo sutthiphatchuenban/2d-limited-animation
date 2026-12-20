@@ -517,6 +517,87 @@ if (job.dialogue?.length && fs.existsSync('dialogue.json')) {
   }
 }
 let dissolveCanvas = null;
+function applyGrade(grade, W, H, idx) {
+  c.save();
+  if (grade === "flashback") {
+    c.globalCompositeOperation = "color";
+    box(0, 0, W, H, "rgba(196,148,88,0.42)");
+    c.globalCompositeOperation = "screen";
+    box(0, 0, W, H, "rgba(182,126,56,0.14)");
+    c.globalCompositeOperation = "source-over";
+    box(
+      0,
+      0,
+      W,
+      H,
+      grad(
+        c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.24, W / 2, H / 2, Math.max(W, H) * 0.64),
+        "rgba(32,16,8,0)",
+        "rgba(32,16,8,0.52)",
+      ),
+    );
+    // Subtle deterministic vintage film dust & inner memory border
+    const tick = Math.floor(idx / 4);
+    for (let i = 0; i < 3; i++) {
+      const sx = ((tick * 137 + i * 311) % (W - 40)) + 20;
+      box(sx, 0, 1, H, "rgba(255,232,184,0.06)");
+    }
+    c.strokeStyle = "rgba(255,222,162,0.22)";
+    c.lineWidth = 2;
+    c.strokeRect(14, 14, W - 28, H - 28);
+  } else if (grade === "dream") {
+    c.globalCompositeOperation = "screen";
+    box(0, 0, W, H, "rgba(186,204,255,0.16)");
+    c.globalCompositeOperation = "source-over";
+    box(
+      0,
+      0,
+      W,
+      H,
+      grad(
+        c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.22, W / 2, H / 2, Math.max(W, H) * 0.64),
+        "rgba(232,238,255,0)",
+        "rgba(222,228,255,0.40)",
+      ),
+    );
+    for (let i = 0; i < 8; i++) {
+      const ox = ((i * 157 + idx * 0.6) % W);
+      const oy = 32 + ((i * 83 + Math.sin(idx * 0.04 + i) * 18 + H) % (H - 64));
+      glow(ox, oy, 22 + (i % 3) * 10, "rgba(244,242,255,0.16)");
+    }
+  } else if (grade === "tense") {
+    c.globalCompositeOperation = "multiply";
+    box(0, 0, W, H, "rgba(166,192,228,0.88)");
+    c.globalCompositeOperation = "source-over";
+    box(
+      0,
+      0,
+      W,
+      H,
+      grad(
+        c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.22, W / 2, H / 2, Math.max(W, H) * 0.62),
+        "rgba(6,10,24,0)",
+        "rgba(6,10,24,0.52)",
+      ),
+    );
+  } else if (grade === "noir") {
+    c.globalCompositeOperation = "saturation";
+    box(0, 0, W, H, "#808080");
+    c.globalCompositeOperation = "source-over";
+    box(
+      0,
+      0,
+      W,
+      H,
+      grad(
+        c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.22, W / 2, H / 2, Math.max(W, H) * 0.62),
+        "rgba(8,10,18,0)",
+        "rgba(8,10,18,0.56)",
+      ),
+    );
+  }
+  c.restore();
+}
 function renderScene(index, n, targetCanvas) {
   const W=sw,H=sh;
   shot = job.shots[index];
@@ -626,6 +707,7 @@ function renderScene(index, n, targetCanvas) {
   custom.foreground(kit);
   if (shot.light) glow(...shot.light);
   end();
+  if (shot.grade) applyGrade(shot.grade, W, H, idx);
   c.drawImage(overlay, 0, 0, W, H);
   c.restore();
   return cue;

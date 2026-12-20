@@ -448,6 +448,8 @@ def prepare(use_levels=True,check_sets=True):
         require(s['voice'] in ('male','female','none'),name+' set/voice')
         require(isinstance(s['text'],str) and (s['text'].strip() or s['voice']=='none'),name+' text')
         if 'title' in s:require(isinstance(s['title'],list) and len(s['title'])==2 and s['title'][0],name+' title')
+        if 'grade' in s and s['grade'] is not None:
+            require(s['grade'] in ('flashback','dream','tense','noir'), name+' grade must be flashback, dream, tense or noir')
         if any(k in s for k in ('endStyle','titleEn','endSound','endReason')):
             require(i==len(j['shots'])-1 and 240<=s['frames']<=360,name+' end card needs final 4-6 seconds')
             require(s.get('endStyle') in ('thriller','drama','scifi','adventure','quiet') and meaningful(s.get('endReason')),name+' choose endStyle and explain endReason')
