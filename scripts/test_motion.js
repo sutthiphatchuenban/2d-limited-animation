@@ -49,4 +49,19 @@ still.shots[0].beat='ยืนฟังเงียบ ๆ'
 assert.deepEqual(inspect(still).issues,[])
 still.shots[0].beat='ยกกล่อง'
 assert.equal(inspect(still).issues[0].code,'unplanned-action')
+// V14.1: carrying a prop across a location cut (different shot.set) preserves owner & size without false jump block
+const xset={
+ frames:240,
+ actions:[
+  {id:'l',type:'lift',by:'one',prop:'box',size:[68,60],start:0,end:120},
+  {id:'c',type:'carry',by:'one',prop:'box',size:[68,60],start:120,end:240},
+ ],
+ shots:[
+  {start:0,frames:120,set:'bakery',actors:[{kind:'one',at:[390,400,1]}],beat:'lift in bakery'},
+  {start:120,frames:120,set:'alley',actors:[{kind:'one',at:[200,400,1],to:[360,400,1],walk:true}],beat:'carry in alley'},
+ ],
+}
+assert.ok(inspect(xset).samples.length>=16,'cross-set carry should pass')
+xset.shots[1].set='bakery'
+assert.throws(()=>inspect(xset),/jumps/,'same-set teleport must still block')
 console.log('Action solver, stance, contacts, cuts and negative cases OK')

@@ -1,6 +1,6 @@
 # TASK — {{TITLE}}
 
-> **สำหรับ AI ที่มารับช่วงต่อ (V14.0):** อ่านไฟล์นี้เป็นอันดับแรก ดู `ขั้นปัจจุบัน` และ `ข้อผิดพลาดล่าสุด` แล้วทำต่อจากช่อง `[ ]` ถัดไปทันที ห้ามเริ่มใหม่หรือเขียนทับงานที่ผ่านแล้ว (`TASK.md` ไม่อยู่ใน `digest` ของ `studio.py`)
+> **สำหรับ AI ที่มารับช่วงต่อ (V14.1):** อ่านไฟล์นี้เป็นอันดับแรก ดู `ขั้นปัจจุบัน` และ `ข้อผิดพลาดล่าสุด` แล้วทำต่อจากช่อง `[ ]` ถัดไปทันที ห้ามเริ่มใหม่หรือเขียนทับงานที่ผ่านแล้ว (`TASK.md` ไม่อยู่ใน `digest` ของ `studio.py`)
 
 ## สถานะล่าสุด
 - **สถานะ:** `in_progress` <!-- in_progress | blocked | done -->
@@ -15,7 +15,7 @@
 - **โจทย์ / เรื่องย่อ:** {{PREMISE}}
 - **ข้อห้ามเปลี่ยน / บทบังคับ:** -
 
-## เช็กลิสต์งานหลัก (V14.0)
+## เช็กลิสต์งานหลัก (V14.1)
 - [ ] 1. อ่าน `guide/quality.md`, `guide/scene-design.md`, `guide/storytelling.md`, `guide/editing.md`, `guide/dialogue.md` และดู `guide/style.jpg` ล็อก `plan.opening` และสถานที่ตามบท
 - [ ] 2. **Story & Voice Lock:** เขียน `plan`, `locations`, `dialogue` (ใส่ `id`, `[marker]`, `acting`, `pitch`, `voicePreset`) → `py studio.py doctor` → `py studio.py audio` → ฟัง `voice.wav` และตรวจ `proof/pacing.json` + `xsheet.md`
 - [ ] 3. **[วาดใหม่ทั้งตัว](guide/original-art.md) & [มาตรฐานสร้างและแก้ตัวละคร](guide/character-standard.md):** เริ่ม `cast.json` ว่าง (`rig`: `human`/`animal`/`bot`) วาดตัวละครจิบิแขนขาข้อต่อเต็มรูปใน `characters/<id>.js` → `py studio.py design` → ตรวจ `proof/design/renderers.json` และกรอก `design-review.json`

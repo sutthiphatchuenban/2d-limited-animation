@@ -1,25 +1,26 @@
 # 2D Limited Animation
 
-![Version](https://img.shields.io/badge/Version-14.0-2d6a8e?style=flat-square)
+![Version](https://img.shields.io/badge/Version-14.1-2d6a8e?style=flat-square)
 ![Canvas](https://img.shields.io/badge/Renderer-%40napi--rs%2Fcanvas-1b263b?style=flat-square)
 ![TTS](https://img.shields.io/badge/Voice-MakHamTTS%20%2B%20External-b55d3c?style=flat-square)
 
 สกิลสร้างและแก้การ์ตูนเล่าเรื่อง **2D Limited Animation** ด้วยโค้ดทั้งเรื่อง — ตั้งแต่เขียนบท ล็อกเสียงพากย์ไทย (`Voice-First`) ซับ 1 บรรทัดกระชับ วาดตัวละครจิบิ/นิทานที่มี**แขนขาข้อต่อเต็มรูป (`visualStyle: "storybook"`)** กำกับท่าทางและกล้อง ไปจนถึงตรวจหลักฐานจริงและเรนเดอร์ `delivery/final.mp4` (1080p60 / 9:16)
 
-![มาตรฐานภาพ V14.0](references/style.jpg)
+![มาตรฐานภาพ V14.1](references/style.jpg)
 
 ดูตัวอย่างทั้งหมดที่สร้างใหม่จากโค้ดล่าสุดได้ที่ [แกลเลอรีตัวอย่าง V14](references/gallery.md)
 
-## ไฮไลต์ V14.0
+## ไฮไลต์ V14.1
 - **สไตล์มาตรฐานใหม่ (`visualStyle: "storybook"`):** ตัวละครจิบิ/นิทานที่มี**แขนเสื้อมีปริมาตร ขอบแขนเสื้อ ข้อศอกงอตาม `state.pose` มือกลมจับพร็อพได้ และขา/รองเท้าบูตยืนมั่นคงที่พื้น (`y = 0`)** แทนสไตล์แขนเส้นลวดรุ่นเก่า ใช้หมวด `rig` สะอาด 3 แบบ (`human`, `animal`, `bot`)
 - **วาดใหม่ทั้งตัว ([original-art.md](references/original-art.md)):** งานใหม่เริ่ม `cast.json` ว่าง เขียน `characters/<id>.js` แยก 4 ชั้น (`body`, `head`, `face`, `details` + `grip`) ตรวจ `proof/design/renderers.json`
 - **การแสดงด้วยร่างกาย ([motion.md](references/motion.md) + [action-direction.md](references/action-direction.md)):** แยกคำกริยาในบทเป็น `story.actions` วาดแขนขาและจุดจับจาก `state.pose` ตรวจ `proof/action-report.json` และภาพแยกใน `proof/actions/`
 - **มาตรฐานสร้างและแก้ตัวละคร ([character-standard.md](references/character-standard.md)):** รัน `py studio.py design` ตรวจหลายมุมทุกตัวละคร บันทึก `design-review.json`
 - **กำกับภาพและจังหวะ ([cinematography.md](references/cinematography.md) + [pacing-camera.md](references/pacing-camera.md)):** ตรวจ `proof/direction.json`, `proof/camera-report.json`, `proof/camera-contact-sheet.jpg` และเสียง/ดนตรี ([style-performance-music.md](references/style-performance-music.md), `performance-review.json`)
 - **ไตเติลจบสองภาษา ([endcard.md](references/endcard.md)):** 5 โทนอารมณ์ (`thriller`, `drama`, `scifi`, `adventure`, `quiet`) พร้อมแสงและเสียง
+- **อัปเกรด V14.1:** รองรับการถือพร็อพต่อเนื่องข้ามฉาก (`shot.set` เปลี่ยนไม่บล็อกผิดพลาด แต่ยังตรวจขนาด/ผู้ถือ และบล็อกการวาร์ปในฉากเดิม) + กระชับ `review.json` สูงสุด 5 คีย์เฟรม/ช็อต (คงการตรวจทุกเฟรมใน `proof/` เหมือนเดิม)
 - **กฎสร้างตัวอย่างใหม่ทุกครั้งที่อัปเดตสกิล:** `scripts/render_examples.py` เป็นแบบ self-contained 100% และ `scripts/check_docs.py` บังคับตรวจลายนิ้วมือ `references/examples/manifest.json` เพื่อกันตัวอย่างค้างจากรุ่นเก่า
 
-## ตัวอย่างที่สร้างจาก V14.0 ล่าสุด
+## ตัวอย่างที่สร้างจาก V14.1 ล่าสุด
 
 | ตัวอย่าง | ภาพ | รายละเอียด |
 |---|---|---|

@@ -218,14 +218,16 @@ function inspect(job){
      busy.add(p.name)
      const last=previous.get(p.name)
      if(last&&last.frame===f-1&&last.id===e.id){
-      insist(dist([last.p.x,last.p.y],[p.x,p.y])<20&&last.p.dir===p.dir&&Math.abs(p.z-last.p.z)<.08,fail('root discontinuity'))
-      travel.set(e.id,(travel.get(e.id)||0)+Math.abs(last.p.x-p.x))
+      if(last.set===s.set){
+       insist(dist([last.p.x,last.p.y],[p.x,p.y])<20&&last.p.dir===p.dir&&Math.abs(p.z-last.p.z)<.08,fail('root discontinuity'))
+       travel.set(e.id,(travel.get(e.id)||0)+Math.abs(last.p.x-p.x))
+      }
      }
-     if(last&&last.frame===f-1&&last.id===e.id&&['walk','carry','run','push','pull'].includes(e.type)){
+     if(last&&last.frame===f-1&&last.id===e.id&&last.set===s.set&&['walk','carry','run','push','pull'].includes(e.type)){
       const planted=p.pose.feet.some((pt,k)=>pt[1]===0&&dist(p.world(pt),last.p.world(last.p.pose.feet[k]))<1.6)
       if(!planted)warn(i,f,'foot-slip',p.name+' verify contact at stride change or shift in depth')
      }
-     previous.set(p.name,{p,id:e.id,frame:f})
+     previous.set(p.name,{p,id:e.id,frame:f,set:s.set})
      const q=p.pose
      if(e.type==='push'||e.type==='pull'){
       if(last&&last.id===e.id)insist((p.x-last.p.x)*p.dir*(e.type==='push'?1:-1)>=-.01,fail('wrong push/pull direction'))
@@ -251,12 +253,13 @@ function inspect(job){
      occupied.add(prop.id)
      const old=owners.get(prop.id)
      if(old&&old.f===f-1){
-      insist(old.prop.w===prop.w&&old.prop.h===prop.h&&dist(old.prop.center,prop.center)<18,fail('prop jumps or resizes'))
+      const sameSet=old.set===s.set
+      insist(old.prop.w===prop.w&&old.prop.h===prop.h&&(!sameSet||dist(old.prop.center,prop.center)<18),fail('prop jumps or resizes'))
       if(old.e!==e)insist(old.prop.owner===prop.owner,fail('owner changed without pass'))
      }
-     if(old&&old.f!==f-1)insist(old.e.type==='place'&&e.type==='lift'&&dist(old.prop.center,prop.center)<4,fail('unexplained prop gap'))
+     if(old&&old.f!==f-1)insist(old.e.type==='place'&&e.type==='lift'&&(old.set!==s.set||dist(old.prop.center,prop.center)<4),fail('unexplained prop gap'))
      if(old&&old.e!==e)insist(old.prop.w===prop.w&&old.prop.h===prop.h,fail('prop resizes'))
-     owners.set(prop.id,{f,prop,e})
+     owners.set(prop.id,{f,prop,e,set:s.set})
     }
    }
   }

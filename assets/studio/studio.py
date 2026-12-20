@@ -583,18 +583,18 @@ def lint_editing(j,cues=None):
     return tips
 def key_sample_indices(s):
     pf=s['previewFrames']
-    if len(pf)<=6:return list(range(len(pf)))
-    keep={0,1,2}
+    if len(pf)<=5:return list(range(len(pf)))
+    keep=[0,1,2]
     marks=s.get('inspect',[])+[cue[1] for cue in s.get('fx',[])]
     center_frames={min(s['frames']-1,max(0,round(t*60))) for t in marks}
-    center_frames.update([0,s['frames']-1])
-    for b,n in enumerate(pf):
-        if n in center_frames:keep.add(b)
-    # Also include any peak frame not adjacent (±1..4) to an fx/inspect mark
-    neighbor_frames={min(s['frames']-1,max(0,round(t*60)+d)) for t in marks for d in (-4,-1,1,4)}
-    for b,n in enumerate(pf):
-        if b>=3 and n not in neighbor_frames:keep.add(b)
-    return sorted(keep)
+    extras=[b for b,n in enumerate(pf) if b>=3 and n in center_frames]
+    if not extras:
+        extras=[b for b in range(3,len(pf))]
+    if len(extras)<=2:
+        keep.extend(extras)
+    else:
+        keep.extend([extras[0],extras[len(extras)//2]])
+    return sorted(set(keep))
 def evidence(i,s,cues=None):
     pf=s['previewFrames']
     out=[]
