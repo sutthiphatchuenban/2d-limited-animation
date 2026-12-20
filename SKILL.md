@@ -26,7 +26,7 @@ description: สร้างหรือแก้การ์ตูนเล่�
 
 **เล่าเรื่องสนุก · 1 เสียงตัดได้หลายฉาก · วางเสียงก่อนตัดภาพ** อ่าน [การเขียนบท](references/storytelling.md), [การตัดต่อ](references/editing.md) และ [เสียงและ X-Sheet](references/dialogue.md) ก่อนเริ่มงานเสมอ — เขียนบทแบบ Story Spine หรือ Kishotenketsu (เชื่อมด้วย *"เพราะฉะนั้น"* ไม่ใช่ *"แล้วก็..."*, อย่าบรรยายซ้ำภาพ), ใส่ `id` และ `[marker]` กลางประโยคใน `story.dialogue` แล้วรัน `python studio.py audio` เพื่อล็อกเสียงจริง (`voice.wav`, `xsheet.md`, G2P audit) **ก่อน**ตัดช็อต — ประโยคยาวควรตัด **2–4 ช็อต** (WS → Insert/Cutaway → Reaction) ด้วย `@marker` หรือ `%` anchor พร้อม `cut` / `shotSize` / `transition` แล้วเปิดดู **`animatic.mp4`** จริงก่อนวาด `custom.js`
 
-**Story & Voice Lock:** ออกแบบบทตาม [storytelling.md](references/storytelling.md) เขียน `story.plan`, `story.locations`, `story.dialogue` (ใส่ `id`, `[marker]`, `pitch`, `voicePreset`) → `python studio.py doctor` → `python studio.py audio` → ฟัง `voice.wav` และตรวจ `xsheet.md` + ตาราง G2P *(ข้ามขั้นนี้ได้ถ้าใช้ `--no-speech`)*
+**Story & Voice Lock:** ออกแบบบทตาม [storytelling.md](references/storytelling.md) (ผ่านเกณฑ์ **Thai Deslop 3 ชั้น** ล้างสำนวน AI ให้เป็นภาษาพูดธรรมชาติก่อนอัดเสียง) เขียน `story.plan`, `story.locations`, `story.dialogue` (ใส่ `id`, `[marker]`, `pitch`, `voicePreset`) → `python studio.py doctor` → `python studio.py audio` → ฟัง `voice.wav` และตรวจ `xsheet.md` + ตาราง G2P *(ข้ามขั้นนี้ได้ถ้าใช้ `--no-speech`)*
 
 ## 3. ออกแบบตัวละครและการกระทำก่อนตัดภาพ
 
