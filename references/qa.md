@@ -1,3 +1,5 @@
+> V16.0 เพิ่มเครื่องมือแสงและวัสดุ ดู [มาตรฐานภาพ](visual-bible.md)
+
 # [ขั้นตอนตรวจภาพรายเฟรมและแก้บั๊ก](inspection.md) (V15.1)
 
 **V15.1 [ท่าทางและจุดสัมผัส](motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง

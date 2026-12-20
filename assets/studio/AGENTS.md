@@ -1,4 +1,6 @@
-# 2D Limited Animation · V15.1
+# 2D Limited Animation · V16.0
+
+อ่าน [มาตรฐานภาพและแสง](guide/visual-bible.md) ก่อนวาด ใช้ lighting รายช็อตและ kit.material ตามแหล่งแสงในเรื่อง
 
 **V15.1 สไตล์มาตรฐาน (`visualStyle: "storybook"` Painterly Chibi):** วาดตัวละครจิบิ/นิทานที่มี**แขนขาข้อต่อเต็มรูป** (แขนเสื้อมีปริมาตร ขอบแขนเสื้อ ข้อศอกงอตาม `state.pose` มือกลมจับพร็อพได้ และขา/รองเท้าบูตยืนมั่นคงที่พื้น `y = 0`) พร้อมงานภาพละเอียดระดับหนังสือนิทาน (ฉาก 5 ชั้น, ใบหน้า/ผม 6 ชั้น, ผิวสัมผัสผ่าน `kit.*` ตาม `guide/craft.md` และ `guide/characters.md`) และระบบโทนภาพแยกเวลา `shot.grade` (`flashback`, `dream`, `tense`, `noir`) ใช้ `rig` 3 หมวด (`human`, `animal`, `bot`)
 

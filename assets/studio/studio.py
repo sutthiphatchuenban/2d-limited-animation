@@ -515,7 +515,7 @@ def prepare(use_levels=True,check_sets=True):
     return j
 def digest(j):
     h=hashlib.sha256()
-    for f in production.character_files(j,read('brief.json'))+['production.py','score.py','endcard.js','signature.py','direction.py','camera.py','motion.js','motion_review.py','quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
+    for f in production.character_files(j,read('brief.json'))+['visual.js','production.py','score.py','endcard.js','signature.py','direction.py','camera.py','motion.js','motion_review.py','quality.py','runtime.py','cast.json','players.js','locations.js','brief.json','chunks.py','story.json','art.js','custom.js','audio.py','levels.json','mix.wav','Mitr-Medium.ttf','Srisakdi-Bold.ttf','studio.py']+(['captions.js','dialogue.json','Thai.srt'] if j.get('dialogue') else [])+[s['wav'] for s in j['shots']+j.get('dialogue',[]) if 'wav' in s]+j.get('assets',[]):
         h.update(json.dumps([f,filehash(f)],ensure_ascii=False).encode())
     for line in j.get('dialogue',[]):
         if 'wav' in line:

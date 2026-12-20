@@ -17,7 +17,7 @@ GALLERY = ROOT / 'scripts' / 'gallery'
 FONT = ImageFont.truetype(str(STUDIO / 'Mitr-Medium.ttf'), 17)
 
 ENGINE_FILES = (
-    'art.js', 'players.js', 'motion.js', 'endcard.js', 'locations.js', 'captions.js',
+    'art.js', 'visual.js', 'players.js', 'motion.js', 'endcard.js', 'locations.js', 'captions.js',
     'studio.py', 'direction.py', 'camera.py', 'motion_review.py', 'production.py', 'quality.py',
 )
 

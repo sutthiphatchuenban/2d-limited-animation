@@ -1,6 +1,6 @@
 # 2D Limited Animation
 
-![Version](https://img.shields.io/badge/Version-15.1-2d6a8e?style=flat-square)
+![Version](https://img.shields.io/badge/Version-16.0-2d6a8e?style=flat-square)
 ![Canvas](https://img.shields.io/badge/Renderer-%40napi--rs%2Fcanvas-1b263b?style=flat-square)
 ![TTS](https://img.shields.io/badge/Voice-MakHamTTS%20%2B%20External-b55d3c?style=flat-square)
 
@@ -9,6 +9,11 @@
 ![มาตรฐานภาพ V15.1](references/style.jpg)
 
 ดูตัวอย่างทั้งหมดที่สร้างใหม่จากโค้ดล่าสุดได้ที่ [แกลเลอรีตัวอย่าง V15.1](references/gallery.md)
+
+## เพิ่มใน V16.0
+
+ใช้ [มาตรฐานภาพและแสง](references/visual-bible.md) เลือก lighting รายช็อตและใช้ kit.material สำหรับพื้นผิว ตรวจต้นแบบก่อนขยายงาน
+ใช้ [เกณฑ์เทียบโมเดล](references/visual-benchmark.md) เพื่อบันทึกผลจากงานจริง
 
 ## ไฮไลต์ V15.1 (Cinematic Scene Variety, Flashback & Painterly Craft)
 - **เล่าเรื่องแบบภาพยนตร์จริง (Anti-Stage-Play & Flashback Engine — V15.1):** เพิ่มโควต้าสถานที่/ช่วงเวลาและ 5 เครื่องมือข้ามพื้นที่–เวลาใน [storytelling.md](references/storytelling.md) & [editing.md](references/editing.md) (Flashback, Imagination Cut, Cross-Cut, Walk-and-Talk, Montage), เพิ่มโหมดโทนภาพ `shot.grade` (`flashback`, `dream`, `tense`, `noir`) ใน `art.js` และตัวตรวจ `scene_variety` (`single-set-stretch` / `low-scene-variety`) ใน `direction.py` ป้องกันอาการแช่คุยในห้องเดียวยาวเกินไป

@@ -1,4 +1,4 @@
-# AGENTS.md — ดูแล Repo 2D Limited Animation (V15.1)
+# AGENTS.md — ดูแล Repo 2D Limited Animation (V16.0)
 
 > **กฎเหล็กทุกครั้งที่อัปเดตสกิล:** เมื่อแก้ตัววาด เอนจิน กฎ หรือชุดฝึก **ต้องสร้างไฟล์ตัวอย่างและแกลเลอรีใหม่ทั้งหมดเสมอ** ด้วย `py -X utf8 scripts/render_examples.py` จากราก Repo (self-contained 100% ไม่ต้องพึ่งโฟลเดอร์ภายนอก) เพื่ออัปเดต `references/style.jpg`, `references/example.json`, `references/examples/*` และ `references/examples/manifest.json` จากนั้นรัน `py scripts/check_docs.py` (ซึ่งจะบล็อกทันทีหากตัวอย่างเก่ากว่าโค้ดปัจจุบัน)
 

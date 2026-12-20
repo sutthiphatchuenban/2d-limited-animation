@@ -7,7 +7,7 @@ import sys
 
 
 def check_core(project, source):
-    for name in ('studio.py','quality.py','direction.py','camera.py','motion.js','motion_review.py','production.py','score.py','endcard.js','signature.py','art.js','players.js','captions.js','audio.py','runtime.py','chunks.py'):
+    for name in ('studio.py','quality.py','direction.py','camera.py','motion.js','motion_review.py','production.py','score.py','endcard.js','signature.py','art.js','visual.js','players.js','captions.js','audio.py','runtime.py','chunks.py'):
         path = project/name
         if not path.is_file() or path.read_bytes() != (source/name).read_bytes():
             raise ValueError(f'{name} missing or different from skill. Inspect the diff and version before proceeding.')

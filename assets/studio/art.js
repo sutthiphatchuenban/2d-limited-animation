@@ -1,5 +1,6 @@
 const { Worker, isMainThread, workerData, parentPort } = require("worker_threads");
 const os = require("os");
+const visual = require('./visual');
 const mode = process.argv[2];
 const res = ['preview','sets','draft','motion'].includes(mode) ? .5 : 2;
 if (mode==='stream' || mode==='draft' || !isMainThread) console.log=console.error;
@@ -495,6 +496,7 @@ const characters=registered.createRenderer(brief);
 for(const item of job.shots)for(const a of item.actors)characters.route(a.kind);
 if (process.argv[2]==='sets') {
   for (const s of job.shots) {
+    visual.resolve(s.lighting,brief.visualStyle);
     if (!Object.hasOwn(custom.sets || {},s.set) || typeof custom.sets[s.set] !== 'function')
       throw Error('Draw exports.sets.'+s.set+' in custom.js for '+job.aspect);
   }
@@ -651,6 +653,7 @@ function renderScene(index, n, targetCanvas) {
   };
   const motion=shot.set==='__design'?{poses:{},objects:[],active:[]}:stageMotion(shot,idx)
   const kit = {motion,W,H,rain,speaker:cue?.speaker,level:smoothEnv[idx]||0,
+    material:(y0,y1,colors,kind)=>visual.material(c,y0,y1,colors,kind),
     frame:idx,localFrame:n,cue:cue||null,cueId:cue?.id||null,cueProgress,cues:cuesById,cueProgressOf,
     markers:cue?.markers||{},parallax,floorGlow,contactShadow,
     bevel,brickWall,blush,ear,hairSheen,rim,mist,sunbeam,eye,mouth,
@@ -708,6 +711,8 @@ function renderScene(index, n, targetCanvas) {
   if (shot.light) glow(...shot.light);
   end();
   if (shot.grade) applyGrade(shot.grade, W, H, idx);
+  // Keep the lighting in stage space so camera motion cannot shift the wash.
+  if (!shot.endStyle && shot.set!=='__design') visual.paint(c,W,H,shot.lighting,brief.visualStyle);
   c.drawImage(overlay, 0, 0, W, H);
   c.restore();
   return cue;
