@@ -1,16 +1,19 @@
-> V16.0 เพิ่มเครื่องมือแสงและวัสดุ ดู [มาตรฐานภาพ](visual-bible.md)
+> V16.1 เพิ่มเครื่องมือแสงและวัสดุ ดู [มาตรฐานภาพ](visual-bible.md)
 
-# [ขั้นตอนตรวจภาพรายเฟรมและแก้บั๊ก](inspection.md) (V15.1)
+# [ขั้นตอนตรวจภาพรายเฟรมและแก้บั๊ก](inspection.md) (V16.1)
 
-**V15.1 [ท่าทางและจุดสัมผัส](motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
+**V16.1** อ่าน [หัว คอ ไหล่](anatomy.md) ใช้ `kit.neck` ใน body ก่อนวาดเสื้อ ตรวจ `proof/design/joins/<id>.png` หลัง design และบันทึก `neck` รายคนใน design-review.json ก่อนส่ง
 
-**V15.1 [กำกับภาพตามบท](cinematography.md)** วางแกนกับทิศคนก่อนวาด ตรวจ proof/camera-report.json และ proof/camera-contact-sheet.jpg ทุกหน้าหลัง preview แล้วเปิด draft เทียบการกระทำกับบท ห้ามเปลี่ยนแค่ชื่อมุมหรือซูมเพื่อหลบตัวตรวจ
 
-อ่าน [มาตรฐานตัวละคร การแสดง และดนตรี V15.1](style-performance-music.md) เพิ่ม รัน design ก่อนทำภาพครบ และตรวจ stems กับ performance-review.json ก่อนส่ง
+**V16.1 [ท่าทางและจุดสัมผัส](motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
 
-**[จังหวะและกล้อง V15.1](pacing-camera.md)** ตรวจกรอบคนหลังกล้องเคลื่อนและจังหวะบทใน proof/direction.json ก่อนตรวจภาพจริง
+**V16.1 [กำกับภาพตามบท](cinematography.md)** วางแกนกับทิศคนก่อนวาด ตรวจ proof/camera-report.json และ proof/camera-contact-sheet.jpg ทุกหน้าหลัง preview แล้วเปิด draft เทียบการกระทำกับบท ห้ามเปลี่ยนแค่ชื่อมุมหรือซูมเพื่อหลบตัวตรวจ
 
-**V15.1** ทำตาม [กฎป้องกันการข้ามขั้น](quality.md) รัน preview ตามด้วย draft ทุกครั้ง ตรวจผ่าน scripts/audit.py ก่อน render และหลังได้ไฟล์ส่งมอบ
+อ่าน [มาตรฐานตัวละคร การแสดง และดนตรี V16.1](style-performance-music.md) เพิ่ม รัน design ก่อนทำภาพครบ และตรวจ stems กับ performance-review.json ก่อนส่ง
+
+**[จังหวะและกล้อง V16.1](pacing-camera.md)** ตรวจกรอบคนหลังกล้องเคลื่อนและจังหวะบทใน proof/direction.json ก่อนตรวจภาพจริง
+
+**V16.1** ทำตาม [กฎป้องกันการข้ามขั้น](quality.md) รัน preview ตามด้วย draft ทุกครั้ง ตรวจผ่าน scripts/audit.py ก่อน render และหลังได้ไฟล์ส่งมอบ
 
 # Inspection protocol
 

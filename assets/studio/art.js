@@ -600,6 +600,7 @@ function applyGrade(grade, W, H, idx) {
   }
   c.restore();
 }
+let joinTile;
 function renderScene(index, n, targetCanvas) {
   const W=sw,H=sh;
   shot = job.shots[index];
@@ -653,6 +654,7 @@ function renderScene(index, n, targetCanvas) {
   };
   const motion=shot.set==='__design'?{poses:{},objects:[],active:[]}:stageMotion(shot,idx)
   const kit = {motion,W,H,rain,speaker:cue?.speaker,level:smoothEnv[idx]||0,
+    neck:(pose,opts)=>visual.neck(c,pose,opts),
     material:(y0,y1,colors,kind)=>visual.material(c,y0,y1,colors,kind),
     frame:idx,localFrame:n,cue:cue||null,cueId:cue?.id||null,cueProgress,cues:cuesById,cueProgressOf,
     markers:cue?.markers||{},parallax,floorGlow,contactShadow,
@@ -691,6 +693,16 @@ function renderScene(index, n, targetCanvas) {
     const pose=motion.poses[actor.kind]
     if(witness&&pose)witnessPose(kit,actor,pose,talking)
     characters.draw(kit,actor,talking);
+    if (shot.set==='__design' && registered.cast[actor.kind].rig==='human') {
+      const saved=c, oldSeed=seed;
+      joinTile=createCanvas(320,320);
+      try {
+        c=joinTile.getContext('2d');
+        c.setTransform(actor.flip?-2:2,0,0,2,160,450);
+        c.lineCap='round';
+        characters.draw({...kit,c},actor,talking);
+      } finally { c=saved; seed=oldSeed; }
+    }
     end();
   }
   for(const obj of motion.objects){
@@ -956,6 +968,8 @@ if (!isMainThread) {
           for(const flip of [false,true])for(const alt of [false,true])
             samples.push({flip,walk:alt,mood:alt?'curious':'calm'});
         }
+        const joins=human?createCanvas(960,1056):null;
+        const checks=[];
         const refY=samples.length/4*430;
         const board=createCanvas(960,refY),dc=board.getContext('2d');
         for(const [index,sample] of samples.entries()){
@@ -970,6 +984,23 @@ if (!isMainThread) {
           const label=sample.view||(sample.walk?'walk':sample.mood);
           dc.fillStyle='#1d2231';dc.font='15px sans-serif';dc.fillText(id+' '+label+(sample.flip?' L':''),8,413,224);
           dc.restore();
+          if(human && (index===0 || index>=4)){
+            const j=checks.length,x=j%3*320,y=Math.floor(j/3)*352;
+            const jc=joins.getContext('2d');
+            jc.fillStyle='#e6d8be';jc.fillRect(x,y,320,320);
+            jc.drawImage(joinTile,x,y);
+            const gap=visual.inspectJoin(joinTile.data(),320,320);
+            const view=(sample.view||'front')+(sample.flip?' L':' R');
+            checks.push({view,gapPixels:gap});
+            jc.fillStyle=gap>=4?'#942e30':'#243046';jc.fillRect(x,y+320,320,32);
+            jc.fillStyle='white';jc.font='16px sans-serif';
+            jc.fillText(view+(gap>=4?'   REVIEW gap '+gap+'px':''),x+10,y+342);
+          }
+        }
+        if(human){
+          fs.mkdirSync('proof/design/joins',{recursive:true});
+          fs.writeFileSync('proof/design/joins/'+id+'.png',joins.toBuffer('image/png'));
+          for(const check of checks)if(check.gapPixels>=4)console.warn('REVIEW neck gap',id,check);
         }
         fs.writeFileSync('proof/design/'+id+'.png',board.toBuffer('image/png'));
       }

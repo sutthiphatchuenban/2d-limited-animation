@@ -1,5 +1,8 @@
 # มาตรฐานสร้างและแก้ตัวละคร (V14.0)
 
+**V16.1** อ่าน [หัว คอ ไหล่](anatomy.md) ใช้ `kit.neck` ใน body ก่อนวาดเสื้อ ตรวจ `proof/design/joins/<id>.png` หลัง design และบันทึก `neck` รายคนใน design-review.json ก่อนส่ง
+
+
 ทุกครั้งที่สร้างตัวละครใหม่หรือแก้ไข `characters/<id>.js` หรือ `cast.json` ต้องรัน `py studio.py design` เพื่อสร้างบอร์ดตรวจใน `proof/design/<id>.png` และตรวจทุกช่องด้วยตาจริงก่อนกรอก `design-review.json`
 
 ## ขั้นตอนตรวจบอร์ด `proof/design/`

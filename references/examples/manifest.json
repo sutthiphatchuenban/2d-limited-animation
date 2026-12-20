@@ -1,7 +1,7 @@
 {
-  "version": "16.0",
-  "engineHash": "f0c4daa01f4a1eca3e6a256698544be3bc7484f056c6b93b1f06c834d6bff9ec",
-  "galleryHash": "465488b36ed66bfc069db1a6acdd66e5344262013f03c75abd76c2e36311c253",
+  "version": "16.1",
+  "engineHash": "1eb4be135f4cd2d92fd626b7f4c71376b78f8a551f690f9d8a4d2a06c42a5ed7",
+  "galleryHash": "9171a1c56a694d7a1fbe195b27ac76c04fdc7c3792d530e130e6108b65116aa5",
   "outputs": {
     "references/style.jpg": "e626de8aaf97a061c866fe6b9bba030ab238b3681e1231322713a874f17a0a41",
     "references/example.json": "b661d734bba79ddbcdccdc3695b764e1621b567e591289dcd268ccdfc9f9609d",

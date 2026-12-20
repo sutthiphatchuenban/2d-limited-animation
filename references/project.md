@@ -1,16 +1,19 @@
-> V16.0 เพิ่มเครื่องมือแสงและวัสดุ ดู [มาตรฐานภาพ](visual-bible.md)
+> V16.1 เพิ่มเครื่องมือแสงและวัสดุ ดู [มาตรฐานภาพ](visual-bible.md)
 
-# Editable project (V15.1)
+# Editable project (V16.1)
 
-**V15.1 [ท่าทางและจุดสัมผัส](motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
+**V16.1** อ่าน [หัว คอ ไหล่](anatomy.md) ใช้ `kit.neck` ใน body ก่อนวาดเสื้อ ตรวจ `proof/design/joins/<id>.png` หลัง design และบันทึก `neck` รายคนใน design-review.json ก่อนส่ง
 
-**V15.1 [กำกับภาพตามบท](cinematography.md)** วางแกนกับทิศคนก่อนวาด ตรวจ proof/camera-report.json และ proof/camera-contact-sheet.jpg ทุกหน้าหลัง preview แล้วเปิด draft เทียบการกระทำกับบท ห้ามเปลี่ยนแค่ชื่อมุมหรือซูมเพื่อหลบตัวตรวจ
 
-อ่าน [มาตรฐานตัวละคร การแสดง และดนตรี V15.1](style-performance-music.md) เพิ่ม รัน design ก่อนทำภาพครบ และตรวจ stems กับ performance-review.json ก่อนส่ง
+**V16.1 [ท่าทางและจุดสัมผัส](motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
 
-**[จังหวะและกล้อง V15.1](pacing-camera.md)** ตรวจกรอบคนหลังกล้องเคลื่อนและจังหวะบทใน proof/direction.json ก่อนตรวจภาพจริง
+**V16.1 [กำกับภาพตามบท](cinematography.md)** วางแกนกับทิศคนก่อนวาด ตรวจ proof/camera-report.json และ proof/camera-contact-sheet.jpg ทุกหน้าหลัง preview แล้วเปิด draft เทียบการกระทำกับบท ห้ามเปลี่ยนแค่ชื่อมุมหรือซูมเพื่อหลบตัวตรวจ
 
-**V15.1** ทำตาม [กฎป้องกันการข้ามขั้น](quality.md) รัน preview ตามด้วย draft ทุกครั้ง ตรวจผ่าน scripts/audit.py ก่อน render และหลังได้ไฟล์ส่งมอบ
+อ่าน [มาตรฐานตัวละคร การแสดง และดนตรี V16.1](style-performance-music.md) เพิ่ม รัน design ก่อนทำภาพครบ และตรวจ stems กับ performance-review.json ก่อนส่ง
+
+**[จังหวะและกล้อง V16.1](pacing-camera.md)** ตรวจกรอบคนหลังกล้องเคลื่อนและจังหวะบทใน proof/direction.json ก่อนตรวจภาพจริง
+
+**V16.1** ทำตาม [กฎป้องกันการข้ามขั้น](quality.md) รัน preview ตามด้วย draft ทุกครั้ง ตรวจผ่าน scripts/audit.py ก่อน render และหลังได้ไฟล์ส่งมอบ
 
 **วางเสียงก่อนตัดภาพ** อ่าน [บทสนทนาและเสียงบรรยายข้ามคัต](./dialogue.md) ใช้ story.dialogue ในงานใหม่ทั้งเรื่อง บันทึกประโยคต่อเนื่องเป็นเทคเดียว กำหนดจังหวะตอบจากท้ายเสียงจริง ตัดภาพไปผู้ฟังได้ระหว่างพูด ฟังข้ามรอยตัดทั้งสองฝั่งก่อนอนุมัติ ใช้คิวเสียงใน dialogue.json ร่วมกับ Thai.srt และเก็บ captions.js ในชุดงาน
 
@@ -97,7 +100,7 @@ Use --no-speech when no one speaks. Set voice to none on every shot. This still 
 In PowerShell run one setup command at a time. Verify that the new folder exists and that Get-Location points to the new project before npm ci. If project creation or a directory change fails, stop that command sequence and correct the error. Do not run dependency setup in the parent folder.
 
 
-## จุดที่ต้องตรงกันใน V15.1
+## จุดที่ต้องตรงกันใน V16.1
 
 - ถ้าใช้ข้อความเองและไม่มี phones ให้ติดตั้ง FastThaiG2P ตามหัวข้อ Voices ด้วย Python ตัวเดียวกับที่รัน studio.py ตรวจ import ด้วย doctor อีกครั้ง MAKHAM_DIR กำหนดเองได้ รองรับ HF_HUB_CACHE และ HF_HOME เมื่อไม่มี MAKHAM_DIR หากใช้ wav ให้กำหนด voice เป็น none และอ้างไฟล์ในโปรเจกต์
 - เฉพาะโหมดรายช็อตเดิม voice ระบุแทร็กเสียง ส่วน speak คือคนที่เห็นปากขยับในช็อต ใช้ speak เป็น true กับคนเดียวที่พูดในภาพ ปล่อยว่างสำหรับผู้บรรยายหรือเสียงนอกจอ ห้ามตั้ง speak เมื่อไม่มีเสียง ความดังควบคุมการเปิดปากโดยประมาณ ไม่แยกรูปปากตามหน่วยเสียง

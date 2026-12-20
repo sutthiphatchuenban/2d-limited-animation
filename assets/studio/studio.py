@@ -907,7 +907,7 @@ def review_stamp():
     return quality.fingerprint({p:filehash(p) for p in ['review.json','design-review.json','performance-review.json']})
 
 def design_hash(j):
-    paths=production.character_files(j,read('brief.json'))+['cast.json','players.js','custom.js','art.js','brief.json']+j.get('assets',[])
+    paths=production.character_files(j,read('brief.json'))+['cast.json','players.js','custom.js','art.js','visual.js','brief.json']+j.get('assets',[])
     return quality.fingerprint({p:filehash(p) for p in paths})
 
 def check_renderers(j):
@@ -917,12 +917,17 @@ def check_renderers(j):
     require(read('proof/design/renderers.json')==expected,'Character renderer mismatch. Rebuild design proof')
     return expected
 
+def join_files(j):
+    cast=read('cast.json')
+    return {f"proof/design/joins/{a['kind']}.png" for shot in j['shots']
+            for a in shot['actors'] if cast[a['kind']]['rig']=='human'}
+
 def cmd_design():
     j=prepare(use_levels=False)
     run('node','art.js','design')
     files=sorted({f"proof/design/{a['kind']}.png" for s in j['shots'] for a in s['actors']})
-    save('proof/design/report.json',dict(hash=design_hash(j),renderers=check_renderers(j),files={f:filehash(f) for f in files}))
-    save('design-review.json',[dict(file=f,checked=False,shape='',face='',materials='',comparison='',views='',accessories='') for f in files])
+    save('proof/design/report.json',dict(hash=design_hash(j),renderers=check_renderers(j),joins={f:filehash(f) for f in sorted(join_files(j))},files={f:filehash(f) for f in files}))
+    save('design-review.json',[dict(file=f,checked=False,neck='',shape='',face='',materials='',comparison='',views='',accessories='') for f in files])
     print('Inspect model boards and references, then fill design-review.json')
 
 def validate_design(j):
@@ -933,6 +938,7 @@ def validate_design(j):
     ids=sorted({a['kind'] for s in j['shots'] for a in s['actors']})
     expected={f'proof/design/{name}.png' for name in ids}
     require(set(report['files'])==expected,'Design inventory differs from cast')
+    require(report.get('joins')=={f:filehash(f) for f in join_files(j)},'Changed neck boards. Run design')
     rows=read('design-review.json')
     require([r['file'] for r in rows]==sorted(expected),'Missing design reviews')
     cast=read('cast.json')
@@ -946,7 +952,7 @@ def validate_design(j):
                 poses=[board.crop((x,y,x+240,y+390)).tobytes() for x,y in ((0,0),(0,430),(240,430),(480,860))]
                 require(len(set(poses))==4,'Duplicate front, left, right or rear drawing '+r['file'])
         require(r.get('checked') is True and filehash(r['file'])==report['files'][r['file']],'Inspect character board '+r['file'])
-        for field in ('shape','face','materials','comparison','views','accessories'):
+        for field in ('shape','face','materials','comparison','views','accessories') + (('neck',) if human else ()):
             key=quality.observation(r.get(field),r['file']+' '+field)
             require(key not in seen,'Repeated character observation '+r['file']+' '+field)
             seen.add(key)

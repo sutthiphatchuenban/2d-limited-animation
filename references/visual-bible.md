@@ -1,4 +1,4 @@
-# V16.0 มาตรฐานภาพและแสง
+# V16.1 มาตรฐานภาพและแสง
 
 ใช้ร่วมกับ [craft.md](craft.md) และ [characters.md](characters.md) สำหรับ storybook ส่วนสไตล์ custom ใช้แสง neutral เป็นค่าเริ่มต้น
 

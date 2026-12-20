@@ -1,22 +1,25 @@
 # 2D Limited Animation
 
-![Version](https://img.shields.io/badge/Version-16.0-2d6a8e?style=flat-square)
+**V16.1** อ่าน [หัว คอ ไหล่](references/anatomy.md) ใช้ `kit.neck` ใน body ก่อนวาดเสื้อ ตรวจ `proof/design/joins/<id>.png` หลัง design และบันทึก `neck` รายคนใน design-review.json ก่อนส่ง
+
+
+![Version](https://img.shields.io/badge/Version-16.1-2d6a8e?style=flat-square)
 ![Canvas](https://img.shields.io/badge/Renderer-%40napi--rs%2Fcanvas-1b263b?style=flat-square)
 ![TTS](https://img.shields.io/badge/Voice-MakHamTTS%20%2B%20External-b55d3c?style=flat-square)
 
 สกิลสร้างและแก้การ์ตูนเล่าเรื่อง **2D Limited Animation** ด้วยโค้ดทั้งเรื่อง — ตั้งแต่เขียนบท ล็อกเสียงพากย์ไทย (`Voice-First`) ซับ 1 บรรทัดกระชับ วาดตัวละครจิบิ/นิทานที่มี**แขนขาข้อต่อเต็มรูป (`visualStyle: "storybook"`)** กำกับท่าทางและกล้อง ไปจนถึงตรวจหลักฐานจริงและเรนเดอร์ `delivery/final.mp4` (1080p60 / 9:16)
 
-![มาตรฐานภาพ V15.1](references/style.jpg)
+![มาตรฐานภาพ V16.1](references/style.jpg)
 
-ดูตัวอย่างทั้งหมดที่สร้างใหม่จากโค้ดล่าสุดได้ที่ [แกลเลอรีตัวอย่าง V15.1](references/gallery.md)
+ดูตัวอย่างทั้งหมดที่สร้างใหม่จากโค้ดล่าสุดได้ที่ [แกลเลอรีตัวอย่าง V16.1](references/gallery.md)
 
-## เพิ่มใน V16.0
+## เพิ่มใน V16.1
 
 ใช้ [มาตรฐานภาพและแสง](references/visual-bible.md) เลือก lighting รายช็อตและใช้ kit.material สำหรับพื้นผิว ตรวจต้นแบบก่อนขยายงาน
 ใช้ [เกณฑ์เทียบโมเดล](references/visual-benchmark.md) เพื่อบันทึกผลจากงานจริง
 
-## ไฮไลต์ V15.1 (Cinematic Scene Variety, Flashback & Painterly Craft)
-- **เล่าเรื่องแบบภาพยนตร์จริง (Anti-Stage-Play & Flashback Engine — V15.1):** เพิ่มโควต้าสถานที่/ช่วงเวลาและ 5 เครื่องมือข้ามพื้นที่–เวลาใน [storytelling.md](references/storytelling.md) & [editing.md](references/editing.md) (Flashback, Imagination Cut, Cross-Cut, Walk-and-Talk, Montage), เพิ่มโหมดโทนภาพ `shot.grade` (`flashback`, `dream`, `tense`, `noir`) ใน `art.js` และตัวตรวจ `scene_variety` (`single-set-stretch` / `low-scene-variety`) ใน `direction.py` ป้องกันอาการแช่คุยในห้องเดียวยาวเกินไป
+## ไฮไลต์ V16.1 (Cinematic Scene Variety, Flashback & Painterly Craft)
+- **เล่าเรื่องแบบภาพยนตร์จริง (Anti-Stage-Play & Flashback Engine — V16.1):** เพิ่มโควต้าสถานที่/ช่วงเวลาและ 5 เครื่องมือข้ามพื้นที่–เวลาใน [storytelling.md](references/storytelling.md) & [editing.md](references/editing.md) (Flashback, Imagination Cut, Cross-Cut, Walk-and-Talk, Montage), เพิ่มโหมดโทนภาพ `shot.grade` (`flashback`, `dream`, `tense`, `noir`) ใน `art.js` และตัวตรวจ `scene_variety` (`single-set-stretch` / `low-scene-variety`) ใน `direction.py` ป้องกันอาการแช่คุยในห้องเดียวยาวเกินไป
 - **มาตรฐานงานภาพ Painterly Storybook (`craft.md` + `characters.md` + `art.js`):** ชุดเครื่องมือวาดผิวสัมผัสและแสงเงาแบบ Deterministic 100% บน `kit` (`wood`, `bevel`, `brickWall`, `mist`, `sunbeam`, `rim`, `blush`, `ear`, `hairSheen`, `eye`, `mouth`) พร้อมกฎฉาก 5 ชั้น และลำดับวาดใบหน้า/ผม 6 ชั้น
 - **สไตล์มาตรฐาน (`visualStyle: "storybook"`):** ตัวละครจิบิ/นิทานที่มี**แขนเสื้อมีปริมาตร ขอบแขนเสื้อ ข้อศอกงอตาม `state.pose` มือกลมจับพร็อพได้ และขา/รองเท้าบูตยืนมั่นคงที่พื้น (`y = 0`)** ใช้หมวด `rig` สะอาด 3 แบบ (`human`, `animal`, `bot`)
 - **วาดใหม่ทั้งตัว ([original-art.md](references/original-art.md)):** งานใหม่เริ่ม `cast.json` ว่าง เขียน `characters/<id>.js` แยก 4 ชั้น (`body`, `head`, `face`, `details` + `grip`) ตรวจ `proof/design/renderers.json`
@@ -26,7 +29,7 @@
 - **ไตเติลจบสองภาษา ([endcard.md](references/endcard.md)):** 5 โทนอารมณ์ (`thriller`, `drama`, `scifi`, `adventure`, `quiet`) พร้อมแสงและเสียง
 - **กฎสร้างตัวอย่างใหม่ทุกครั้งที่อัปเดตสกิล:** `scripts/render_examples.py` เป็นแบบ self-contained 100% และ `scripts/check_docs.py` บังคับตรวจลายนิ้วมือ `references/examples/manifest.json` เพื่อกันตัวอย่างค้างจากรุ่นเก่า
 
-## ตัวอย่างที่สร้างจาก V15.1 ล่าสุด
+## ตัวอย่างที่สร้างจาก V16.1 ล่าสุด
 
 | ตัวอย่าง | ภาพ | รายละเอียด |
 |---|---|---|

@@ -1,5 +1,8 @@
 # ตรวจคุณภาพและป้องกันการข้ามขั้น
 
+**V16.1** อ่าน [หัว คอ ไหล่](anatomy.md) ใช้ `kit.neck` ใน body ก่อนวาดเสื้อ ตรวจ `proof/design/joins/<id>.png` หลัง design และบันทึก `neck` รายคนใน design-review.json ก่อนส่ง
+
+
 อ่าน [มาตรฐานตัวละคร การแสดง และดนตรี V14.0](style-performance-music.md) เพิ่ม รัน design ก่อนทำภาพครบ และตรวจ stems กับ performance-review.json ก่อนส่ง
 
 **[จังหวะและกล้อง V14.0](pacing-camera.md)** ตรวจ proof/direction.json แก้ BLOCK และกรอก direction[].finding แยกแต่ละ REVIEW ก่อนอนุมัติ

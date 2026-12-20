@@ -49,3 +49,40 @@ function material(ctx, y0, y1, colors, kind='matte') {
   return g;
 }
 module.exports={profiles,resolve,paint,material};
+
+// Actor-local coordinates. Paint before clothing, with the chin inside the head.
+module.exports.neck = (c, pose, {chin=40,width=20,skin='#efb68e',ink='#302238'}={})=>{
+  const [x,y]=pose.head,[bx,by]=pose.chest;
+  const top=y+chin-9, r=width/2;
+  if (![top,r,x,bx,by].every(Number.isFinite)||r<=0||by<=top)
+    throw Error('Invalid neck anchors or width');
+  c.save();
+  c.beginPath();
+  c.moveTo(x-r,top);
+  c.bezierCurveTo(x-r,top+6,bx-r,by-6,bx-1.65*r,by);
+  c.quadraticCurveTo(bx,by+6,bx+1.65*r,by);
+  c.bezierCurveTo(bx+r,by-6,x+r,top+6,x+r,top);
+  c.closePath();
+  c.fillStyle=skin;c.fill();
+  c.strokeStyle=ink;c.lineWidth=2;c.stroke();
+  c.clip();
+  const shadow=c.createLinearGradient(0,top+6,0,by);
+  shadow.addColorStop(0,'rgba(73,28,38,.38)');
+  shadow.addColorStop(1,'rgba(73,28,38,0)');
+  c.fillStyle=shadow;c.fill();
+  c.restore();
+};
+
+// A clear horizontal gap inside the central neck band is a review signal.
+// Hair, scarves and unusual proportions can hide or mimic a connection.
+module.exports.inspectJoin = (pixels,w,h)=>{
+  let gap=0,longest=0;
+  for(let y=Math.floor(h*.40);y<h*.68;y++){
+    let filled=false;
+    for(let x=Math.floor(w*.35);x<w*.65;x++)
+      if(pixels[4*(y*w+x)+3]>96){filled=true;break}
+    gap=filled?0:gap+1;
+    longest=Math.max(longest,gap);
+  }
+  return longest;
+};

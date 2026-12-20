@@ -1,5 +1,8 @@
 # ออกแบบตัวละครและแขนขาข้อต่อมาตรฐาน V15.0 (`storybook` Painterly Chibi)
 
+**V16.1** อ่าน [หัว คอ ไหล่](anatomy.md) ใช้ `kit.neck` ใน body ก่อนวาดเสื้อ ตรวจ `proof/design/joins/<id>.png` หลัง design และบันทึก `neck` รายคนใน design-review.json ก่อนส่ง
+
+
 ทุกตัวละครในงานใหม่ต้องวาดขึ้นเองรายตัวใน `characters/<id>.js` (เริ่ม `cast.json` ว่าง) โดยมีจุดกำเนิดเดียวกันที่พื้น (`y = 0`) และใช้สไตล์ **Painterly Storybook Chibi แขนขาข้อต่อเต็มรูป** เทียบงานภาพจาก [style.jpg](style.jpg), [บอร์ดตัวละคร](examples/cast.jpg) และ [ลำดับท่า](examples/motion.jpg)
 
 ---

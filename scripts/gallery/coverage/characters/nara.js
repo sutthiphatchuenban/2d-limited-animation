@@ -31,9 +31,9 @@ exports.body=(kit,state)=>{
  }
 
  // Flared pleated school dress with solid shaded neck, crisp sailor collar & crimson bow
+ kit.neck(rig,{chin:51,width:20,skin:peach,ink:outline});
  kit.at(rig.chest[0],rig.chest[1],1,rig.lean);
- kit.box(-12,-29,24,25,kit.sky(-29,-4,peachSh,peach),outline,2.4);
- kit.path('M-11 -25Q0 -18 11 -25V-18Q0 -13 -11 -18Z','rgba(78,32,38,0.34)');
+
  kit.path('M-28 -8L-45 58Q0 71 45 58L28 -8Z',kit.sky(-8,68,tunicHi,tunic,deep),outline,2.8);
  // Pleat folds & subtle hem stripe
  for(const px of [-24,-8,8,24])kit.path(`M${px} 24L${px*1.32} 60`,null,'rgba(16,42,56,0.58)',2.1);
