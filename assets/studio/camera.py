@@ -65,7 +65,7 @@ def analyze(job,cast,heads,add):
             n=a['kind']
             v=views[n]
             rig=cast.get(n,{}).get('rig')
-            if v not in VIEWS or (v!='front' and rig not in ('bob','braids','elder','curl')):
+            if v not in VIEWS or (v!='front' and rig!='human'):
                 issue('unsupported-view',n+' needs a supported human view',True)
             if 'pitch' in a and (type(a['pitch']) not in (float,int) or not -1<=a['pitch']<=1):
                 issue('head-pitch',n+' pitch must be -1..1',True)

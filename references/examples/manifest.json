@@ -1,0 +1,19 @@
+{
+  "version": "14.0",
+  "engineHash": "f4c01e87b585607660bcfe159bf94ba01954c99b8a8562c88170e2cc6978815b",
+  "galleryHash": "133259469d85394692f581fd5045b21d5dbcc9c7c916f7ff006479dd65b7060a",
+  "outputs": {
+    "references/style.jpg": "2c0303787f8f4478f5060f3d0d651bf635678fdbb948cc0bbf3a5e75847ec27a",
+    "references/example.json": "c3ea14719e820c0379b2e12f33a0f3bfbdfd976c0a99fad2aed0c889aa64f754",
+    "references/examples/cast.jpg": "f0001c2918d744cb37c408700cada73eb7f1c093a3d845686a7ff84c4e7bfed0",
+    "references/examples/coverage.jpg": "a6d2c102e8042fb3199f79396921bfe8bcec94a697edabdbd06e5420d48a542f",
+    "references/examples/motion.jpg": "2c338f216597b527280d3a436ecfd8b810c6934e2efe47fb90e001f5eca69465",
+    "references/examples/portrait.jpg": "2f05219123327fa8e80798be84c97db6c33365b80cfaf3e083db6b56f6ee75c8",
+    "references/examples/showcase.jpg": "a10a9851a575c3eebe171d5f6b120fd6a4ab5f62e48899740ba862f9c2f5e1c4",
+    "references/examples/titles.jpg": "c5469e5a94bd3356a630df5d6c2b1f04fb1667dc5046a73c8856efb62bb8fb7c",
+    "references/examples/motion.webp": "121d0f17dbb254a8fb88c6d5b79e7b90d5a205fe24c64273187d3b61f1bcbfde",
+    "references/examples/coverage.json": "f455f96df5929ba43a2dba2e208f79be496dccd5242178c1cb5c5cad469559b7",
+    "references/examples/motion-plan.json": "82ed3df736e6a23b299db7b36db5c52236658a3adca01aee88826b5099efb61e",
+    "references/examples/portrait.json": "7ae8aac6e3ed50cc8a5ed7153b9b4aca89b19b038e7cbc30dbe90fef1f3a8cec"
+  }
+}

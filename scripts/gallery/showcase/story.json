@@ -1,0 +1,162 @@
+{
+  "title": "ศึกคืนหิมะ",
+  "frames": 1200,
+  "aspect": "16:9",
+  "plan": {
+    "opening": {
+      "set": "rooftop",
+      "action": "ลุงแดงกับลุงม่วงโต้เถียงเรื่องกล่องของขวัญหน้าปล่องไฟบนหลังคาหิมะ",
+      "reason": "เปิดตัวความขัดแย้งชวนยิ้มของคู่แข่งส่งของขวัญคืนฤดูหนาว",
+      "landmarks": [
+        "ปล่องไฟอิฐแดงคลุมหิมะ",
+        "กล่องของขวัญลอยเหนือปล่องไฟ"
+      ]
+    },
+    "hook": "กล่องของขวัญลอยกลับขึ้นมาจากปล่องไฟได้อย่างไร",
+    "cause": "สองคู่แข่งต้องร่วมมือซ่อมเครื่องส่งของขวัญในโรงงานนาฬิกา",
+    "payoff": "ของขวัญพุ่งกระจายทั่วหมู่บ้านและทั้งสองนั่งซดซุปอุ่นด้วยกัน",
+    "musicIntent": "none"
+  },
+  "score": [],
+  "locations": {
+    "rooftop": "หลังคาหมู่บ้านฤดูหนาวใต้แสงจันทร์และไฟประดับ มีปล่องไฟอิฐแดง",
+    "clockwork": "ห้องเครื่องฟันเฟืองทองเหลือง มีหน้าปัดวัดแรงดันและรถไฟของเล่น",
+    "hearth": "ห้องเตาผิงไม้แสนอบอุ่น มีโต๊ะซุปร้อนและขนมปังอบใหม่"
+  },
+  "dialogue": [],
+  "actions": [],
+  "shots": [
+    {
+      "frames": 120,
+      "set": "rooftop",
+      "angle": "eye",
+      "shotSize": "WS",
+      "beat": "ลุงแดงถามลุงม่วงเรื่องกล่องของขวัญที่ลอยกลับขึ้นปล่องไฟ",
+      "text": "ส่งของขวัญกลับขึ้นมาทำไม",
+      "voice": "none",
+      "camera": [480, 270, 1, 480, 270, 1.04],
+      "actors": [
+        {"kind": "noel", "at": [265, 435, 1.0], "view": "threeQuarter", "mood": "shock", "gesture": "offer", "lookAt": "morin"},
+        {"kind": "morin", "at": [700, 435, 1.0], "view": "threeQuarter", "flip": true, "mood": "calm", "gesture": "point", "lookAt": "noel"}
+      ],
+      "fx": []
+    },
+    {
+      "frames": 120,
+      "set": "rooftop",
+      "angle": "eye",
+      "shotSize": "MS",
+      "beat": "ลุงม่วงอธิบายอย่างมั่นใจข้างปล่องไฟว่ากล่องนี้ต้องไปบ้านพิเศษ",
+      "text": "กล่องนี้ต้องไปบ้านที่เด่นที่สุดในเมือง",
+      "voice": "none",
+      "camera": [640, 270, 1.25, 650, 265, 1.3],
+      "actors": [
+        {"kind": "morin", "at": [650, 445, 1.08], "view": "threeQuarter", "flip": true, "mood": "happy", "gesture": "wave"}
+      ],
+      "fx": []
+    },
+    {
+      "frames": 120,
+      "set": "clockwork",
+      "angle": "insert",
+      "shotSize": "CU",
+      "prop": "train_closeup",
+      "beat": "ภาพใกล้รถไฟของเล่นสีสันสดใสบนรางไม้ในห้องเครื่อง",
+      "text": "เคาะสามทีแล้วรถไฟก็หยุดสนิท",
+      "voice": "none",
+      "camera": [480, 265, 1, 480, 265, 1.06],
+      "actors": [],
+      "fx": []
+    },
+    {
+      "frames": 120,
+      "set": "clockwork",
+      "angle": "eye",
+      "shotSize": "MS",
+      "beat": "สองลุงยืนหน้าหน้าปัดวัดแรงดันทองเหลืองในห้องเครื่อง",
+      "text": "แรงดันกำลังขึ้น รีบจับคันโยกไว้เลย",
+      "voice": "none",
+      "camera": [480, 275, 1.04, 480, 270, 1.08],
+      "actors": [
+        {"kind": "noel", "at": [275, 452, 1.08], "view": "threeQuarter", "mood": "calm", "gesture": "point", "lookAt": "morin"},
+        {"kind": "morin", "at": [690, 452, 1.08], "view": "threeQuarter", "flip": true, "mood": "shock", "gesture": "offer", "lookAt": "noel"}
+      ],
+      "fx": []
+    },
+    {
+      "frames": 120,
+      "set": "rooftop",
+      "angle": "eye",
+      "shotSize": "EWS",
+      "prop": "sky_gifts",
+      "beat": "กล่องของขวัญเรืองแสงลอยกระจายเต็มท้องฟ้าเหนือหมู่บ้านหิมะ",
+      "text": "นั่นไง กล่องสีฟ้าพุ่งไปทางโรงพยาบาลแล้ว",
+      "voice": "none",
+      "camera": [480, 265, 1, 480, 255, 1.06],
+      "actors": [],
+      "fx": []
+    },
+    {
+      "frames": 120,
+      "set": "rooftop",
+      "angle": "eye",
+      "shotSize": "MS",
+      "prop": "no_gift",
+      "beat": "นกฮูกหิมะพิพพินเกาะบนขอบปล่องไฟส่งสัญญาณว่าทุกอย่างเรียบร้อย",
+      "text": "ส่งสัญญาณครบทุกหลังคาแล้วนะ",
+      "voice": "none",
+      "camera": [480, 255, 1.2, 480, 250, 1.26],
+      "actors": [
+        {"kind": "pippin", "at": [480, 286, 1.0], "view": "front", "mood": "happy"}
+      ],
+      "fx": []
+    },
+    {
+      "frames": 120,
+      "set": "rooftop",
+      "angle": "ots",
+      "shotSize": "MS",
+      "beat": "มุมข้ามไหล่ลุงม่วงมองลุงแดงยิ้มรับบนหลังคาหิมะ",
+      "text": "คืนนี้ถือว่าเสมอกันก็แล้วกัน",
+      "voice": "none",
+      "camera": [460, 270, 1.12, 465, 268, 1.16],
+      "actors": [
+        {"kind": "noel", "at": [325, 420, 0.92], "view": "threeQuarter", "mood": "happy", "lookAt": "morin"},
+        {"kind": "morin", "at": [665, 470, 1.22], "view": "rearThreeQuarter", "flip": true, "mood": "calm"}
+      ],
+      "fx": []
+    },
+    {
+      "frames": 120,
+      "set": "hearth",
+      "angle": "eye",
+      "shotSize": "MS",
+      "beat": "ลุงแดงและลุงม่วงนั่งยิ้มหน้าเตาผิงพร้อมชามซุปร้อนและขนมปัง",
+      "text": "ซุปอุ่นๆ มาแล้ว รับขนมปังเพิ่มไหมลุงม่วง",
+      "voice": "none",
+      "camera": [480, 275, 1, 480, 270, 1.05],
+      "actors": [
+        {"kind": "noel", "at": [265, 446, 1.05], "view": "threeQuarter", "mood": "happy", "lookAt": "morin"},
+        {"kind": "morin", "at": [700, 446, 1.05], "view": "threeQuarter", "flip": true, "mood": "happy", "lookAt": "noel"}
+      ],
+      "fx": []
+    },
+    {
+      "frames": 240,
+      "set": "hearth",
+      "angle": "eye",
+      "shotSize": "WS",
+      "beat": "การ์ดปิดเรื่องสองภาษาอารมณ์อบอุ่น",
+      "text": "",
+      "voice": "none",
+      "endStyle": "drama",
+      "endReason": "โทนอบอุ่นหลังสองคู่แข่งคืนดีกันหน้าเตาผิง",
+      "endSound": false,
+      "title": ["ศึกคืนหิมะ", "ลุงแดง ปะทะ ลุงม่วง"],
+      "titleEn": ["SNOWLIGHT SHOWDOWN", "RED COAT VS VIOLET COAT"],
+      "camera": [480, 270, 1, 480, 270, 1],
+      "actors": [],
+      "fx": []
+    }
+  ]
+}

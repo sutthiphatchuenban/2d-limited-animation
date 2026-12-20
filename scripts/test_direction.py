@@ -48,14 +48,14 @@ class DirectionTests(unittest.TestCase):
     def test_dead_tide_closeup(self):
         s=shot()
         s.update(camera=[638,261,1.5,662,252,1.64],actors=[dict(kind='rin',at=[640,426,1.48],flip=True)])
-        self.assertEqual(check([s],cast={'rin':{'rig':'bob'}})['blocks'],1)
+        self.assertEqual(check([s],cast={'rin':{'rig':'human'}})['blocks'],1)
         s.update(camera=[600,245,1.12],actors=[dict(kind='rin',at=[640,426,1.20])])
-        self.assertEqual(check([s],cast={'rin':{'rig':'bob'}})['blocks'],0)
+        self.assertEqual(check([s],cast={'rin':{'rig':'human'}})['blocks'],0)
 
     def test_edge_crop_during_move(self):
         s=shot()
-        s.update(camera=[480,270,1,480,290,2],actors=[dict(kind='boy',at=[480,390,1])])
-        result=check([s])
+        s.update(camera=[480,270,1,480,290,2],actors=[dict(kind='hero',at=[480,390,1])])
+        result=check([s],cast={'hero':{'rig':'human'}})
         self.assertEqual(result['blocks'],1)
         self.assertGreater(result['issues'][0]['frame'],0)
 

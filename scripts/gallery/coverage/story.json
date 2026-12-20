@@ -1,0 +1,100 @@
+{
+  "title": "มุมกล้องในห้องเรียน",
+  "frames": 600,
+  "aspect": "16:9",
+  "plan": {
+    "opening": {
+      "set": "classroom",
+      "action": "นาราอธิบายแผนผังบนกระดานดำให้ข้าวฟัง",
+      "reason": "สาธิตการวางมุมกล้อง eye, ots, side, high และ rear อย่างต่อเนื่อง",
+      "landmarks": ["กระดานดำหน้าห้อง", "แถวโต๊ะเรียนไม้"]
+    },
+    "hook": "ต้องเปลี่ยนมุมกล้องอย่างไรไม่ให้ภาพซ้ำ",
+    "cause": "สลับมุม wide, ots, side, high และ rear ตามจังหวะบทสนทนา",
+    "payoff": "คนดูเห็นตำแหน่งตัวละครชัดเจนทุกช็อต",
+    "musicIntent": "none"
+  },
+  "score": [],
+  "locations": {
+    "classroom": "ห้องเรียนแสงเย็น มีกระดานดำ หน้าต่างบานยาว และโต๊ะไม้"
+  },
+  "dialogue": [],
+  "actions": [],
+  "shots": [
+    {
+      "frames": 120,
+      "set": "classroom",
+      "angle": "eye",
+      "shotSize": "WS",
+      "beat": "ภาพกว้างเปิดตัวนารากับข้าวหน้ากระดานดำ",
+      "text": "",
+      "voice": "none",
+      "camera": [480, 270, 1, 480, 270, 1.04],
+      "actors": [
+        {"kind": "nara", "at": [310, 448, 1.0], "view": "threeQuarter", "mood": "happy", "gesture": "point", "lookAt": "khao"},
+        {"kind": "khao", "at": [650, 448, 1.0], "view": "threeQuarter", "flip": true, "mood": "calm", "lookAt": "nara"}
+      ],
+      "fx": []
+    },
+    {
+      "frames": 120,
+      "set": "classroom",
+      "angle": "ots",
+      "shotSize": "MS",
+      "beat": "มุมข้ามไหล่ข้าวรับภาพนาราชี้กระดาน",
+      "text": "",
+      "voice": "none",
+      "camera": [465, 265, 1.15, 470, 265, 1.18],
+      "actors": [
+        {"kind": "nara", "at": [330, 430, 0.94], "view": "threeQuarter", "mood": "happy", "gesture": "point", "lookAt": "khao"},
+        {"kind": "khao", "at": [665, 475, 1.24], "view": "rearThreeQuarter", "flip": true, "mood": "calm"}
+      ],
+      "fx": []
+    },
+    {
+      "frames": 120,
+      "set": "classroom",
+      "angle": "side",
+      "shotSize": "MS",
+      "beat": "มุมด้านข้างแสดงระยะห่างและการสบตาของทั้งคู่",
+      "text": "",
+      "voice": "none",
+      "camera": [480, 270, 1.1, 480, 270, 1.14],
+      "actors": [
+        {"kind": "nara", "at": [320, 448, 1.02], "view": "side", "mood": "calm", "lookAt": "khao"},
+        {"kind": "khao", "at": [640, 448, 1.02], "view": "side", "flip": true, "mood": "happy", "gesture": "offer", "lookAt": "nara"}
+      ],
+      "fx": []
+    },
+    {
+      "frames": 120,
+      "set": "classroom",
+      "angle": "high",
+      "shotSize": "WS",
+      "beat": "มุมสูงมองลงมาเห็นพื้นห้องและตำแหน่งยืนของทั้งคู่",
+      "text": "",
+      "voice": "none",
+      "camera": [480, 270, 1.0, 480, 270, 1.05],
+      "actors": [
+        {"kind": "nara", "at": [340, 440, 0.95], "view": "threeQuarter", "mood": "calm", "lookAt": "khao"},
+        {"kind": "khao", "at": [620, 440, 0.95], "view": "threeQuarter", "flip": true, "mood": "calm", "lookAt": "nara"}
+      ],
+      "fx": []
+    },
+    {
+      "frames": 120,
+      "set": "classroom",
+      "angle": "rear",
+      "shotSize": "MS",
+      "beat": "มุมด้านหลังทั้งคู่หันหน้าเข้าหากระดานดำ",
+      "text": "",
+      "voice": "none",
+      "camera": [480, 270, 1.08, 480, 265, 1.12],
+      "actors": [
+        {"kind": "nara", "at": [350, 448, 1.02], "view": "rear", "mood": "calm"},
+        {"kind": "khao", "at": [610, 448, 1.02], "view": "rear", "mood": "calm"}
+      ],
+      "fx": []
+    }
+  ]
+}

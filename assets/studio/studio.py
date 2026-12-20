@@ -359,11 +359,6 @@ def validate_opening(j,brief):
     marks=opening.get('landmarks')
     require(isinstance(marks,list) and all(meaningful(m) for m in marks)
             and len({m.strip().casefold() for m in marks})>=2,'Give two distinct visible opening clues in plan.opening.landmarks')
-    reuse=plan.get('ventSets',{})
-    require(isinstance(reuse,dict),'plan.ventSets must map set IDs to story reasons')
-    for key,reason in reuse.items():
-        require(key in ('room','pond') and key in j['locations'] and meaningful(reason)
-                and j['aspect']=='16:9','Explain each reused Vent location in plan.ventSets (landscape only)')
 
 def camera_proof(report,write=False):
     matches=coverage.proof(report['camera'],write)
@@ -409,7 +404,7 @@ def prepare(use_levels=True,check_sets=True):
     production.character_files(j,brief)
     production.validate_score(j)
     for who,d in cast.items():
-        require(d.get('rig') in ('braids','bob','curl','elder','cat','bot'),who+' unknown rig in cast.json')
+        require(d.get('rig') in ('human','animal','bot'),who+' unknown rig in cast.json (use human, animal, or bot)')
         require(meaningful(d.get('goal')) and meaningful(d.get('habit')),who+' needs goal and physical habit')
     if 'bpm' in j:
         require(math.isfinite(j['bpm']) and 20<=j['bpm']<=240,'Invalid bpm')
@@ -482,11 +477,11 @@ def prepare(use_levels=True,check_sets=True):
                 require(actor.get('mood','calm') in VALID_MOODS,name+' unknown mood')
                 require(actor.get('gesture','rest') in ('rest','point','offer','shrug','wave','chest'),name+' unknown gesture')
                 require(-1<=actor.get('lookY',0)<=1 and -1<=actor.get('look',1)<=1,name+' invalid gaze')
-                if role['rig'] in ('bot','cat'):
+                if role['rig'] in ('bot','animal'):
                     require(actor.get('gesture','rest') in (('rest','wave') if role['rig']=='bot' else ('rest',)),name+' draw a custom gesture for this rig')
                 if actor.get('speak') and not s.get('wav'):
                     require(s['voice']!='none' and role['voice']==s['voice'],name+' speaking role and cast voice differ')
-                if actor.get('item')=='letter':require(actor.get('gesture')=='offer' and role['rig'] not in ('cat','bot'),name+' letter requires human offer gesture')
+                if actor.get('item')=='letter':require(actor.get('gesture')=='offer' and role['rig']=='human',name+' letter requires human offer gesture')
             for point in [actor['at'],actor.get('to',actor['at'])]:
                 require(len(point)==3 and all(math.isfinite(x) for x in point) and point[2]>0,name+' actor placement')
         for fx,at,*pan in s['fx']:
@@ -494,10 +489,6 @@ def prepare(use_levels=True,check_sets=True):
             require(0<=at<s['frames']/60 and len(pan)<=1 and all(abs(p)<=1 for p in pan),name+' effect')
         if brief.get('noSpeech'):require(s['voice']=='none' and not s.get('wav'),name+' user requested no dialogue')
         base=[math.floor(q*(s['frames']-1)+.5) for q in (.09,.5,.91)]
-        if s.get('prop')=='give':
-            require(s.get('giver') in cast and cast[s['giver']]['rig'] not in ('bot','cat'),name+' give requires a human giver')
-            require(s.get('inspect'),name+' mark the hand action in inspect')
-        require(type(s.get('vent',0))==int and 0<=s.get('vent',0)<36,name+' vent shot must be 0..35')
         marks=s.get('inspect',[])+[cue[1] for cue in s['fx']]
         require(all(0<=v<s['frames']/60 for v in marks),name+' inspect seconds outside shot')
         extra={min(s['frames']-1,max(0,round(t*60)+delta)) for t in marks for delta in (-4,-1,0,1,4)}
@@ -536,20 +527,6 @@ def proof_id(i,s):
     for b in range(len(ticks(s))):
         h.update(P(f'proof/{i}-{b}.png').read_bytes())
     return h.hexdigest()
-def reference(s):
-    if 'vent' in s:return s['vent']
-    if s.get('title'):return 3
-    if s.get('prop') in ('give','knock'):return 7
-    if len(s['actors'])>1:return 6
-    if s['actors']:
-        a=s['actors'][0]
-        if a.get('kind')=='granny':return 12 if a.get('sleep') else 8
-        if a.get('kind')=='ghost':return 31
-        if a.get('back'):return 16
-        if a.get('shock') or a.get('mood')=='shock':return 21
-        if a.get('sleep'):return 12
-        return 4
-    return 5
 def check_audio(j):
     with wave.open('mix.wav','rb') as f:
         require((f.getframerate(),f.getnchannels(),f.getsampwidth(),f.getnframes())==(24000,2,2,j['frames']*400),'Invalid mix format or timing')
@@ -586,24 +563,8 @@ def lint_editing(j,cues=None):
             t0,t1=s['title'][0],s['title'][1]
             vis=len(re.sub(r'[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\s]','',t0))
             if not t1 and vis>9:
-                tips.append(f"{i} single-line title '{t0}' is wide; split into 2 lines ['top','sub'] to match VENT 03 with golden flourishes")
-        # 4. Built-in room wall-clock clearance (clock sits at x=516, y=148)
-        if j.get('aspect')=='16:9' and s.get('set')=='room' and ('opening' not in j.get('plan',{}) or 'room' in j['plan'].get('ventSets',{})):
-            for a in s.get('actors',[]):
-                if a.get('kind')=='boy':
-                    for pt in (a['at'],a.get('to',a['at'])):
-                        head_y=pt[1]-174*pt[2]
-                        if abs(pt[0]-516)<105*pt[2] and abs(head_y-148)<95*pt[2]:
-                            tips.append(f"{i} boy head/hat near room wall clock (516,148); shift x clear of clock")
-                            break
-        # 4b. Built-in granny/ghost origin is at HEAD (~255), not feet (~450)
-        for a in s.get('actors',[]):
-            if a.get('kind') in ('granny','ghost'):
-                for pt in (a['at'],a.get('to',a['at'])):
-                    if pt[1]>320:
-                        tips.append(f"{i} {a['kind']} y={pt[1]} looks too low (origin is at HEAD ~220..270, not feet)")
-                        break
-        # 5. Consecutive shot zoom repeat in same set (risk of unintentional jump cut)
+                tips.append(f"{i} single-line title '{t0}' is wide; split into 2 lines ['top','sub'] or use endStyle for balanced framing")
+        # 4. Consecutive shot zoom repeat in same set (risk of unintentional jump cut)
         if i>0:
             prev=shots[i-1]
             if prev['set']==s['set'] and cut_tag not in ('jump','match','montage','hold') and not s.get('title') and not prev.get('title'):
@@ -672,7 +633,7 @@ def proof(j,audio_ready=False):
     save('proof/direction.json',editorial)
     font=load_font(max(11,round(th*0.044)))
     cast=read('cast.json')
-    known_speakers={'narrator','boy','granny','ghost'}|set(cast.keys())|{a.get('speaker') or a.get('kind') for s in j['shots'] for a in s.get('actors',[])}
+    known_speakers={'narrator'}|set(cast.keys())|{a.get('speaker') or a.get('kind') for s in j['shots'] for a in s.get('actors',[])}
     notes=lint_editing(j,cues)
     for v in editorial['issues']:
         notes.append(f"{v['shot']} {v['code']} at global frame {v['frame']}: {v['message']}")
@@ -687,14 +648,8 @@ def proof(j,audio_ready=False):
         links=shot_dialogue_links(s,lines) if lines else []
         shot_links[i]=links
         if i%4==0:
-            page=Image.new('RGB',(tw*4,(th+bar)*min(4,len(j['shots'])-i)),(23,23,36))
+            page=Image.new('RGB',(tw*3,(th+bar)*min(4,len(j['shots'])-i)),(23,23,36))
             pen=ImageDraw.Draw(page)
-        ref=reference(s)
-        x,y=tw*3,i%4*(th+bar)
-        with Image.open(f'guide/vent/shot-{ref}.jpg') as refimg:
-            refimg.thumbnail((tw,th))
-            page.paste(refimg,(x,y+(th-refimg.height)//2))
-        pen.text((x+12,y+th+6),f'VENT {ref:02d}   /   reference only',fill='#99e5df',font=font)
         if s.get('title') and s['actors']:notes.append(f'{i} title and actor share the frame. Check face clearance.')
         if s.get('title') and links:notes.append(f'{i} title card overlaps dialogue {[d["id"] for d in links]}; prefer starting title shot after dialogue ends')
         speakers={a.get('speaker') or a.get('kind') for a in s.get('actors',[])}
@@ -710,7 +665,6 @@ def proof(j,audio_ready=False):
         for actor in s['actors']:
             for point in [actor['at'],actor.get('to',actor['at'])]:
                 x,y,z=point
-                if actor['kind']=='boy':y-=174*z
                 if not (0<=x<=w/2 and 0<=y<=h/2):notes.append(f'{i} actor outside stage at endpoint. Confirm intentional entrance/exit.')
         prev=None
         if i==0 and 'opening' in j['plan']:
@@ -765,8 +719,8 @@ def proof(j,audio_ready=False):
             page.save(file,quality=94)
             files.append(file)
     notes=[n if re.match(r'^\d+[ /]',n) else '0 global: '+n for n in notes]
-    images={f:filehash(f) for f in sorted(quality.proof_files(j['shots'],reference))}
-    rows=[dict(shot=i,location=s['set'],landmarks=j['locations'][s['set']],start=s['start'],frames=s['frames'],cut=s.get('cut','normal'),beat=s['beat'],dialogue=shot_links[i],proof=proof_id(i,s),warnings=[n for n in notes if n.startswith(str(i)+' ') or n.startswith(str(i)+'/')],vent=reference(s),samples=evidence(i,s,cues),scene='',anatomy='',contact='',materials='',continuity='',sound='',typography='',comparison='',visual='',motion='',resolution='',checked=False) for i,s in enumerate(j['shots'])]
+    images={f:filehash(f) for f in sorted(quality.proof_files(j['shots']))}
+    rows=[dict(shot=i,location=s['set'],landmarks=j['locations'][s['set']],start=s['start'],frames=s['frames'],cut=s.get('cut','normal'),beat=s['beat'],dialogue=shot_links[i],proof=proof_id(i,s),warnings=[n for n in notes if n.startswith(str(i)+' ') or n.startswith(str(i)+'/')],samples=evidence(i,s,cues),scene='',anatomy='',contact='',materials='',continuity='',sound='',typography='',comparison='',visual='',motion='',resolution='',checked=False) for i,s in enumerate(j['shots'])]
     for row in rows:
         row['direction']=[dict(code=v['code'],frame=v['frame'],finding='')
                           for v in editorial['issues'] if v['shot']==row['shot']]
@@ -792,7 +746,6 @@ def encoder(size):
         if sp.run(['ffmpeg','-v','error','-f','lavfi','-i','color=s='+size+':r=60','-frames:v','4',*args,'-f','null','-'],stderr=sp.DEVNULL).returncode==0:return args
     raise RuntimeError('No working encoder')
 def preflight(j):
-    require(not read('brief.json').get('study'),'Study projects are for preview only. Draw original characters for delivery.')
     report=read('proof/report.json')
     cues=read('dialogue.json') if j.get('dialogue') else []
     editorial=inspect_direction(j,cues,read('levels.json'))
@@ -801,7 +754,7 @@ def preflight(j):
     require(report.get('direction')==editorial,'Changed direction checks. Rebuild preview and draft.')
     require(report['hash']==digest(j),'Stale proof. Rebuild preview and inspect.')
     check_audio(j)
-    quality.verify_files(report,j,reference,filehash)
+    quality.verify_files(report,j,filehash)
     require(P('proof/draft.json').is_file() and P('proof/review-cut.mp4').is_file(),'Run studio.py draft and inspect the cut')
     receipt=read('proof/draft.json')
     require(receipt==dict(report=filehash('proof/report.json'),video=filehash('proof/review-cut.mp4')),
@@ -814,7 +767,6 @@ def preflight(j):
         require(row.get('shot')==i and row.get('beat')==shot['beat'] and row.get('proof')==proof_id(i,shot),label+'wrong shot or changed proof')
         require(row.get('checked') is True,label+'inspect actual images')
         require(row.get('location')==shot['set'] and row.get('landmarks')==j['locations'][shot['set']],label+'location changed, rebuild preview')
-        require(row.get('vent')==reference(shot),label+'wrong Vent reference')
         samples=row.get('samples',[])
         expected=evidence(i,shot)
         require(len(samples)==len(expected),label+'missing frame reviews')
@@ -958,12 +910,8 @@ def design_hash(j):
 
 def check_renderers(j):
     brief=read('brief.json')
-    def route(name):
-        if name in ('boy','granny','ghost'):return 'original'
-        if brief.get('study') is True:return 'study'
-        return brief.get('visualStyle','vent')
-    expected={a['kind']:route(a['kind'])
-              for shot in j['shots'] for a in shot['actors']}
+    style=brief.get('visualStyle','storybook')
+    expected={a['kind']:style for shot in j['shots'] for a in shot['actors']}
     require(read('proof/design/renderers.json')==expected,'Character renderer mismatch. Rebuild design proof')
     return expected
 
@@ -989,9 +937,9 @@ def validate_design(j):
     seen=set()
     for r in rows:
         rig=cast.get(P(r['file']).stem,{}).get('rig')
-        human=rig in ('elder','braids','bob','curl')
+        human=rig=='human'
         with Image.open(r['file']) as board:
-            require(board.size==(960,1560 if human else 1130),'Incomplete character views '+r['file'])
+            require(board.size==(960,1290 if human else 860),'Incomplete character views '+r['file'])
             if human:
                 poses=[board.crop((x,y,x+240,y+390)).tobytes() for x,y in ((0,0),(0,430),(240,430),(480,860))]
                 require(len(set(poses))==4,'Duplicate front, left, right or rear drawing '+r['file'])
@@ -1184,7 +1132,7 @@ def cmd_animatic(cards_only=False):
 def draft(j):
     report=read('proof/report.json')
     require(report['hash']==digest(j),'Run preview before draft')
-    quality.verify_files(report,j,reference,filehash)
+    quality.verify_files(report,j,filehash)
     require(quality.immutable(read('review.json'))==report['review'],'Changed review metadata')
     P('proof/draft.json').unlink(missing_ok=True)
     report_hash=filehash('proof/report.json')

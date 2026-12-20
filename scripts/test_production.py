@@ -40,28 +40,14 @@ class ProductionTests(unittest.TestCase):
     def test_character_identity(self):
         def check(ids,cast,brief=None):
             production.validate_registry(dict(title='Fresh',shots=[dict(actors=[dict(kind=k) for k in ids])]),brief or {},cast)
-        a=dict(rig='bob',hair='#112233',skin='#ffeedd',coat='#336677',trim='#abcdef',
+        a=dict(rig='human',hair='#112233',skin='#ffeedd',coat='#336677',trim='#abcdef',
                profile=[1,8,19,14,2],panel=[19,3,4,12,18],part='left',jaw='round',back='bun',
                roleDesign='A tied bun keeps her hair clear of the microscope')
         check(['dao'],{'dao':a})
-        with self.assertRaisesRegex(ValueError,'stock'):check(['boy'],{})
-        with self.assertRaisesRegex(ValueError,'stock'):check(['mai'],{'mai':a})
-        with self.assertRaisesRegex(ValueError,'Study'):check(['mai'],{'mai':a},{'study':True})
-        with self.assertRaisesRegex(ValueError,'roleDesign'):check(['dao'],{'dao':dict(rig='bob')})
+        with self.assertRaisesRegex(ValueError,'Unregistered'):check(['unknown'],{})
+        with self.assertRaisesRegex(ValueError,'roleDesign'):check(['dao'],{'dao':dict(rig='human')})
         with self.assertRaisesRegex(ValueError,'profile'):check(['dao','nok'],{'dao':a,'nok':dict(a,coat='#556677')})
         with self.assertRaisesRegex(ValueError,'panel'):check(['dao','nok'],{'dao':a,'nok':dict(a,profile=[20,4,1,2,12])})
-        check(['boy'],{},{'returningCast':{'boy':'User requested the original child for this sequel'}})
-
-    def test_study_geometry(self):
-        import runpy
-        demo=runpy.run_path(str(Path(__file__).resolve().parents[1]/'references/examples/draw_cast.py'))
-        job=dict(shots=[dict(actors=[dict(kind='renamed')])])
-        for key in ('student','teacher'):
-            actor=dict(demo[key],coat='#5588aa')
-            with self.assertRaisesRegex(ValueError,'study character'):
-                production.validate_registry(job,{},dict(renamed=actor))
-            actor.update(profile=[15,2,4,21,8],panel=[0,18,5,15,19],back='flow')
-            production.validate_registry(job,{},dict(renamed=actor))
 
     def test_actual_cast_required(self):
         with self.assertRaisesRegex(ValueError,'Unregistered actor'):

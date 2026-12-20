@@ -1,11 +1,6 @@
-# Editable project
+# Editable project (V14.0)
 
 **V13.0 [ท่าทางและจุดสัมผัส](motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
-
-**V12.0 [วาดใหม่ทั้งตัว](original-art.md)** งานใหม่ต้องเขียน `characters/<id>.js` รายตัว ตรวจ proof/design/renderers.json ตัวอย่างมีไว้ศึกษาวิธีลงเส้น แสงเงา และรายละเอียดเท่านั้น ห้ามยกแบบมาใช้ เปลี่ยนสี หรือใช้ --study ส่งงาน
-
-
-**V11.0 [มาตรฐานสร้างและแก้ตัวละคร](character-standard.md)** ทุกครั้งที่วาดหรือแก้ รัน py studio.py design ตรวจทุกตัวหลายมุม เทียบ Vent และบอร์ดก่อนแก้ บันทึก views และ accessories ใน design-review.json ก่อนส่งงาน
 
 **V10.0 [กำกับภาพตามบท](cinematography.md)** วางแกนกับทิศคนก่อนวาด ตรวจ proof/camera-report.json และ proof/camera-contact-sheet.jpg ทุกหน้าหลัง preview แล้วเปิด draft เทียบการกระทำกับบท ห้ามเปลี่ยนแค่ชื่อมุมหรือซูมเพื่อหลบตัวตรวจ
 
@@ -32,13 +27,12 @@ Use 8s for eight seconds, 1.5 for 90 seconds, or 110s for 1 minute 50 seconds. T
 See [example.json](example.json) for complete data. UTF-8 JSON, frame indices start at zero, seconds inside fx are relative to shot start. Required shot keys:
 
 - frames (integer >=30), beat (what viewers see and why), text (short Thai caption, empty for silent inserts), voice (male, female, none), set (a registered location), camera, actors, fx. The CLI writes start. Use title as [main,sub] for display lettering. Prefer a dedicated title frame without actors. Reserve the center for the title and keep clues and heads clear of it.
-- camera [centerX,centerY,zoom] or [x,y,z,endX,endY,endZ] on 960×540 landscape or 540×960 portrait logical units drawn at 2×. Zoom 1–4. A triple adds a small push. Repeat the triple for still framing. Edges clamp. Actors render in listed order, with kind and at [x,y,scale], optional to, flip, speak, shock, walk, sleep, back. Boy origin at feet, granny and ghost at head. Example scales near 1.1. Boy has a hat by default. Use custom.js for custom actors, poses, prop interactions and new sets. A new full background should cover the base and handle front occlusion in the proper order. Adjust art.js if it must replace pond grass or room details.
+- Every character (`human`, `animal`, `bot`) uses feet at `y = 0` and articulated storybook limbs drawn in `characters/<id>.js`.
 - Optional `shotSize` (`EWS`, `WS`, `MS`, `CU`, `ECU`), `cut` (see [editing.md](editing.md)), transitions (`fadeIn`, `fadeOut`, `dissolve`, `flash`, `fadeColor`), `rain`, `hour`, `bed`, `light` `[x,y,r,"#RRGGBBAA"]`, `ducking` (story-level, default `true`), `ambience`, `prop`. Built-in props `reflection`, `knock` and `give`. Built-in actors (`boy`, `granny`) support `mood` (`calm`, `happy`, `curious`, `sad`, `angry`, `shock`). Custom drawing receives `local`, `t`, `u`, `frame`, `localFrame`, `cue`, `cueId`, `cueProgress`, `cues`, `markers`, `cueProgressOf`, `parallax`, `floorGlow`, `contactShadow`, `shot`, `c` and helpers (`glow` accepts both `#RRGGBBAA` and `rgba(...)`). Keep root positions and random seeds stable. Use `at` then `end` for each transform. Send logs to stderr because stdout carries raw pixels.
 - `fx` entries `[kind,seconds,pan]` with `pan` `-1..1`, `kind` one of 18 built-in SFX: `knock`, `slide`, `drop`, `step`, `sting`, `bell`, `door`, `creak`, `thunder`, `whoosh`, `pop`, `clock`, `wind`, `heart`, `rustle`, `rail`, `ceramic`, `simmer`. When adding an effect, update `audio.py` and `VALID_SFX` in `studio.py` together. Use plan.musicIntent and root score for music in V9. Legacy shot music/notes do not drive the V9 score. Music auto-ducks ~4.4 dB during speech by default (`story.ducking: false` disables). Keep effects audible but below speech.
 
 ## Custom set contract
 
-For new projects follow [scene design](scene-design.md) and set plan.opening before check. Use --opening-set ID when the brief specifies the opening. Landscape Vent backdrops require explicit plan.ventSets reasons. Otherwise room and pond are ordinary custom IDs. For both orientations use classroom and market when appropriate. Register other sets in custom.js. Keep the existing hooks. The renderer starts with a clear canvas, so fill the entire stage. For example, given locations containing office and a shot with set office:
 
 ~~~js
 exports.sets.office = ({W,H,box,sky,oval}) => {
@@ -93,7 +87,7 @@ Run node art.js still 0 15 only if the preview is unclear. The still command tak
 
 ## Small project example
 
-For a standalone portrait smoke test, create a 6s project named ไฟดวงสุดท้ายที่สถานีรถไฟ with --portrait --no-speech. Copy guide/station/story.json and guide/station/station.js to the new project root and append the following to custom.js once. The hook runs before the foreground and receives W, H and local seconds.
+For a standalone portrait smoke test, create a 6s project named ไฟดวงสุดท้ายที่สถานีรถไฟ with --portrait --no-speech. Copy guide/examples/portrait.json and guide/examples/portrait.json to the new project root and append the following to custom.js once. The hook runs before the foreground and receives W, H and local seconds.
 
     Object.assign(exports.sets, require('./station.js').sets)
 
@@ -104,7 +98,6 @@ In PowerShell run one setup command at a time. Verify that the new folder exists
 
 ## ส่วนเพิ่มสำหรับการวาด
 
-อ่าน [ตัวละคร](characters.md) และ [เรื่องอื่น](genres.md) ก่อนแก้ตัววาด มี classroom และ market ใน locations.js รองรับสองสัดส่วน ใช้ cast.json, players.js, locations.js ร่วมกับ custom.js เก็บทั้งสามไฟล์ในชุดส่งมอบ พร้อม guide/vent ทั้งโฟลเดอร์สำหรับภาพเทียบ บันทึก comparison ใน review.json ทุกช็อตตาม [QA](qa.md)
 
 ## จุดที่ต้องตรงกันใน V9.0
 

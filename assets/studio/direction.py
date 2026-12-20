@@ -5,12 +5,11 @@ import numpy as np
 import camera as coverage
 from quality import observation
 
-# Local head center and half extents in stage units. Includes hair/hat.
+# Local head center and half extents in stage units (feet at y=0). Includes hair/hat.
 HEADS = {
-    'boy': (0,-174,75,86), 'granny': (0,-7,67,69), 'ghost': (0,-4,59,70),
-    'bob': (0,-196,84,88), 'braids': (0,-174,82,81),
-    'curl': (0,-195,82,86), 'elder': (0,-201,79,77),
-    'cat': (5,-94,52,62), 'bot': (0,-96,70,90),
+    'human': (0,-196,84,88),
+    'animal': (4,-94,54,62),
+    'bot': (0,-96,70,90),
 }
 
 
@@ -57,7 +56,7 @@ def pacing(job, cues, levels, add):
         if hi<=stop and not mask[lo:hi].any():
             add('BLOCK',shot_at(lo),'empty-cue',lo,'No speech in dialogue cue')
     edges=np.r_[-1,active,stop]
-    quiet=[(int(edges[i]+1),int(edges[i+1])) for i in np.flatnonzero(np.diff(edges)>61)]
+    quiet=[[int(edges[i]+1),int(edges[i+1])] for i in np.flatnonzero(np.diff(edges)>61)]
     stats['quietFramesOver1s']=sum(hi-lo for lo,hi in quiet)
     stats['quietRanges']=quiet
     stats['cueGaps']=[[lo,hi,n] for (lo,hi),n in zip(gaps,links)]
@@ -112,7 +111,7 @@ def framing(job, cast, add):
         for a in s['actors']:
             name=a['kind']
             rig=cast.get(name,{}).get('rig',name)
-            bounds=HEADS.get(name) if name in ('boy','granny','ghost') else HEADS.get(rig)
+            bounds=a.get('headBounds') or HEADS.get(rig)
             if bounds is None:
                 bounds=a.get('headBounds')
                 if not bounds:
@@ -126,12 +125,10 @@ def framing(job, cast, add):
             cx=(ax+(-dx if a.get('flip') else dx)*az)*zoom-left
             local=np.arange(s['frames'])/60
             clock=local+s['start']/60
-            if name=='boy':
-                dy=dy+1.6*np.sin(clock*3)-(5*abs(np.sin(clock*10)) if a.get('walk') else 0)
-            elif rig in ('braids','curl','bob','elder','cat','bot'):
+            if rig in ('human','animal','bot'):
                 breath=np.sin(clock*2.8+(ord(name[1]) if len(name)>1 else 0)*.49)
                 bob=breath*1.4-(4*abs(np.sin(local*9)) if a.get('walk') else 0)
-                dy=dy+(8*breath if rig=='bot' else bob*.45 if rig=='cat' else bob)
+                dy=dy+(8*breath if rig=='bot' else bob*.45 if rig=='animal' else bob)
             cy=(ay+dy*az)*zoom-top
             half=rx*scale
             height=ry*scale

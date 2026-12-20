@@ -14,22 +14,16 @@ def plan(job):
 
 def attach(job,report):
     data=plan(job)
-    brief=json.loads(Path('brief.json').read_text(encoding='utf-8-sig'))
-    if not brief.get('study'):
-        for issue in data['issues']:
-            if issue['code']=='legacy-walk':
-                shot=job['shots'][issue['shot']]
-                if not shot.get('motionReason'):
-                    issue['level']='BLOCK'
-                    issue['message']+=': declare locomotion in story.actions'
-                    report['blocks']+=1
-                else:
-                    from quality import observation
-                    observation(shot['motionReason'],'Explain alternate motion',[shot['beat']])
-    if data['events']:
-        require(not brief.get('study'),'Actions need original pose-aware drawings')
-        for sample in data['samples']:
-            require(not set(sample['names']) & {'boy','granny','ghost'},'Use pose-aware modules for action actors')
+    for issue in data['issues']:
+        if issue['code']=='legacy-walk':
+            shot=job['shots'][issue['shot']]
+            if not shot.get('motionReason'):
+                issue['level']='BLOCK'
+                issue['message']+=': declare locomotion in story.actions'
+                report['blocks']+=1
+            else:
+                from quality import observation
+                observation(shot['motionReason'],'Explain alternate motion',[shot['beat']])
     report['actions']=data
     report['issues'].extend(data['issues'])
     for mark in data['samples']:

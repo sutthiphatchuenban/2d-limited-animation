@@ -30,7 +30,7 @@
     },
     {
       "id": "d02",
-      "speaker": "boy",
+      "speaker": "noel",
       "voice": "male",
       "pitch": 2.0,
       "speed": 1.02,
@@ -39,10 +39,10 @@
     },
     {
       "id": "d03",
-      "speaker": "granny",
+      "speaker": "morin",
       "voice": "female",
       "voicePreset": "distant",
-      "text": "ยายเองลูก",
+      "text": "ลุงมาช่วยแล้ว",
       "gap": 18
     }
   ]

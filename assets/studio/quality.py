@@ -96,11 +96,10 @@ def immutable(rows):
     return fingerprint(result)
 
 
-def proof_files(shots, reference):
+def proof_files(shots):
     files = set()
     for i, shot in enumerate(shots):
         files.add(f'proof/sheet-{i//4}.jpg')
-        files.add(f'guide/vent/shot-{reference(shot)}.jpg')
         for b in range(len(shot['previewFrames'])):
             files.add(f'proof/{i}-{b}.png')
             if b >= 3:
@@ -108,8 +107,8 @@ def proof_files(shots, reference):
     return files
 
 
-def verify_files(report, job, reference, filehash):
-    expected = proof_files(job['shots'], reference)
+def verify_files(report, job, filehash):
+    expected = proof_files(job['shots'])
     require(set(report['images']) == expected, 'Incomplete proof inventory. Rebuild preview.')
     require(set(report['sheets']) == {f for f in expected if f.startswith('proof/') and f.endswith('.jpg')},
             'Missing review sheet or event')

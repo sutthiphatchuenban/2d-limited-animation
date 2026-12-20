@@ -1,0 +1,71 @@
+{
+  "title": "ถนนโคมไฟคืนเทศกาล",
+  "frames": 480,
+  "aspect": "9:16",
+  "plan": {
+    "opening": {
+      "set": "lantern_street",
+      "action": "ตะวันเดินตามหุ่นโคมไฟโมโม่บนถนนโคมไฟแนวตั้ง",
+      "reason": "สาธิตการจัดเฟรม 9:16 สำหรับตัวละครแขนขาเต็มรูปและหุ่นยนต์โคมไฟ",
+      "landmarks": ["สายโคมไฟสีส้มพาดถนน", "หน้าต่างบ้านไม้เรืองแสงสองข้างทาง"]
+    },
+    "hook": "หุ่นโคมไฟกำลังพาตะวันไปที่ไหน",
+    "cause": "ตะวันโบกมือทักทายแล้วเดินตามแสงโคมไปกลางซอย",
+    "payoff": "โคมไฟทั้งถนนสว่างพร้อมกันในเฟรมแนวตั้ง",
+    "musicIntent": "none"
+  },
+  "score": [],
+  "locations": {
+    "lantern_street": "ซอยบ้านไม้กลางคืนแนวตั้ง มีสายโคมไฟสีส้มและพื้นหินเรียบ"
+  },
+  "dialogue": [],
+  "actions": [],
+  "shots": [
+    {
+      "frames": 120,
+      "set": "lantern_street",
+      "angle": "eye",
+      "shotSize": "WS",
+      "beat": "ตะวันยืนโบกมือทักหุ่นโคมไฟกลางถนนแนวตั้ง",
+      "text": "โคมไฟคืนนี้สว่างทั้งซอยเลยนะโมโม่",
+      "voice": "none",
+      "camera": [270, 480, 1, 270, 470, 1.05],
+      "actors": [
+        {"kind": "tawan", "at": [185, 760, 1.0], "view": "threeQuarter", "mood": "happy", "gesture": "wave", "lookAt": "momo"},
+        {"kind": "momo", "at": [365, 720, 1.0], "view": "front", "mood": "happy"}
+      ],
+      "fx": []
+    },
+    {
+      "frames": 120,
+      "set": "lantern_street",
+      "angle": "eye",
+      "shotSize": "MS",
+      "beat": "โคลสอัปหุ่นโคมไฟโมโม่ลอยนำทางอย่างร่าเริง",
+      "text": "ตามแสงโคมมาทางนี้เลย",
+      "voice": "none",
+      "camera": [330, 560, 1.25, 330, 550, 1.3],
+      "actors": [
+        {"kind": "momo", "at": [330, 710, 1.15], "view": "front", "mood": "curious", "gesture": "wave"}
+      ],
+      "fx": []
+    },
+    {
+      "frames": 240,
+      "set": "lantern_street",
+      "angle": "eye",
+      "shotSize": "WS",
+      "beat": "การ์ดปิดเรื่องแนวตั้งสองภาษา",
+      "text": "",
+      "voice": "none",
+      "endStyle": "adventure",
+      "endReason": "ปิดท้ายการเดินตามหุ่นโคมไฟด้วยอารมณ์สดใสคืนเทศกาล",
+      "endSound": false,
+      "title": ["ถนนโคมไฟ", "คืนเทศกาล"],
+      "titleEn": ["LANTERN STREET", "FESTIVAL NIGHT"],
+      "camera": [270, 480, 1, 270, 480, 1],
+      "actors": [],
+      "fx": []
+    }
+  ]
+}

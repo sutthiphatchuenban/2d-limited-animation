@@ -19,7 +19,7 @@ def test(folder):
     run(sys.executable,'-X','utf8',str(ROOT/'scripts/new.py'),str(folder),'motion test','2s','--portrait','--no-speech')
     os.chdir(folder)
     def save(file,data):Path(file).write_text(json.dumps(data),encoding='utf8')
-    save('cast.json',{'unit':dict(rig='bob')})
+    save('cast.json',{'unit':dict(rig='human')})
     def shot(frame,x,y):
         return dict(start=frame,frames=60,actors=[dict(kind='unit',at=[x,690,1],to=[y,690,1],flip=True,walk=True)],
             camera=[270,480,1,275,520,1.16],set='lab',beat='Travel across the cut',text='',fx=[])

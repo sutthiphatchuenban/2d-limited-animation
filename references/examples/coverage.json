@@ -1,234 +1,247 @@
 {
-  "title": "จดหมายถึงครู",
+  "title": "มุมกล้องในห้องเรียน",
+  "frames": 600,
   "aspect": "16:9",
-  "frames": 450,
   "plan": {
     "opening": {
       "set": "classroom",
-      "action": "ครูเห็นเด็กกุมอกหน้าห้อง",
-      "reason": "เด็กต้องส่งจดหมายให้ครูก่อนจากกัน",
+      "action": "นาราอธิบายแผนผังบนกระดานดำให้ข้าวฟัง",
+      "reason": "สาธิตการวางมุมกล้อง eye, ots, side, high และ rear อย่างต่อเนื่อง",
       "landmarks": [
-        "กระดาน",
-        "โต๊ะครู"
+        "กระดานดำหน้าห้อง",
+        "แถวโต๊ะเรียนไม้"
       ]
     },
-    "ventSets": {},
-    "hook": "เด็กซ่อนอะไรไว้",
-    "cause": "อายเกินกว่าจะบอกลา",
-    "payoff": "ยื่นจดหมายแทนคำพูด",
+    "hook": "ต้องเปลี่ยนมุมกล้องอย่างไรไม่ให้ภาพซ้ำ",
+    "cause": "สลับมุม wide, ots, side, high และ rear ตามจังหวะบทสนทนา",
+    "payoff": "คนดูเห็นตำแหน่งตัวละครชัดเจนทุกช็อต",
     "musicIntent": "none"
   },
+  "score": [],
   "locations": {
-    "classroom": "กระดานเขียวและโต๊ะริมหน้าต่าง"
+    "classroom": "ห้องเรียนแสงเย็น มีกระดานดำ หน้าต่างบานยาว และโต๊ะไม้"
   },
+  "dialogue": [],
+  "actions": [],
   "shots": [
     {
-      "beat": "ครูเห็นเด็กกุมอกหน้าห้อง",
+      "frames": 120,
+      "set": "classroom",
       "angle": "eye",
       "shotSize": "WS",
-      "frames": 90,
+      "beat": "ภาพกว้างเปิดตัวนารากับข้าวหน้ากระดานดำ",
       "text": "",
       "voice": "none",
-      "set": "classroom",
       "camera": [
         480,
         270,
         1,
         480,
         270,
-        1
+        1.04
       ],
       "actors": [
         {
-          "kind": "mai",
+          "kind": "nara",
           "at": [
-            316,
-            445,
-            1
+            310,
+            448,
+            1.0
           ],
           "view": "threeQuarter",
-          "gesture": "chest",
-          "held": true,
-          "mood": "sad",
-          "lookAt": "rin"
+          "mood": "happy",
+          "gesture": "point",
+          "lookAt": "khao"
         },
         {
-          "kind": "rin",
+          "kind": "khao",
           "at": [
-            652,
-            445,
-            1.09
+            650,
+            448,
+            1.0
+          ],
+          "view": "threeQuarter",
+          "flip": true,
+          "mood": "calm",
+          "lookAt": "nara"
+        }
+      ],
+      "fx": [],
+      "start": 0
+    },
+    {
+      "frames": 120,
+      "set": "classroom",
+      "angle": "ots",
+      "shotSize": "MS",
+      "beat": "มุมข้ามไหล่ข้าวรับภาพนาราชี้กระดาน",
+      "text": "",
+      "voice": "none",
+      "camera": [
+        465,
+        265,
+        1.15,
+        470,
+        265,
+        1.18
+      ],
+      "actors": [
+        {
+          "kind": "nara",
+          "at": [
+            330,
+            430,
+            0.94
+          ],
+          "view": "threeQuarter",
+          "mood": "happy",
+          "gesture": "point",
+          "lookAt": "khao"
+        },
+        {
+          "kind": "khao",
+          "at": [
+            665,
+            475,
+            1.24
+          ],
+          "view": "rearThreeQuarter",
+          "flip": true,
+          "mood": "calm"
+        }
+      ],
+      "fx": [],
+      "start": 120
+    },
+    {
+      "frames": 120,
+      "set": "classroom",
+      "angle": "side",
+      "shotSize": "MS",
+      "beat": "มุมด้านข้างแสดงระยะห่างและการสบตาของทั้งคู่",
+      "text": "",
+      "voice": "none",
+      "camera": [
+        480,
+        270,
+        1.1,
+        480,
+        270,
+        1.14
+      ],
+      "actors": [
+        {
+          "kind": "nara",
+          "at": [
+            320,
+            448,
+            1.02
+          ],
+          "view": "side",
+          "mood": "calm",
+          "lookAt": "khao"
+        },
+        {
+          "kind": "khao",
+          "at": [
+            640,
+            448,
+            1.02
           ],
           "view": "side",
           "flip": true,
-          "lookAt": "mai"
+          "mood": "happy",
+          "gesture": "offer",
+          "lookAt": "nara"
         }
       ],
-      "fx": []
+      "fx": [],
+      "start": 240
     },
     {
-      "beat": "ครูโน้มตัวฟังผ่านไหล่นักเรียน",
-      "angle": "ots",
-      "shotSize": "MCU",
-      "frames": 90,
+      "frames": 120,
+      "set": "classroom",
+      "angle": "high",
+      "shotSize": "WS",
+      "beat": "มุมสูงมองลงมาเห็นพื้นห้องและตำแหน่งยืนของทั้งคู่",
       "text": "",
       "voice": "none",
-      "set": "classroom",
       "camera": [
-        514,
-        278,
-        1.12,
-        514,
-        278,
+        480,
+        270,
+        1.0,
+        480,
+        270,
+        1.05
+      ],
+      "actors": [
+        {
+          "kind": "nara",
+          "at": [
+            340,
+            440,
+            0.95
+          ],
+          "view": "threeQuarter",
+          "mood": "calm",
+          "lookAt": "khao"
+        },
+        {
+          "kind": "khao",
+          "at": [
+            620,
+            440,
+            0.95
+          ],
+          "view": "threeQuarter",
+          "flip": true,
+          "mood": "calm",
+          "lookAt": "nara"
+        }
+      ],
+      "fx": [],
+      "start": 360
+    },
+    {
+      "frames": 120,
+      "set": "classroom",
+      "angle": "rear",
+      "shotSize": "MS",
+      "beat": "มุมด้านหลังทั้งคู่หันหน้าเข้าหากระดานดำ",
+      "text": "",
+      "voice": "none",
+      "camera": [
+        480,
+        270,
+        1.08,
+        480,
+        265,
         1.12
       ],
       "actors": [
         {
-          "kind": "rin",
+          "kind": "nara",
           "at": [
-            602,
-            515,
-            1.43
-          ],
-          "view": "threeQuarter",
-          "flip": true,
-          "lookAt": "mai",
-          "pitch": 0.5
-        },
-        {
-          "kind": "mai",
-          "at": [
-            274,
-            654,
-            2.04
-          ],
-          "view": "rearThreeQuarter"
-        }
-      ],
-      "fx": []
-    },
-    {
-      "beat": "เด็กหลบตาก่อนตัดสินใจ",
-      "angle": "ots",
-      "shotSize": "MCU",
-      "frames": 90,
-      "text": "",
-      "voice": "none",
-      "set": "classroom",
-      "camera": [
-        448,
-        277,
-        1.11,
-        448,
-        277,
-        1.11
-      ],
-      "actors": [
-        {
-          "kind": "mai",
-          "at": [
-            359,
-            525,
-            1.55
-          ],
-          "view": "threeQuarter",
-          "pitch": 0.8,
-          "lookY": 1,
-          "mood": "sad"
-        },
-        {
-          "kind": "rin",
-          "at": [
-            684,
-            703,
-            2.06
+            350,
+            448,
+            1.02
           ],
           "view": "rear",
-          "flip": true
-        }
-      ],
-      "fx": []
-    },
-    {
-      "beat": "เด็กยื่นซองไปทางครู",
-      "angle": "side",
-      "shotSize": "MS",
-      "frames": 90,
-      "text": "",
-      "voice": "none",
-      "set": "classroom",
-      "camera": [
-        477,
-        279,
-        1.16,
-        477,
-        279,
-        1.16
-      ],
-      "actors": [
-        {
-          "kind": "mai",
-          "at": [
-            377,
-            475,
-            1.25
-          ],
-          "view": "side",
-          "gesture": "offer",
-          "item": "letter",
-          "lookAt": "rin"
+          "mood": "calm"
         },
         {
-          "kind": "rin",
+          "kind": "khao",
           "at": [
-            620,
-            478,
-            1.25
+            610,
+            448,
+            1.02
           ],
-          "view": "threeQuarter",
-          "flip": true,
-          "lookAt": "mai"
+          "view": "rear",
+          "mood": "calm"
         }
       ],
       "fx": [],
-      "contacts": [
-        {
-          "by": "mai",
-          "target": "letter"
-        }
-      ]
-    },
-    {
-      "beat": "ครูยิ้มตอบรับคำลา",
-      "angle": "eye",
-      "shotSize": "CU",
-      "frames": 90,
-      "text": "",
-      "voice": "none",
-      "set": "classroom",
-      "camera": [
-        502,
-        265,
-        1.09,
-        502,
-        265,
-        1.09
-      ],
-      "actors": [
-        {
-          "kind": "rin",
-          "at": [
-            512,
-            724,
-            2.35
-          ],
-          "view": "threeQuarter",
-          "flip": true,
-          "mood": "happy"
-        }
-      ],
-      "fx": []
+      "start": 480
     }
-  ],
-  "score": []
+  ]
 }

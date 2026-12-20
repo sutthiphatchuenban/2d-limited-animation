@@ -1,6 +1,6 @@
 {
   "kla": {
-    "rig": "bob",
+    "rig": "human",
     "coat": "#246666",
     "trim": "#f6cf85",
     "skin": "#edaa79",
@@ -11,7 +11,7 @@
     "voice": "male"
   },
   "mali": {
-    "rig": "curl",
+    "rig": "human",
     "coat": "#a73847",
     "trim": "#ffe19a",
     "skin": "#cc885c",

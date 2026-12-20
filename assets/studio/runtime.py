@@ -21,7 +21,7 @@ def doctor():
     for name in ('numpy','PIL.Image'):
         try:__import__(name)
         except ImportError:issues.append('Install numpy pillow in '+sys.executable)
-    for f in ('Srisakdi-Bold.ttf','Mitr-Medium.ttf','guide/inspection.md','guide/vent/shot-6.jpg','guide/vent/move-7.jpg'):
+    for f in ('Srisakdi-Bold.ttf','Mitr-Medium.ttf','guide/inspection.md','guide/style.jpg'):
         if not P(f).is_file():issues.append('Missing '+f)
     j=json.loads(P('story.json').read_text('utf-8-sig'))
     voice=[s for s in j.get('shots',[])+j.get('dialogue',[]) if s.get('voice') in ('male','female') and not s.get('wav')]

@@ -1,16 +1,15 @@
-# แกลเลอรีฝึกดูภาพ V13
+# แกลเลอรีตัวอย่าง V14.0 (สร้างใหม่ทั้งหมดจากสกิลล่าสุด)
 
-เลือกตัวอย่างตามปัญหาของช็อต หลังจากกำหนดฉากและออกแบบคนจากบทแล้ว ห้ามยกหน้า ชุด โค้ดตัวละคร หรือฉากเปิดไปใช้ตรง ๆ
+ทุกภาพและไฟล์ JSON ด้านล่างถูกสร้างขึ้นใหม่แบบอัตโนมัติ 100% จากโค้ดสกิล V14.0 ด้วยคำสั่ง `py -X utf8 scripts/render_examples.py` (ตรวจความสดใหม่ผ่าน `references/examples/manifest.json` ใน `scripts/check_docs.py` ทุกครั้งที่อัปเดตสกิล)
 
-| ดูเรื่อง | เปิดดู | จุดที่ต้องสังเกต |
-|---|---|---|
-| ท่าทาง | [ภาพเคลื่อนไหวเงียบ 18 วินาที](examples/motion.webp) · [12 เฟรมสำคัญ](examples/motion.jpg) · [แผน](examples/motion-plan.json) | ดูเท้ารับน้ำหนัก มือสองคนตอนส่งลัง และความต่างระหว่างหลบกับบล็อก เลข F อิงเวลา 60 fps ภาพเคลื่อนไหวย่อเป็น 12 fps มีมุมคู่ซ้ำเพื่อเทียบท่า ห้ามยึดเป็นแบบตัดต่อทั้งเรื่อง |
-| กล้อง | [จดหมายถึงครู](examples/coverage.jpg) · [บท](examples/coverage.json) | ดูแนวสายตา ไหล่หน้าเฟรม และภาพย้อนกลับ ช่องสุดท้ายคือท้ายช็อตที่ห้า |
-| ภาพและแสง | [มาตรฐานช่องลม](style.jpg) · [36 ช็อต](vent.md) · [เงาน้ำ](examples/water.jpg) | เทียบความหนาเส้น แสงที่แก้ม ระยะฉาก และการเคลื่อนมือ |
-| ทดสอบตัววาด | [27 แบบทดสอบ](examples/cast.jpg) · [เกณฑ์ออกแบบ](character-standard.md) | มีตัวซ้ำเพื่อทดสอบโค้ด ห้ามเลือกเป็นนักแสดงสำเร็จรูป |
-| การแสดง | [แปดช็อต](performance/contact.jpg) · [บอร์ดสี่คน](performance/README.md) | เทียบสีหน้ากับจังหวะในบท ต้นกับฟ้าใช้โครงเดียวกันในชุดฝึก งานใหม่ต้องแยกรูปหน้า ทรงผม และบุคลิกให้ชัด |
-| ฉากเปิด | [ห้องเรียน](examples/classroom.jpg) · [ตลาด](examples/market.jpg) · [แนวตั้ง](examples/bot.jpg) | ตรวจเหตุเปิดเรื่องกับสิ่งที่คนมอง |
-| ฉากลึก | [ร่างเดิม](station/draft.jpg) · [หลังแก้](station/revised.jpg) · [ลำดับรถไฟ](station/contact.jpg) · [โรงเรียนเวทสยาม](siam-magic/contact.jpg) | ดูจุดรวมสายตา แสงใต้รถ และขนาดวัตถุตามระยะ |
-| ตอนจบ | [ห้าโทน](examples/titles.jpg) · [วิธีเลือก](endcard.md) | ช่องแรกเป็นช่วงเผยชื่อ อีกห้าช่องใช้ชื่อเดียวกันเพื่อเทียบสีและตัวอักษร |
+| หมวด | ภาพตัวอย่าง | โค้ด/บทอ้างอิง | ใช้ศึกษาอะไร |
+|---|---|---|---|
+| **มาตรฐานภาพ V14** | [style.jpg](style.jpg) | [example.json](example.json) | ลายเส้นจิบิ/นิทาน แขนขาข้อต่อเต็มรูป แสงเงา ซับไทย 1 บรรทัด และไตเติลจบสองภาษา |
+| **เรื่องสั้นตัวอย่าง 16:9** | [examples/showcase.jpg](examples/showcase.jpg) | [example.json](example.json) | 9 ช็อตครบทั้งซีนกลางคืน โรงงานฟันเฟือง เตาผิง พร็อพ นกฮูก และ OTS |
+| **บอร์ดตัวละคร V14** | [examples/cast.jpg](examples/cast.jpg) | `scripts/gallery/*/characters/*.js` | ตัวละครต้นฉบับ 9 ตัวครบ 3 หมวด (`human`, `animal`, `bot`) แขนเสื้อ-ข้อมือ-มือกลม-รองเท้าบูต |
+| **การแสดงด้วยร่างกาย (Motion)** | [examples/motion.jpg](examples/motion.jpg) · [motion.webp](examples/motion.webp) | [examples/motion-plan.json](examples/motion-plan.json) | เดิน ยก ถือ ส่งของ วาง หลบ และปะทะด้วย `story.actions` + `state.pose` |
+| **มุมกล้องและองค์ประกอบ** | [examples/coverage.jpg](examples/coverage.jpg) | [examples/coverage.json](examples/coverage.json) | การสลับมุม `eye`, `ots`, `side`, `high`, `rear` โดยไม่ข้ามแกนและไม่ซ้ำเฟรม |
+| **งานแนวตั้ง 9:16** | [examples/portrait.jpg](examples/portrait.jpg) | [examples/portrait.json](examples/portrait.json) | การจัดเฟรมแนวตั้ง 540×960 ตัวละคร `human` + `bot` และซับแนวตั้ง |
+| **ไตเติลจบสองภาษา** | [examples/titles.jpg](examples/titles.jpg) | [endcard.md](endcard.md) | แสงและอารมณ์ครบทั้ง 5 `endStyle` (`thriller`, `drama`, `scifi`, `adventure`, `quiet`) |
 
-ภาพช่องลมดึงจาก Grandmas-Vent.mp4 ต้นฉบับ ภาพร่างสถานีเก็บเป็นหลักฐานก่อนแก้ ภาพอื่นเรนเดอร์จากโค้ดสตูดิโอ ภาพฝึกไม่ใช่หลักฐานผ่านการตรวจส่งมอบ
+> **ข้อห้าม:** ภาพและตัวอย่างทั้งหมดมีไว้ศึกษาวิธีลงเส้น สัดส่วน แขนขา แสงเงา และโครงสร้างเท่านั้น ห้ามคัดลอกตัวละครหรือฉากตัวอย่างไปใส่ในงานใหม่

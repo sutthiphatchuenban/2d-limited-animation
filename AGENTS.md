@@ -1,28 +1,22 @@
-# AGENTS.md — ดูแล Repo 2D Limited Animation
+# AGENTS.md — ดูแล Repo 2D Limited Animation (V14.0)
 
-เมื่อแก้ตัววาดหรือชุดฝึก ให้สร้าง [แกลเลอรี](references/gallery.md) ใหม่ด้วย `py -X utf8 scripts/render_examples.py ..` จากราก Repo อาร์กิวเมนต์แรกคือโฟลเดอร์รวมต้นฉบับที่มี Vent/Grandmas-Vent.mp4 และโปรเจกต์พร้อม story.json, dialogue.json, levels.json ใน v8-check/voice, v9-check/repro และ siam-magic-5m ระบุชื่อชุดต่อท้ายเพื่อแยกรัน เช่น `motion titles cast` เก็บ scripts/gallery ไว้เฉพาะสร้างภาพ ห้ามนำตัววาดไปใส่โปรเจกต์ใหม่ ตรวจภาพจริงและคง station/draft.jpg ไว้เปรียบเทียบ
+> **กฎเหล็กทุกครั้งที่อัปเดตสกิล:** เมื่อแก้ตัววาด เอนจิน กฎ หรือชุดฝึก **ต้องสร้างไฟล์ตัวอย่างและแกลเลอรีใหม่ทั้งหมดเสมอ** ด้วย `py -X utf8 scripts/render_examples.py` จากราก Repo (self-contained 100% ไม่ต้องพึ่งโฟลเดอร์ภายนอก) เพื่ออัปเดต `references/style.jpg`, `references/example.json`, `references/examples/*` และ `references/examples/manifest.json` จากนั้นรัน `py scripts/check_docs.py` (ซึ่งจะบล็อกทันทีหากตัวอย่างเก่ากว่าโค้ดปัจจุบัน)
 
-**V13.0 [ท่าทางและจุดสัมผัส](references/motion.md)** เมื่อมีการกระทำ ให้เขียน story.actions และวาดจาก state.pose ตรวจ proof/action-report.json และภาพแยกใน proof/actions คู่กับ draft ก่อนส่ง
-
-[กำกับการกระทำ](references/action-direction.md) แยกคำกริยาในบทเป็นท่าเตรียม ลงมือ และผล วาดข้อต่อกับจุดจับตามเวลา ตรวจ draft ปิดเสียงและซับ แล้วบันทึก motion, contact และ continuity จากภาพจริง
-
-**V12.0 [วาดใหม่ทั้งตัว](references/original-art.md)** งานใหม่ต้องเขียน `characters/<id>.js` รายตัว ตรวจ proof/design/renderers.json ตัวอย่างมีไว้ศึกษาวิธีลงเส้น แสงเงา และรายละเอียดเท่านั้น ห้ามยกแบบมาใช้ เปลี่ยนสี หรือใช้ --study ส่งงาน
-
-
-**V11.0 [มาตรฐานสร้างและแก้ตัวละคร](references/character-standard.md)** ทุกครั้งที่วาดหรือแก้ รัน py studio.py design ตรวจทุกตัวหลายมุม เทียบ Vent และบอร์ดก่อนแก้ บันทึก views และ accessories ใน design-review.json ก่อนส่งงาน
-
-**V10.0 [กำกับภาพตามบท](references/cinematography.md)** วางแกนกับทิศคนก่อนวาด ตรวจ proof/camera-report.json และ proof/camera-contact-sheet.jpg ทุกหน้าหลัง preview แล้วเปิด draft เทียบการกระทำกับบท ห้ามเปลี่ยนแค่ชื่อมุมหรือซูมเพื่อหลบตัวตรวจ
-
-**งานใหม่ต้องสร้างตัวละครใหม่จากบท** ศึกษาเทคนิคจาก [โค้ดฝึกวาด](references/examples/draw_cast.py) ได้ ใช้วิธีสร้างเส้นและประกอบรูปทรงร่วมกัน แต่ห้ามคัดลอกหน้าตา ชุด หรือค่าตัวอย่างไปใช้ตรง ๆ เริ่ม cast.json ว่าง ใช้ Vent เทียบลายเส้นและสัดส่วน ห้ามยกตัวอย่างมาเปลี่ยนชื่อ สี หรือสุ่มค่ารูปทรง อ่าน [วิธีออกแบบตัวละคร](references/characters.md) ก่อนเขียน cast และตรวจบอร์ด design เทียบตัวอย่าง โหมด --study ใช้ซ้อมตัวอย่างเดิมเท่านั้น
+## มาตรฐาน V14.0 (Storybook Chibi + Articulated Limbs)
+- **สไตล์มาตรฐาน (`visualStyle: "storybook"`):** ตัวละครจิบิ/นิทานที่มี**แขนขาข้อต่อเต็มรูป** (แขนเสื้อมีปริมาตร ขอบแขนเสื้อ ข้อศอกงอตาม `state.pose` มือกลมจับพร็อพได้ และขา/รองเท้าบูตยืนมั่นคงบนพื้น `y = 0`) เส้นขอบเข้มสม่ำเสมอ แสงเงาเป็นชั้น แสดงอารมณ์ชัด ใช้หมวด `rig` สะอาด 3 แบบ: `human`, `animal`, `bot`
+- **วาดใหม่ทั้งตัว (`characters/<id>.js`):** งานใหม่ทุกเรื่องเริ่ม `cast.json` ว่าง เขียน `characters/<id>.js` แยก 4 ชั้น (`body`, `head`, `face`, `details` + `grip`) ตรวจ `proof/design/renderers.json` เก็บ `scripts/gallery/` ไว้เฉพาะสร้างตัวอย่าง ห้ามคัดลอกไปใส่โปรเจกต์ใหม่
+- **ท่าทางและจุดสัมผัส (`references/motion.md` + `references/action-direction.md`):** เมื่อมีการกระทำ ให้เขียน `story.actions` และวาดข้อต่อจาก `state.pose` ตรวจ `proof/action-report.json` และภาพแยกใน `proof/actions/` คู่กับ `draft`
+- **มาตรฐานสร้างและแก้ตัวละคร (`references/character-standard.md`):** ทุกครั้งที่วาดหรือแก้ รัน `py studio.py design` ตรวจทุกตัวหลายมุมเทียบ [มาตรฐานภาพ V14](references/style.jpg) และบอร์ดก่อนแก้ บันทึก `views` และ `accessories` ใน `design-review.json`
+- **กำกับภาพตามบท (`references/cinematography.md`):** วางแกนกับทิศคนก่อนวาด ตรวจ `proof/camera-report.json` และ `proof/camera-contact-sheet.jpg` ทุกหน้าหลัง `preview` แล้วเปิด `draft` เทียบการกระทำกับบท
 
 ไฟล์นี้ใช้กับการพัฒนาสกิลทั้ง Repo ส่วน [assets/studio/AGENTS.md](assets/studio/AGENTS.md) จะถูกคัดลอกไปควบคุมงานผลิตหนังในแต่ละโปรเจกต์ รักษาหน้าที่สองไฟล์นี้ให้ชัดเจน
 
 ## ข้อกำหนดทุกครั้งที่แก้งาน
 
-1. อ่านคำขอผู้ใช้ ตรวจ `git status -sb` และอ่าน [README](README.md) กับ [SKILL.md](SKILL.md) ก่อนเปลี่ยนพฤติกรรม เก็บงานที่ผู้ใช้แก้ค้างไว้ ตรวจสาขาและ upstream ก่อนดึงหรือเผยแพร่
-2. **อัปเดตเอกสารที่ได้รับผลกระทบในชุดการเปลี่ยนแปลงเดียวกับโค้ดทุกครั้ง** ตรวจรายการด้านล่างแม้ผู้ใช้ไม่ได้สั่งแยก ห้ามปล่อยคำสั่งเก่า ป้ายรุ่นเก่า หรือตัวอย่างที่ขัดกับโค้ด ถ้าไม่กระทบเอกสาร ให้ระบุเหตุผลที่ตรวจสอบได้ในรายงานงาน
-3. แก้ที่ต้นฉบับใน Repo ก่อนซิงก์ไปยังสำเนาที่ติดตั้ง ห้ามแก้ไฟล์ผลลัพธ์แทนตัวสร้าง ห้ามลดเกณฑ์หรือกรอกผลตรวจแทนการเปิดภาพและฟังเสียง
-4. ตรวจคำสั่งตามที่พิมพ์ในคู่มือจากโฟลเดอร์ที่ระบุ ใช้โปรเจกต์ใหม่สำหรับทดสอบ ระบุสิ่งที่รันจริงและข้อจำกัด ห้ามนับการสร้างไฟล์สำเร็จเป็นการผ่านตรวจเนื้อหา
+1. อ่านคำขอผู้ใช้ ตรวจ `git status -sb` และอ่าน [README](README.md) กับ [SKILL.md](SKILL.md) ก่อนเปลี่ยนพฤติกรรม
+2. **อัปเดตเอกสารและสร้างไฟล์ตัวอย่างใหม่ทั้งหมดในชุดการเปลี่ยนแปลงเดียวกับโค้ดทุกครั้ง** ห้ามปล่อยคำสั่งเก่า ป้ายรุ่นเก่า หรือตัวอย่างที่ค้างจากรุ่นก่อน
+3. แก้ที่ต้นฉบับใน Repo ก่อนซิงก์ไปยังสำเนาที่ติดตั้ง (Codex & Global) ห้ามแก้ไฟล์ผลลัพธ์แทนตัวสร้าง ห้ามลดเกณฑ์หรือกรอกผลตรวจแทนการเปิดภาพและฟังเสียง
+4. ตรวจคำสั่งตามที่พิมพ์ในคู่มือจากโฟลเดอร์ที่ระบุ เปิดดูภาพตัวอย่างที่สร้างใหม่ด้วยตาจริงเสมอ
 
 ## เอกสารที่ต้องตรวจตามขอบเขตการแก้
 
@@ -30,19 +24,14 @@
 |---|---|
 | ความสามารถ รุ่น การติดตั้ง หรือขั้นตอนที่ผู้ใช้เห็น | README.md, SKILL.md, agents/openai.yaml และคู่มือที่อ้างถึง รวมป้ายรุ่น ลิงก์ และคำสั่งเริ่มต้น |
 | การสร้างงาน คำสั่ง โครงสร้างไฟล์ และข้อมูลใน story | scripts/new.py, assets/studio/AGENTS.md, assets/studio/TASK.md, references/project.md และ JSON ตัวอย่างที่เกี่ยวข้อง |
-| การวาด ฉาก คน พร็อพ หรือกล้อง | references/scene-design.md, craft.md, direction.md, characters.md และภาพตัวอย่างที่ใช้สาธิตส่วนที่เปลี่ยน |
-| บท คิว เวลา เสียง ซับ หรือการตัด | references/storytelling.md, dialogue.md, editing.md และบทตัวอย่าง ตรวจเวลาและสร้างไฟล์ประกอบใหม่เมื่อข้อมูลต้นทางเปลี่ยน |
-| การตรวจงาน การส่งออก หรือเกณฑ์รับงาน | references/quality.md, inspection.md, qa.md, project.md รวมคู่มือเริ่มต้นและชุดทดสอบที่เกี่ยวข้อง |
-| ตัวอย่าง | references/genres.md, README ของตัวอย่าง, โค้ดและภาพที่ลิงก์ ทดสอบคัดลอกลงงานใหม่จาก guide/ |
-
-รักษาเลขรุ่นของตัวอย่างประวัติศาสตร์เมื่อมีเหตุผล ระบุให้ชัดว่ารันกับรุ่นใด ห้ามอ้างผลทดสอบของรุ่นก่อนเป็นผลปัจจุบัน
+| การวาด ฉาก คน พร็อพ หรือกล้อง | references/scene-design.md, craft.md, direction.md, characters.md และรัน `scripts/render_examples.py` สร้างภาพตัวอย่างใหม่ทั้งหมด |
+| บท คิว เวลา เสียง ซับ หรือการตัด | references/storytelling.md, dialogue.md, editing.md และสร้างตัวอย่างใหม่ |
+| การตรวจงาน การส่งออก หรือเกณฑ์รับงาน | references/quality.md, inspection.md, qa.md, project.md และชุดทดสอบทั้งหมด |
 
 ## ก่อนส่งงานทุกครั้ง
 
-เมื่อแก้ V9 ให้ตรวจ references/style-performance-music.md และต้นแบบ performance พร้อมรัน `py scripts/test_production.py` เพื่อทดสอบรีวิวแม่แบบ ทะเบียนคน การนำเข้าเสียง และเพลงหลายชั้น
-
-- รัน `py scripts/check_docs.py` จากราก Repo และ `git -c core.whitespace=cr-at-eol diff --check` ตรวจทั้งไฟล์ที่แก้และที่เพิ่ม ตรวจเนื้อหา ลิงก์ คำสั่ง และภาพด้วยตนเองอีกครั้ง
-- หากแก้จังหวะ กล้อง หรือตัวตรวจ ให้รัน `py scripts/test_direction.py` และปรับ references/pacing-camera.md ให้ตรงเกณฑ์ หากแก้การสร้างงาน ฉาก ตัววาด หรือขั้นตรวจ ให้รัน `py scripts/test_openings.py` เมื่อมี Node canvas และเครื่องมือสตูดิโอพร้อม หากแก้การตรวจหลักฐานหรือเผยแพร่ ให้รัน `py scripts/test_quality.py PROJECT` กับงานที่ตรวจและเรนเดอร์จริงด้วยแม่แบบรุ่นเดียวกัน
-- เปรียบเทียบ diff ก่อน commit ห้ามรวม cache, โมเดล, คีย์, ไฟล์ส่วนตัว หรือไฟล์วิดีโอระหว่างทำงานเข้า Repo
-- เมื่อได้รับคำสั่งเผยแพร่ ให้ตรวจ commit บน remote หลัง push ก่อนรายงาน เมื่ออัปเดต Codex และ Global ให้ตรวจว่าทั้งสองพาธชี้ที่เดียวกันหรือไม่ เก็บการแก้เฉพาะเครื่อง และเทียบไฟล์ติดตั้งกับ commit ที่เผยแพร่
-- ในรายงานสรุป ระบุเอกสารที่แก้ การทดสอบที่ทำ และส่วนที่ยังไม่ได้ตรวจ แยกสถานะในเครื่อง บน Git และชุดติดตั้งให้ชัดเจน
+1. รัน `py -X utf8 scripts/render_examples.py` จากราก Repo เพื่อสร้างไฟล์ตัวอย่างใหม่ทั้งหมดและอัปเดต `references/examples/manifest.json` แล้วเปิดดูภาพที่สร้างใหม่ด้วยตาจริง
+2. รัน `py scripts/check_docs.py` (ตรวจลิงก์ ป้ายรุ่น `V14.0` กฎห้ามของเก่า และความสดใหม่ของ `manifest.json`)
+3. รันชุดทดสอบทั้งหมด: `node scripts/test_motion.js`, `py scripts/test_motion_render.py`, `py scripts/test_camera.py`, `py scripts/test_direction.py`, `py scripts/test_production.py`, `py scripts/test_cast.py`, `py scripts/test_openings.py`, `py scripts/test_original_art.py`
+4. เปรียบเทียบ diff ก่อน commit ห้ามรวม cache, โมเดล, คีย์, ไฟล์ส่วนตัว หรือไฟล์วิดีโอระหว่างทำงานเข้า Repo
+5. เมื่อเผยแพร่ ให้ตรวจ commit บน remote หลัง push และซิงก์ **Repo / Codex / Global** ให้ตรงกัน 100% (ตรวจ SHA-256 ครบทุกไฟล์)

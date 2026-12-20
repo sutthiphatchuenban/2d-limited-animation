@@ -6,7 +6,7 @@ import camera,direction
 
 class Camera(unittest.TestCase):
     def setUp(self):
-        self.cast={'red':dict(rig='bob'),'blue':dict(rig='curl')}
+        self.cast={'red':dict(rig='human'),'blue':dict(rig='human')}
         self.s=dict(start=0,frames=100,set='lab',camera=[480,270,1.2],
                     actors=[dict(kind='red',at=[320,420,1]),dict(kind='blue',at=[640,420,1])])
     def codes(self,shots):
