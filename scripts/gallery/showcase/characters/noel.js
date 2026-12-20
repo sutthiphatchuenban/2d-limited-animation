@@ -4,7 +4,7 @@ function getPose(s){
  const step=s.step||0, g=s.gesture||'rest';
  const lh=g==='offer'?[52,-98]:g==='wave'?[-56,-142]:[-44,-68];
  const rh=g==='point'?[64,-104]:g==='offer'?[58,-90]:[46,-68];
- return {hip:[0,-68],chest:[0,-124],head:[0,-192],feet:[[-18,step*6],[18,-step*6]],knees:[[-18,-34],[18,-34]],shoulders:[[-30,-118],[30,-118]],elbows:[[-46,-92],[46,-92]],hands:[lh,rh],lean:0};
+ return {hip:[0,-68],chest:[0,-124],head:[0,-184],feet:[[-18,step*6],[18,-step*6]],knees:[[-18,-34],[18,-34]],shoulders:[[-30,-118],[30,-118]],elbows:[[-46,-92],[46,-92]],hands:[lh,rh],lean:0};
 }
 function limb(k,a,b,col,w){
  const d='M'+a.join(' ')+'L'+b.join(' ');
@@ -23,8 +23,9 @@ exports.body=(k,s)=>{
   p('M-13 -3H17',null,'#596074',2.5);
   end();
  }
- // Rounded coat torso with fluffy white trim & belt
+ // Rounded coat torso with neck, fluffy white trim & belt
  at(q.chest[0],q.chest[1],1,q.lean);
+ box(-14,-28,28,24,'#d9956f',ink,2.4);
  p('M-34 -8Q-45 24 -40 58Q0 68 40 58Q45 24 34 -8Z',sky(-10,64,coat,coatDark),ink,3);
  p('M-41 48Q0 58 41 48V61Q0 71 -41 61Z',trim,ink,2.4);
  p('M-38 24Q0 32 38 24V35Q0 43 -38 35Z','#252938',ink,2.4);

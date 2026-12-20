@@ -2,7 +2,7 @@ const ink='#1b1f2c', coat='#2e5e7a', coatDark='#1c3e55', trim='#f4c266', skin='#
 function getPose(s){
  if(s.pose)return s.pose;
  const g=s.gesture||'rest';
- return {hip:[0,-68],chest:[0,-124],head:[0,-192],feet:[[-17,0],[17,0]],knees:[[-17,-34],[17,-34]],shoulders:[[-29,-118],[29,-118]],elbows:[[-45,-92],[45,-92]],hands:[g==='wave'?[-56,-142]:[-42,-68],g==='point'?[58,-108]:[42,-68]],lean:0};
+ return {hip:[0,-68],chest:[0,-124],head:[0,-182],feet:[[-17,0],[17,0]],knees:[[-17,-34],[17,-34]],shoulders:[[-29,-118],[29,-118]],elbows:[[-45,-92],[45,-92]],hands:[g==='wave'?[-56,-142]:[-42,-68],g==='point'?[58,-108]:[42,-68]],lean:0};
 }
 function limb(k,a,b,col,w){const d='M'+a.join(' ')+'L'+b.join(' ');k.path(d,null,ink,w+5);k.path(d,null,col,w);}
 exports.body=(k,s)=>{
@@ -14,6 +14,7 @@ exports.body=(k,s)=>{
   at(f[0],f[1]);p('M-12 -14H10L18 -6Q20 1 10 1H-12Z',boot,ink,2.4);p('M-10 -3H15',null,trim,2.4);end();
  }
  at(q.chest[0],q.chest[1],1,q.lean);
+ k.box(-14,-28,28,26,'#c98764',ink,2.4);
  p('M-32 -8L-38 58Q0 66 38 58L32 -8Z',sky(-8,64,coat,coatDark),ink,2.8);
  p('M-34 2Q0 16 34 2L30 14Q0 26 -30 14Z','#d45349',ink,2.2);
  p('M0 18V58',null,trim,3);

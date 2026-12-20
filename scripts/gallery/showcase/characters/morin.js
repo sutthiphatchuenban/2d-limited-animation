@@ -4,7 +4,7 @@ function getPose(s){
  const step=s.step||0, g=s.gesture||'rest';
  const lh=g==='wave'?[-58,-136]:g==='offer'?[-54,-96]:[-44,-66];
  const rh=g==='point'?[62,-104]:g==='offer'?[56,-92]:[44,-66];
- return {hip:[0,-68],chest:[0,-124],head:[0,-192],feet:[[-18,step*6],[18,-step*6]],knees:[[-18,-34],[18,-34]],shoulders:[[-30,-118],[30,-118]],elbows:[[-48,-92],[48,-92]],hands:[lh,rh],lean:0};
+ return {hip:[0,-68],chest:[0,-124],head:[0,-184],feet:[[-18,step*6],[18,-step*6]],knees:[[-18,-34],[18,-34]],shoulders:[[-30,-118],[30,-118]],elbows:[[-48,-92],[48,-92]],hands:[lh,rh],lean:0};
 }
 function limb(k,a,b,col,w){
  const d='M'+a.join(' ')+'L'+b.join(' ');
@@ -23,8 +23,9 @@ exports.body=(k,s)=>{
   p('M-11 -4H15',null,teal,2.4);
   end();
  }
- // Tall collared violet coat with brass buckle
+ // Tall collared violet coat with neck & brass buckle
  at(q.chest[0],q.chest[1],1,q.lean);
+ k.box(-14,-28,28,24,'#b87856',ink,2.4);
  p('M-33 -10L-42 60Q0 68 42 60L33 -10Z',sky(-10,66,coat,coatDark),ink,3);
  p('M-34 -8L0 14L34 -8L24 -16H-24Z',teal,ink,2.4);
  p('M0 14V62',null,gold,3);

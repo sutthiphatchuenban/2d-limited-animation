@@ -4,7 +4,7 @@ function standRig(state){
  const act=state.gesture||'rest';
  const leftHand=act==='wave'?[-54,-140]:[-42,-70];
  const rightHand=act==='point'?[62,-108]:[42,-70];
- return {hip:[0,-66],chest:[0,-122],head:[0,-190],feet:[[-16,0],[16,0]],knees:[[-16,-33],[16,-33]],shoulders:[[-27,-116],[27,-116]],elbows:[[-44,-90],[44,-90]],hands:[leftHand,rightHand],lean:0};
+ return {hip:[0,-66],chest:[0,-122],head:[0,-182],feet:[[-16,0],[16,0]],knees:[[-16,-33],[16,-33]],shoulders:[[-27,-116],[27,-116]],elbows:[[-44,-90],[44,-90]],hands:[leftHand,rightHand],lean:0};
 }
 function drawSegment(kit,from,to,fill,thick){
  const seg=`M${from[0]} ${from[1]}L${to[0]} ${to[1]}`;
@@ -24,8 +24,9 @@ exports.body=(kit,state)=>{
   kit.oval(-2,-9,4,3,ribbon,outline,1.5);
   kit.end();
  }
- // Flared pleated school tunic with sailor collar & bow
+ // Flared pleated school tunic with neck, sailor collar & bow
  kit.at(rig.chest[0],rig.chest[1],1,rig.lean);
+ kit.box(-12,-28,24,24,'#cf8966',outline,2.4);
  kit.path('M-28 -8L-44 58Q0 70 44 58L28 -8Z',kit.sky(-8,68,tunic,deep),outline,2.8);
  for(const px of [-24,-8,8,24])kit.path(`M${px} 26L${px*1.3} 60`,null,'#173a48',2);
  kit.path('M-29 -8L0 18L29 -8L18 -14H-18Z','#f6efe1',outline,2.2);
